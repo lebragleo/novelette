@@ -1,0 +1,270 @@
+#!/bin/sh
+# Works with bash, dash, zsh, ksh.
+#
+# This is file 'nvtpngspec', part of Novelette package for LuaLaTeX.
+# Copyright 2026 Terry Lebragleo. MIT License.
+# See accompanying file 'novelette.cls'.
+# You may also find this helpful without using Novelette.
+# Requires ImageMagick (command-line: magick).
+#
+# This script accepts a png or jpg input image, and produces a no-color png output image that
+# conforms to strict PDF/X-1a:2001 specifications. This involves manipulating metadata, and may
+# involve conversion of color to grayscale. It does not involve rescale or any other transforms.
+#   The input image is unchanged. The output image will be named filebase-nvt.png, where the input
+# file name is filebase.png or filebase.jpg. If the input is monochrome png, then the output
+# is monochrome. Any other input produces output at single-channel grayscale, 8-bits/pixel.
+#   If the input does not state its resolution (density) in px/in or px/cm, or if the value
+# is unusual for monochrome or grayscale, then you will be informed.
+#   If the input image is not png or jpg, this script does nothing. You must convert the image
+# to either png or jpg using a graphics program. Also, cannot process CMYK input.
+#   Design note: If you need to re-scale your image, best results will be obtained by using
+# the original native-format file from your graphics program, then export to png.
+#
+# Background: If you submit a PDF to a print-on-demand service requiring PDF/X-1a:2001 format,
+# its images must meet strict specifications. Ordinary export from a graphics program
+# may produce images that fail the strict specs, even though they are perfectly good for
+# other circumstances.
+#   The PDF/X-1a:2001 format is only relevant to color offset printing. It was defined in an era
+# when digital presses were less capable than they are nowadays. So although it is overkill for
+# a black-ink book interior, any PDF that conforms to PDF/X-1a:2001 will be good for any
+# commercial printing situation.
+#   Print-on-demand also sets limits on file size and vector drawings, irrelevant here.
+#
+# Technology: If the input is jpg, it is converted to png.
+#   A png file begins with a short string of (binary) characters, identifying it
+# as png format. This is followed by "chunks" containing essential metadata, useful but
+# inessential metadata, the pixel data, and additional metadata.
+#   The essential metadata, and the pixel data, have all information needed to show the image.
+# To print at a specific size, only one of the useful metadata chunks is required. The remaining
+# useful metadata, and any additional metadata, are irrelevant or prohibited in PDF/X-1a.
+#   This script uses ImageMagick to discard all metadata except the essential, and the one
+# useful item. Then, the pixel data will begin at a specific byte offset from the start of
+# the file.
+#
+# If your processed image is used by Novelette in preview or final mode, the first few image bytes
+# are read by Lua. If the png chunk containing pixel data appears at a specific byte offset,
+# then Novelette knows that the image was processed to specifications. Otherwise, not.
+#   It is not necessary for Lua to look for additional metadata (such as color profile), because
+# any graphics program that attached additional metadata would also begin the pixel data chunk
+# at the wrong byte offset.
+##
+
+usage() {
+  echo "Usage:  nvtpngspec YourImage.ext"
+  echo "File extension ext must be one of png, jpg, jpeg."
+  echo "Purpose: PDF/X-1a:2001. Strips unnecessary metadata, such as color profile."
+  echo "Requires ImageMagick (command magick)."
+  echo "If input image is monochrome png, output will also be monochrome png."
+  echo "  Warning if input resolution is not at least 600px/in (232.22px/cm)."
+  echo "Otherwise, output will be single-channel grayscale, without transparency."
+  echo "  Warning if input resolution is not at least 300px/in (116.11px/cm)."
+  echo "Output image will have filename InputFilename-nvt.png. Input unchanged."
+  exit
+}
+
+# If no argument, show usage:
+if [ "$1" = "" ] ; then usage ; fi
+
+# If argument begins with - then show usage:
+case "$1" in
+  -v* | -V* | --v* | --V* ) echo "nvtpngpsec version 0.0.1." ; exit ;;
+  -* ) usage ;;
+  * ) : ;;
+esac
+
+# Detect working directory:
+mypwd="$(pwd)"
+case "$mypwd" in
+  *doc/lualatex/novelette/utilities )
+    echo "Do not use nvtpngspec within its distribution folder."
+    echo "The working directory should be your home folder, or other writeable location."
+    exit 1 ;;
+  * ) : ;;
+esac
+
+# Detect input file extension:
+case "$1" in
+  *.png ) base="$(basename $1 .png)" ; ext="png" ;;
+  *.PNG ) base="$(basename $1 .PNG)" ; ext="png" ;;
+  *.jpg ) base="$(basename $1 .jpg)" ; ext="jpg" ;;
+  *.JPG ) base="$(basename $1 .JPG)" ; ext="jpg" ;;
+  *.jpeg ) base="$(basename $1 .jpeg)" ; ext="jpg" ;;
+  *.JPEG ) base="$(basename $1 .JPEG)" ; ext="jpg" ;;
+  * ) echo "ERROR. Input file must have extension .png or .jpg or .jpeg."
+      echo "Other formats must be converted to png or jpg in a graphics program."
+      echo "Do that, then try this script again."
+      exit 1 ;;
+esac
+
+# Check read/write permissions:
+if [ ! -r "$1" ] ; then echo "ERROR. Input file not found, or is unreadable." ; exit 1 ; fi
+if [ ! -w "$mypwd" ] ; then echo "ERROR. Working directory is not writeable." ; exit 1 ; fi
+
+# Check for ImageMagick:
+command -v magick >/dev/null 2>&1
+if [ "$?" != "0" ] ; then
+  echo "ERROR. Did not find ImageMagick (command magick)."
+  echo "Install it via your system package manager."
+  rm -f "$base-nvt.png" ; exit 1
+else
+  inputfile="$1"
+fi
+
+# If input file is cmyk, reject it:
+cs="$(magick identify -format %r $inputfile)"
+case "$cs" in
+  *Gray* | *gray* ) : ;; # grayscale or monochrome
+  *RGB* | *rgb* ) : ;;
+  * ) echo "ERROR. Input file is CMYK or some other unacceptable color space."
+      echo "Use graphics software to convert it to RGB, Gray, or monochrome."
+      echo "Then try again, with the converted file."
+      rm -f "$base-nvt.png" ; exit 1
+esac
+
+# If input file is not png, convert it to png if possible:
+if [ "$ext" != "png" ] ; then
+  magick "$1" "tmpnvtimg.png"
+  if [ "$?" = "0" ] ; then
+    inputfile="tmpnvtimg.png"
+  else
+    echo "ERROR. ImageMagick could not convert input file to png format."
+    echo "Reason unknown. Try doing that with external graphics program."
+    rm -f "tmpnvtimg.png" ; rm -f "$base-nvt.png" ; exit 1
+  fi
+fi
+
+# Test for monochrome/grayscale, and resolution (density):
+bd="$(magick identify -format %z $inputfile)"
+ru="$(magick identify -format %U $inputfile)"
+case "$ru" in
+  *ent* ) units="cm" ;;
+  *nch* ) units="in" ;;
+  * ) units="none"
+esac
+if [ "$units" = "none" ] ; then
+  if [ "$bd" = "1" ] ; then
+    echo "Input file does not state its px/in or px/cm."
+    echo "Image is monochrome. Apply 600px/in ? [y|N] : " ; read fr
+    if [ "$fr" != "y" ] ; then
+      echo "You did not respond y. Cannot continue."
+      echo "Use graphics program to add resolution, then try again."
+      rm -f "tmpnvtimg.png" ; rm -f "$base-nvt.png" ; exit 1
+    else
+      magick "$inputfile" -units PixelsPerCentimeter -density 236.22x236.22 "$tmpnvtimg2.png"
+    fi
+  else
+    echo "Input file does not state its px/in or px/cm."
+    echo "Apply 300px/in ? [y|N] " ; read fr
+    if [ "$fr" != "y" ] ; then
+      echo "You did not respond y. Cannot continue."
+      echo "Use graphics program to add resolution, then try again."
+      rm -f "tmpnvtimg.png" ; rm -f "$base-nvt.png" ; exit 1
+    else
+      magick "$inputfile" -units PixelsPerCentimeter -density 118.11x118.11 "$tmpnvtimg2.png"
+    fi
+  fi
+  inputfile="$tmpnvtimg2.png" ; rm -f "$tmpnvtimg.png"
+fi
+rx="$(magick identify -format %x $inputfile)"
+ry="$(magick identify -format %y $inputfile)"
+if [ "$rx" != "$ry" ] ; then
+  echo "ERROR. Image has different pixels/inch for width and height."
+  echo "That is unusual. Fix it with graphics program, then try again."
+  rm -f "tmpnvtimg.png" ; rm -f "tmpnvtimgr2.png" ; rm -f "$base-nvt.png" ; exit 1
+fi
+rxi="$(printf %.0f $rx)" # Truncate to integer.
+if [ "$bd" = "1" ] ; then
+  if [ "$units" = "in" ] ; then
+    if [ $rxi -lt 599 ] ; then # Allow for math roundoff.
+      echo "This monochrome image has resolution $rx px/in."
+      echo "Printers prefer 600px/in or more for monochrome."
+      echo "Lowest 300px/in."
+      echo "For best results, use graphics program to re-scale the image."
+      echo "Work from native graphics format (gray or rgb), if possible."
+      echo "Continue with existing resolution ? [y|N] : " ; read r
+      case "$r" in
+        y ) : ;;
+        * ) echo "Exit at your request."
+            rm -f "tmpnvtimg.png" ; rm -f "tmpnvtimg2.pg" ; rm -f "$base-nvt.png" ; exit 1
+      esac
+    fi
+    if [ $rxi -gt 601 ] ; then
+      echo "Image resolution $rx px/in > normal 600px/in for monochrome."
+      echo "That is not an error. But if you intended something else, edit the image."
+    fi
+  else
+    if [ $rxi -lt 236 ] ; then # Allow for math roundoff.
+      echo "This monochrome image has resolution $rx px/cm."
+      echo "Printers prefer 236.22px/cm (600px/in) or more for monochrome."
+      echo "Lowest 118.11px/cm (300px/in)."
+      echo "For best results, use graphics program to re-scale the image."
+      echo "Work from native graphics format (gray or rgb), if possible."
+      echo "Continue with existing resolution ? [y|N] : " ; read r
+      case "$r" in
+        y ) : ;;
+        * ) echo "Exit at your request."
+            rm -f "tmpnvtimg.png" ; rm -f "tmpnvtimg2.pg" ; rm -f "$base-nvt.png" ; exit 1
+      esac
+    fi
+    if [ $rxi -gt 237 ] ; then
+      echo "Image resolution $rx px/cm > normal 236.22px/cm for monochrome (600px/in)."
+      echo "That is not an error. But if you intended something else, edit the image."
+    fi
+  fi
+else
+  if [ "$units" = "in" ] ; then
+    if [ $rxi -lt 299 ] ; then # Allow for math roundoff.
+      echo "This image has resolution $rx px/in."
+      echo "Printers prefer 300px/in for grayscale."
+      echo "For best results, use graphics program to re-scale the image."
+      echo "Work from native graphics format (gray or rgb), if possible."
+      echo "Continue with existing resolution ? [y|N] : " ; read r
+      case "$r" in
+        y ) : ;;
+        * ) echo "Exit at your request."
+            rm -f "tmpnvtimg.png" ; rm -f "tmpnvtimg2.pg" ; rm -f "$base-nvt.png" ; exit 1
+      esac
+    fi
+    if [ $rxi -gt 301 ] ; then
+      echo "Image resolution $rx px/in > normal 300px/in for grayscale."
+      echo "That is not an error. But if you intended something else, edit the image."
+    fi
+  else
+    if [ $rxi -lt 118 ] ; then # Allow for math roundoff.
+      echo "This image has resolution $rx px/cm."
+      echo "Printers prefer 118.11px/cm (300px/in) or more for grayscale."
+      echo "For best results, use graphics program to re-scale the image."
+      echo "Work from native graphics format (gray or rgb), if possible."
+      echo "Continue with existing resolution ? [y|N] : " ; read r
+      case "$r" in
+        y ) : ;;
+        * ) echo "Exit at your request."
+            rm -f "tmpnvtimg.png" ; rm -f "tmpnvtimg2.pg" ; rm -f "$base-nvt.png" ; exit 1
+      esac
+    fi
+    if [ $rxi -gt 119 ] ; then
+      echo "Image resolution $rx px/cm > normal 118.11px/cm for grayscale (300px/in)."
+      echo "That is not an error. But if you intended something else, edit the image."
+    fi
+  fi
+fi
+
+# Processing:
+if [ "$bd" = "1" ] ; then
+  magick "$inputfile" -monochrome -define png:include-chunk=pHYs,none "$base-nvt.png"
+  em="$?"
+else
+  magick "$inputfile" -colorspace Gray -background white -alpha remove -black-threshold 10% \
+    -white-threshold 90% -depth 8 -define png:include-chunk=pHYs,none "$base-nvt.png"
+  em="$?"
+fi
+rm -f "tmpnvtimg.png" ; rm -f "tmpnvtimg2.png"
+if [ "$em" = "0" ] ; then
+  echo "DONE. Processed file is $base-nvt.png"
+else
+  echo "ERROR. ImageMagick error code $em."
+  rm -f "$base-nvt.png" ; exit 1
+fi
+
+exit
+## end of file
