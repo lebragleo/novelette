@@ -39,14 +39,19 @@
     \setlength\nvt@glue{0pt}
     \def\nvt@TrimBox{}
   \else %% ordinary users
-    \directlua{nvt.calculatehorizontal() ; nvt.calculatevertical()}
-    \setlength\nvt@minmargin{\tmpmm}\setlength\nvt@glue{\tmpglue}
-    \setlength\nvt@minspinemargin{\nvt@minmargin}\addtolength\nvt@minspinemargin{\nvt@glue}
-    \setlength\nvt@em{\tmpfontem}\setlength\nvt@bls{\tmpbls}
-    \setlength\oddsidemargin{\tmposm}\setlength\evensidemargin{\tmpesm}
-    \setlength\textwidth{\tmptextwd}
-    \setlength\topmargin{\tmptopm}
-    \setlength\nvt@linegap{\tmplinegap}
+    \ifnvt@imageclass
+%%%%% do something
+      \def\nvt@pagestyle{empty}
+    \else
+      \directlua{nvt.calculatehorizontal() ; nvt.calculatevertical()}
+      \setlength\nvt@minmargin{\tmpmm}\setlength\nvt@glue{\tmpglue}
+      \setlength\nvt@minspinemargin{\nvt@minmargin}\addtolength\nvt@minspinemargin{\nvt@glue}
+      \setlength\nvt@em{\tmpfontem}\setlength\nvt@bls{\tmpbls}
+      \setlength\oddsidemargin{\tmposm}\setlength\evensidemargin{\tmpesm}
+      \setlength\textwidth{\tmptextwd}
+      \setlength\topmargin{\tmptopm}
+      \setlength\nvt@linegap{\tmplinegap}
+    \fi
   \fi
   \def\tmptest{split}\ifx\nvt@pagestyle\tmptest
     \nvt@hasheadertrue\nvt@hasfootertrue\let\ps@normal\ps@split
@@ -172,7 +177,7 @@
   \ifodd\c@page%%
     \edef\tmpexpect{\arabic{nvt@expectpage}}\ifnum\tmpexpect>1\relax%%
       \begin{component}[class=single,guide=0,first=empty]\vfil\strut\hfill%%
-        {\normalfont\upshape\nvt@aff{Scale=4,RawFeature={+cv59}}\char"2756}%%
+        {\normalfont\upshape\nvt@aff{Scale=4,RawFeature={+cv59}}{\char"2756}}%%
       \hfill\strut\par\null\end{component}%%
     \fi%%
   \fi%%
@@ -197,7 +202,7 @@
   \ifodd\c@page%%
     \ifnvt@noautodeco\else%%
       \begin{component}[class=single,guide=0,first=empty]\vfil\strut\hfill%%
-        {\normalfont\upshape\nvt@aff{Scale=4,RawFeature={+cv59}}\char"2756}%%
+        {\normalfont\upshape\nvt@aff{Scale=4,RawFeature={+cv59}}{\char"2756}}%%
       \hfill\strut\par\null\end{component}%%
       \nvt@blankverso%%
     \fi%%
@@ -418,7 +423,7 @@
   \ifnum\nvt@tmpnum=6\relax\def\tmpmarker{††}\fi%%
   \ifnum\nvt@tmpnum=7\relax\def\tmpmarker{‡‡}\fi%%
   \ifnum\nvt@tmpnum=8\relax\def\tmpmarker{§§}\fi%%
-  \leavevmode\char"2060{\upshape\normalfont\nvt@aff{RawFeature={+ss01}}\tmpmarker}%% Marker.
+  \leavevmode{\char"2060}{\upshape\normalfont\nvt@aff{RawFeature={+ss01}}\tmpmarker}%% Marker.
   \insert\footins{%%
     \interlinepenalty\interfootnotelinepenalty%%
     \splittopskip\footnotesep%%

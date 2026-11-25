@@ -38,45 +38,28 @@
 }%%
 %%
 \RequirePackage{novelette-fontloader} %% Custom substitute for 'fontspec' package.
+\adjustspacing=2 \protrudechars=2
+\emergencystretch=.5em
 %%
-
-
-%% REPLACEMENTS FOR 'tlig' FEATURE:
-%%   Unfortunately, the built-in 'tlig' feature always converts " to right curly quotes.
-%% That is, there are no "smart quotes". Although there have been coding attempts, "smart quotes"
-%% are likely to fail, due to language-specific and writer-specific usage. Even word processors
-%% will sometimes get them wrong.
-%%   Novelette does not use the 'tlig' font feature. Its fonts have the 'tlig' substitutions and
-%% ligatures built-in, with the exception of substituting quotedblright for quotedbl.
-%%   After a page is typeset, Lua inspects it for the presence of " characters. If any are seen,
-%% that is a problem. This does not affect code such as \char"2010 because the " is not typeset.
-%%   If you need the actual " character, \real{"} does the job. It typesets a character that
-%% looks and behaves like ordinary ", but is at a Unicode location where the Lua inspection
-%% does not see it as the " character. \real{`} and \real{'} are also available. This behavior
-%% relies on properties of the custom fonts.
-%%   Also, the fonts interpret ``` and ''' as (single nested within double) at both ends,
-%% but \enable{britq} changes the interpretation to (double nested within single). This does not
-%% switch single/double, but only affects how the triple symbols are interpreted.
-%%   Alas, many word processors interpet -- as emdash, instead of --- in TeX. To reduce the
-%% likelihood of error when files are exchanged, (emdash hyphen) is reduced to emdash. 
 
 
 %% Define the fonts, with default features:
 %% 'ccmp' breaks single-character IJ and ij into their two characters.
 %% 'ccmp' breaks single-character ff fi fl ffi ffi st into their two characters.
 %% 'liga' corrects possible problems with hyphens/dashes. It does not apply ff-style ligatures.
-%% 'cv13' changes whether ``` and ''' and ,,, are interpreted as American or British outer quotes.
-\adjustspacing=2 \protrudechars=2
-\emergencystretch=.5em
+%% Unfortunately, the standatd 'tlig' feature always converts " to right curly quotes, even when
+%% they should be left curly. Bah! Novelette uses its own Lua-defined 'nvts' and 'nvtl' instead.
+%% They are all of 'tlig' except the " substitution. Also, characters " ' ` are copied to the
+%% equivalent full-width Unicode slots (not that they are full-width) so that the copied character
+%% can be used without failing subsequent Lua inspection.
+\directlua{nvt.copyglyphs() ; nvt.addfontsub() ; nvt.addfontliga()}
+\nvt@defaultfontfeatures{RawFeature={ccmp,nvts,nvtl,rlig,calt,kern}}
+\ifnvt@britq\def\tmpfeat{RawFeature={+cv13}}\else\def\tmpfeat{}\fi
+%%
+
 %% LaTeX protrusion is supposed to make the margins appear straighter, by leaking glyphs into
 %% the margins. Bah! Never seen in popular fiction. Instead, the goal of Novelette is to prevent
 %% glyphs from leaking into the margins. Thus, negative protrusion for a few glyphs.
-\nvt@defaultfontfeatures{RawFeature={-tlig,kern}}
-\ifnvt@britq
-  \def\tmpfeat{RawFeature={ccmp,rlig,calt,dlig,cv13}}
-\else
-  \def\tmpfeat{RawFeature={ccmp,rlig,calt,dlig}}
-\fi
 \nvt@setmainfont{NoveletteSerif12}[\tmpfeat] %% Regular and Italic.
   \expandglyphsinfont\the\font 20 20 5\relax %%
   \rpcode\the\font 102=-40\relax %% f
@@ -230,7 +213,7 @@
   \else%%
     \def#1{%%
       \nvt@warn{\string#1\space not defined in Novelette. Character is not in the fonts.}%%
-      \char"FFFD\relax%%
+      {\char"FFFD}\relax%%
     }%%
   \fi%%
 }%%
@@ -324,22 +307,22 @@
   \ifnum\tmpreturn=3\relax\asciicircumflex\fi%%
   \ifnum\tmpreturn=2\relax\asciitilde\fi%%
   \ifnum\tmpreturn=1\relax\nvt@addunicodeaccent{#1}{#2}\fi%%
-  \ifnum\tmpreturn=0\relax\char"FFFD\nvt@warn{\tmpem}\fi%%
+  \ifnum\tmpreturn=0\relax{\char"FFFD}\nvt@warn{\tmpem}\fi%%
 }%%
 %%
 
 
 %% Other corrections:
 \def\@enc@info#1{} %% Silence unnecessary info.
-\DeclareUnicodeCommand\textquotesingle{{\nvt@aff{RawFeature={+ssty}}'}}
-\DeclareUnicodeCommand\textasciigrave{{\nvt@aff{RawFeature={+ssty}}`}}
-\DeclareUnicodeCommand\textquotedbl{{\nvt@aff{RawFEature={+ssty}}"}}
-\DeclareUnicodeCommand{\textnonbreakinghyphen}{\char"2011}
-\DeclareUnicodeCommand{\textfiguredash}{\char"2012}
-\DeclareUnicodeCommand{\texthorizontalbar}{\char"2015}
-\DeclareUnicodeCommand{\textasteriskcentered}{\char"2217}
+\DeclareUnicodeCommand\textquotesingle{{\char"FF07}}
+\DeclareUnicodeCommand\textasciigrave{{\char"FF40}}
+\DeclareUnicodeCommand\textquotedbl{{\char"FF02}}
+\DeclareUnicodeCommand{\textnonbreakinghyphen}{{\char"2011}}
+\DeclareUnicodeCommand{\textfiguredash}{{\char"2012}}
+\DeclareUnicodeCommand{\texthorizontalbar}{{\char"2015}}
+\DeclareUnicodeCommand{\textasteriskcentered}{{\char"2217}}
 \DeclareUnicodeCommand\textcommabelow[1]{%%
-  \nvtwarn{\string\textcommabelow\space is undefined in Novelette, page \thepage}\char"FFFD%%
+  \nvtwarn{\string\textcommabelow\space is undefined in Novelette, page \thepage}{\char"FFFD}%%
 }%%
 %%
 
@@ -382,17 +365,17 @@
 \def\,{\leavevmode\nobreak\hspace{.12em plus .06em minus .1em}}
 \def\:{\leavevmode\nobreak\hspace{.12em plus .06em minus .1em}}
 \def\;{\leavevmode\nobreak\hspace{.12em plus .06em minus .1em}}
-\def\numero{\char"2116}
-\def\agus{\char"204A} %% Tironian et
-\def\onequarter{\char"00BC}
-\def\onehalf{\char"00BD}
-\def\threequarters{\char"00BE}
-\def\bullet{\char"2022}
-\def\|{\char"2016} %% double vertical bar
-\def\brokenbar{\char"00A6}
-\def\deg{\char"00B0}\let\degree\deg
-\def\min{\char"2032}\let\minute\min\let\prime\min
-\def\sec{\char"2033}\let\second\sec
+\def\numero{{\char"2116}}
+\def\agus{{\char"204A}} %% Tironian et
+\def\onequarter{{\char"00BC}}
+\def\onehalf{{\char"00BD}}
+\def\threequarters{{\char"00BE}}
+\def\bullet{{\char"2022}}
+\def\|{{\char"2016}} %% double vertical bar
+\def\brokenbar{{\char"00A6}}
+\def\deg{{\char"00B0}}\let\degree\deg
+\def\min{{\char"2032}}\let\minute\min\let\prime\min
+\def\sec{{\char"2033}}\let\second\sec
 \let\bracketleft\textbracketleft
 \let\leftbracket\textbracketleft
 \let\bracketright\textbracketright
@@ -403,21 +386,15 @@
 \let\rightbrace\textbraceright
 \let\tilde\textasciitilde
 \let\circumflex\textasciicircumflex
-\def\grave{\real{`}}
-\def\acute{\real{´}}
+\let\grave\textasciigrave
+\let\acute\textasciiacute
+\let\quotedbl\textquotedbl
+\let\quotesingle\textquotesingle
 %% Novelette does not need math mode for degree, minute, second.
-%% If {\deg} is immediately followed by C or F, a ligature results, with C or F scaled to lining.
-\def\deg{\char"00B0}
-\def\min{\char"2032}
-\def\sec{\char"2033}
-%% Normally, ` `` ' '' become curly, " is a problem, and ~ is non-breaking space.
-%% \real first applies the ligatures, then straightens the quotes to ' or ", grave to `.
-%% Combinations ``` and ''' become "' '" or reversed when \enable{britq}.
-%% \real{~} is equivalent to \textasciitilde.
-\newif\ifnvt@real
-\def\real#1{{\nvt@realtrue\nvt@aff{RawFeature={+ssty}}#1}}
+\def\degC{\iffontchar\font"2103{\char"2103}\else{\deg}C\fi}
+\def\degF{\iffontchar\font"2109{\char"2109}\else{\deg}F\fi}
 %% \todo prints a placeholder glyph:
-\def\todo{\char"FFFC}
+\def\todo{{\char"FFFC}}
 \let\ToDo\todo\relax\let\TODO\todo\relax\let\Todo\todo\relax
 \def\text{%%
   \nvt@err{There is no \string\text\space command. Did you mean \string\maintext\space?}%%

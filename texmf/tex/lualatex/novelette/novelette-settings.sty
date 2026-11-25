@@ -133,7 +133,7 @@
 
 %% MODE:
 %%   The mode determines what the compiler will do, in the event of error or warning.
-%% Choices: draft preview final (also dev and usl for developer only).
+%% Choices: draft preview final.
 %%   In draft mode (default), a few inspections are not performed, possibly saving time.
 %% PDF/X is disabled, and the metadata title is prefixed by DRAFT.
 %%   In preview mode, all inspections are performed. The metadata title is prefixed by PREVIEW.
@@ -143,9 +143,12 @@
 %%   When draft, preview, or final mode fails with error/warning/badbox, the metadata title
 %% is prefixed with BAD DRAFT, and PDF/X is disabled. This reduces the likelihood that you will
 %% upload a bad result to your print service.
+%%   Modes dev and usl are for developer use only; they are not described in user documentation.
+%% Mode makescene is special: It is automatically invoked by external shell script, not by user.
 \newif\ifnvt@draft\nvt@drafttrue \def\nvt@titleprefix{DRAFT: } %% Default.
 \newif\ifnvt@usl
 \newif\ifnvt@dev
+\newif\ifnvt@makescene
 \newif\ifnvt@preview
 \newif\ifnvt@final
 \def\mode#1{%%

@@ -14,7 +14,7 @@
 %% DUMMY TEXT: Novelette does not load the 'lipsum' package.
 \DeclareDocumentCommand\lipsum{sO{}O{}}{%%
   \nvt@warn{Novelette does not use \string\lipsum. Use \string\yada{} instead.}%%
-  \par\char"FFFD (no lipsum) \char"FFFD\par%%
+  \par{\char"FFFD} (no lipsum) {\char"FFFD}\par%%
 }%%
 %% Command \yada{integer} for integer 0-9 provides a paragraph of lipsum-like dummy text.
 %% Value 0 prints just three words, so it will always fit on one line, even in a narrow block.
@@ -33,7 +33,7 @@
         \spii Argument n is integer 0-9. Empty=0.^^J%%
         \spii Or, you attempted to use \string\yada\space in preview or final mode.}%%
       \directlua{nvt.adderr('Bad \\yada{n}, or attempted use in preview or final mode.')}%%
-      \par\char"FFFD(no yada)\char"FFFD\par%%
+      \par{\char"FFFD}(no yada){\char"FFFD}\par%%
     \fi%%
   \else%%
     \nvt@err{Attempted \string\yada{n} in disallowed location.}%%
@@ -77,7 +77,7 @@
 \newcommand\dinkus{%%
   \par\begingroup\setlength\parindent{0pt}%%
   \nvt@center%%
-  \strut\upshape\char"204E\hspace{2em}\char"204E\hspace{2em}\char"204E\par%%
+  \strut\upshape{\char"204E}\hspace{2em}{\char"204E}\hspace{2em}{\char"204E}\par%%
   \nvt@endcenter%%
   \endgroup%%
   \@afterindentfalse\@afterheading%%
@@ -158,7 +158,7 @@
   \ifnvt@inblock%%
     \nvt@err{Cannot nest a block environment within another block.^^J%%
     \spii How to fix: Use separate blocks, each with its own options.}%%
-    \strut\char"FFFD \smcp{bad nested block environment} \char"FFFD\par%%
+    \strut{\char"FFFD} \smcp{bad nested block environment} {\char"FFFD}\par%%
     \directlua{nvt.adderr('Cannot nest blocks.')}%%
   \else%%
     \begingroup\setlength\parindent{0pt}%% Use \indent wherever necessary.
@@ -197,7 +197,7 @@
         \spix If not justify, hyphenation disabled and no paragraph indent.^^J%%
         \spiv S -> normal small. Text size and baselineskip.^^J%%
         \spix Only display zone allows size=small.}%%
-      \strut\char"FFFD \smcp{bad option for block environment} \char"FFFD\par%%
+      \strut{\char"FFFD} \smcp{bad option for block environment} {\char"FFFD}\par%%
       \directlua{nvt.adderr('Bad option for block environment.')}%%
     \else%%
       \ifnum\tmpblocksize=1\relax\nvt@small\nvt@smallblocktrue\vspace{\tmpsmtop}\fi%% headroom
@@ -284,7 +284,7 @@
       \edef\tmpbadwidth{\fpeval{\wd1 > \nvt@keywidth}}%%
       \ifnum\tmpbadwidth=1\relax%%
         \nvt@warn{\string\attrib{text} is too wide to fit in block.}%%
-        {\char"FFFD too wide}%%
+        {{\char"FFFD} too wide}%%
       \else%%
         \makebox[\nvt@keywidth][r]{#2}%%
       \fi%%
@@ -292,14 +292,14 @@
       \edef\tmpbadwidth{\fpeval{\wd1 > \linewidth}}%%
       \ifnum\tmpbadwidth=1\relax%%
         \nvt@warn{\string\attrib{text} is too wide to fit in block.}%%
-        \hfill{\char"FFFD too wide}%%
+        \hfill{{\char"FFFD} too wide}%%
       \else%%
         \hfill{#2}%%
       \fi%%
     \fi%%
   \else%%
     \nvt@warn{\string\attrib\space can only be used within block environment.}%%
-    {\char"FFFD{#2}}%%
+    {{\char"FFFD}{#2}}%%
   \fi%%
   \par\endgroup%%
 }%%
@@ -394,7 +394,7 @@
       \edef\tmpl{\fpeval{\wd0 > (\linewidth - 8em)}}%%
       \ifnum\tmpl=1\relax%%
         \nvt@warn{\string\entry\space name is too wide for one line.}%%
-        \strut\char"FFFD\space\string\entry is too wide.\par%%
+        \strut{\char"FFFD}\space\string\entry is too wide.\par%%
       \else%%
         \ifnum\tmplead=-1\relax\def\tmpleadbox{}\fi%%
         \ifnum\tmplead=0\relax\def\tmpleadbox{\makebox[1.5\nvt@em]{}}\fi%% Digit width = 0.5em.
@@ -436,7 +436,7 @@
     \fi%%
   \else%%
     \nvt@warn{Cannot use \string\entry\space outside toc environment.}%%
-    \par\char"FFFD\space\string\entry\space cannot be used here.\par%%
+    \par{\char"FFFD}\space\string\entry\space cannot be used here.\par%%
   \fi%%
 }%%
 %%
@@ -466,7 +466,7 @@
     \endgroup%%
   \else%%
     \nvt@warn{Cannot use \string\subentry\space outside toc environment.}%%
-    \par\char"FFFD\space\string\subentry\space cannot be used here.\par%%
+    \par{\char"FFFD}\space\string\subentry\space cannot be used here.\par%%
   \fi%%
 }%%
 %%
@@ -486,13 +486,13 @@
 \def\nvt@noparthere{%%
   \nvt@err{Cannot use \string\par, \noexpand\\, or \string\linebreak^^J%%
     \spii inside \string\styleN (N=0-9), or \string\scene.}%%
-  \strut\char"FFFD Bad \textbackslash styleN.\par%%
+  \strut{\char"FFFD} Bad \textbackslash styleN.\par%%
   \directlua{nvt.adderr('Paragraph or linebreak disallowed inside command.')}%%
 }%%
 \def\nvt@badstyle#1{%%
   \nvt@err{Do not write \string\style{N}[option]{text}.^^J%%
     \spii Write \string\styleN[option]{text} with N=0-9.}%%
-  \strut\char"FFFD Bad \textbackslash styleN.%%
+  \strut{\char"FFFD} Bad \textbackslash styleN.%%
   \directlua{nvt.adderr('\\style{N} should be \\styleN.')}%%
 }%%
 \def\style{\@ifnextchar\bgroup\nvt@badstyle\nvt@stylecmd}%%
@@ -522,19 +522,19 @@
       \spvi close to the styled text, like underline and/or overline.^^J%%
       \spvi Without u the line is farther away from the styled text.^^J%%
       \spiv You may combine the integer, w, and u, in any order.}%%
-    \strut\char"FFFD Bad \textbackslash styleN.\nvt@par%%
+    \strut{\char"FFFD} Bad \textbackslash styleN.\nvt@par%%
     \directlua{nvt.adderr('Bad \\styleN syntax.')}%%
   \fi%%
   \ifnum\tmpreturn=-1\relax%%
     \nvt@err{Commands \string\styleN\space (N=0-9) may only be used within display zones.^^J%%
       \spii They may not be nested, or used within block environment.}%%
-    \strut\char"FFFD Bad \textbackslash styleN.\nvt@par%%
+    \strut{\char"FFFD} Bad \textbackslash styleN.\nvt@par%%
     \directlua{nvt.adderr('\\styleN in disallowed location.')}%%
   \fi%%
   \ifnum\tmpreturn=0\relax%% %%%%%
     \nvt@err{Bad \string\styleN{text}.^^J%%
       \spii N must be integer 0-9. Not the letter N or n.}%%
-    \strut\char"FFFD Bad \textbackslash styleN.\par%%
+    \strut{\char"FFFD} Bad \textbackslash styleN.\par%%
     \directlua{nvt.adderr('Bad \\styleN syntax.')}%%
   \fi%%
   \ifnum\tmpreturn=1\relax%%
@@ -544,14 +544,14 @@
     \edef\tmpsp{\fpeval{(\tmpscale*\tmpspace + .02*\tmptrack)*\nvt@em}pt}%%
     \def\tmpfeat{\nvt@aff{\tmpraw,Scale=\tmpscale,LetterSpace=\tmptrack}}%%
     \def\par{\nvt@noparthere}\def\\{\nvt@noparthere}\def\linebreak{\nvt@noparthere}%%
-    \sbox0{{\tmpfont\tmpfeat\spaceskip=\tmpsp\char"200D{#3}\char"200D}}%%
+    \sbox0{{\tmpfont\tmpfeat\spaceskip=\tmpsp{\char"200D}{#3}{\char"200D}}}%%
     \edef\tmpboxwd{\fpeval{\wd0 > \textwidth}}%%
     \ifnum\tmpboxwd=1\relax%%
       \edef\tmphowmuch{\fpeval{ceil(100*\wd0/\textwidth,2)}}%%
       \nvt@err{Content of \string\styleN\space is too wide. Must fit on one line.^^J%%
         \spii Measured content width is \tmphowmuch\@percentchar\space of max textwidth.^^J%%
         \spii You must reduce content or reduce scale.}%%
-      \sbox0{\char"FFFD \textbackslash styleN too wide.}%%
+      \sbox0{{\char"FFFD} \textbackslash styleN too wide.}%%
       \directlua{nvt.adderr('\\styleN content is too wide.')}%%
     \fi%%
     \ifx\tmphtabove\@empty\else%%
@@ -614,11 +614,11 @@
   \ifnum\tmpok=1\relax%%
     \def\tmpscale{1.08}%% Read by inline \image.
     \sbox0{\nvt@aff{RawFeature={+titl,+case},Scale=1.08,FakeStretch=.96,LetterSpace=4}%%
-      \char"200D{#2}\char"200D}%%
+      {\char"200D}{#2}{\char"200D}}%%
     \edef\tmpwide{\fpeval{\wd0 > 3.5in}}%%
     \ifnum\tmpwide=1\relax%%
       \nvt@warn{\string\scene\space content width exceeds 3.5in. Too wide.}%%
-      \sbox0{\char"FFFD\space \string\scene\space content is too wide.}%%
+      \sbox0{{\char"FFFD}\space \string\scene\space content is too wide.}%%
     \fi%%
     \strut\tmpsceneleft\smash{\raisebox{-.108\nvt@em}{\usebox0}}\tmpsceneright\strut\nvt@par%%
   \else%%
@@ -728,7 +728,7 @@
     \sbox0{%%
       \hspace{-\tmpback}%%
       \nvt@aff{RawFeature={-smcp,-c2sc,+cv49},Scale=\tmpscale,FakeStretch=\tmpstretch}%%
-      {\char"200D{#2}\char"200D}%%
+      {{\char"200D}{#2}{\char"200D}}%%
     }%%
     \xdef\tmpwd{\fpeval{\wd0 + .1\nvt@em}pt}%%
     \xdef\tmplw{\fpeval{\textwidth - \tmpwd}pt}%%
@@ -741,7 +741,7 @@
       \spii Do not use \string\indent, or \string\noindent\space there.}%%
     {#2}%%
   \fi%%
-  \char"200D%%
+  {\char"200D}%%
 }%%
 %%
 
@@ -774,7 +774,7 @@
         \spiv H -> Decimal number 1<=H<=9. Default 1.^^J%%
         \spix H=1 line 0.76pt thick. Inceasing H, thicker line. H=9 is 6pt.^^J%%
         \spiv In all cases, the line occupies one normal baselineskip.}%%
-      \par\strut\char"FFFD Bad \textbackslash line.\par%%
+      \par\strut{\char"FFFD} Bad \textbackslash line.\par%%
     \fi%%
   \else%%
     \nvt@err{Attempted to use \string\line\space in disallowed location.}%%
@@ -789,13 +789,13 @@
 \DeclareDocumentCommand\surf{}{%% wavy swung dash
   \par\vspace*{\nvt@bls}\strut\par%%
   \strut\hfill%%
-  \smash{{\normalfont\upshape\nvt@aff{Scale=2,RawFeature={+cv59}}\char"2053}}%%
+  \smash{{\normalfont\upshape\nvt@aff{Scale=2,RawFeature={+cv59}}{\char"2053}}}%%
   \hfill\strut\par%%
 }%%
 \DeclareDocumentCommand\squid{}{%% inverted X with sidecars
   \par\vspace*{\nvt@bls}\strut\par%%
   \strut\hfill%%
-  \smash{{\normalfont\upshape\nvt@aff{Scale=2,RawFeature={+cv59}}\char"2756}}%%
+  \smash{{\normalfont\upshape\nvt@aff{Scale=2,RawFeature={+cv59}}{\char"2756}}}%%
   \hfill\strut\par%%
 }%%
 %%

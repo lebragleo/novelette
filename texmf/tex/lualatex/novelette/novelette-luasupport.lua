@@ -44,6 +44,7 @@ nvt.subtitle = '<not provided>'
 nvt.docdate = '<not provided>'
 nvt.now = nvt.now or '' -- Set in novelette.cls as nvt@now, then sent here. Format D:---
 nvt.version = '<not provided>'
+nvt.imageclass = false -- Becomes true when class option [image].
 nvt.lang = 'en'
 nvt.nohyphens = false -- Becomes true if lang requests no hyphenation.
 nvt.filepath = './'
@@ -66,7 +67,7 @@ nvt.overfull = 0 -- Counts overfull hboxes.
 nvt.underfull = 0 -- Counts underfull hboxes.
 nvt.trimwidth = 5.5*nvt.inch -- Default finished book interior page width,
 nvt.trimheight = 5.5*nvt.inch -- and height.
-nvt.trimtext = 'width=5.5in,height=8.5in' -- Changed unless mode=usl.
+nvt.trimtext = 'width=5.5in,height=8.5in' -- Default string.
 nvt.pagewidth = 5.5*nvt.inch -- Default PDFpage width, always same as trimwidth,
 nvt.pageheight = 8.5*nvt.inch -- and height.
 nvt.em = 12.05 -- Default font pt, usually changed by calculation.
@@ -173,6 +174,62 @@ nvt.sk = function (s)
   else
     tex.sprint('\\def\\tmpreturn{0}')
   end
+end
+--
+
+
+-- Copy some characters to where other substitutions/ligatures cannot find them:
+nvt.copyglyphs = function ()
+  local function copy_glyphs(tfmdata, specification)
+    local src = 0x0022 ; local dst = 0xFF02 -- quotedbl
+    if tfmdata.characters[src] then
+      local char = {}
+      for k, v in pairs(tfmdata.characters[src]) do char[k] = v end
+      char.tounicode = string.format("%04X", dst) ; tfmdata.characters[dst] = char
+    end
+    local src = 0x0027 ; local dst = 0xFF07 -- quotesingle
+    if tfmdata.characters[src] then
+      local char = {}
+      for k, v in pairs(tfmdata.characters[src]) do char[k] = v end
+      char.tounicode = string.format("%04X", dst) ; tfmdata.characters[dst] = char
+    end
+    local src = 0x0060 ; local dst = 0xFF40 -- grave
+    if tfmdata.characters[src] then
+      local char = {}
+      for k, v in pairs(tfmdata.characters[src]) do char[k] = v end
+      char.tounicode = string.format("%04X", dst) ; tfmdata.characters[dst] = char
+    end
+  end
+  luatexbase.add_to_callback("luaotfload.patch_font", copy_glyphs, "copy_glyphs")
+end
+--
+
+
+-- Instead of tlig ligatures:
+nvt.addfontliga = function ()
+  fonts.handlers.otf.addfeature{
+    name = "nvtl", type = "ligature", features = everywhere,
+    data = {
+      [0x2A8F] = {0x0060, 0x0060, 0x0060}, [0x2A90] = {0x0027, 0x0027, 0x0027},
+      [0x2013] = {0x002D, 0x002D}, [0x2014] = {0x002D, 0x002D, 0x002D},
+      [0x201C] = {0x0060, 0x0060}, [0x201D] = {0x0027, 0x0027}, [0x00A1] = {0x0021, 0x0060},
+      [0x00BF] = {0x003F, 0x0060}, [0x201E] = {0x002C, 0x002C},
+      [0x00AB] = {0x003C, 0x003C}, [0x00BB] = {0x003E, 0x003E},
+    },
+    flags = noflags, prepend = true,
+  }
+end
+--
+
+-- Instead of tlig substitutions. Does not convert " to curly:
+nvt.addfontsub = function ()
+  fonts.handlers.otf.addfeature{
+    name = "nvts", type = "substitution", features = everywhere,
+    data = {
+      [0x0027] = 0x2019, [0x0060] = 0x2018,
+    },
+    flags = noflags, prepend = true,
+  }
 end
 --
 
@@ -301,7 +358,7 @@ nvt.entry = function (s)
       lok = false
     end
   end
-  if lok == false then tex.sprint('\\def\\tmplead{\\char"FFFD}') end
+  if lok == false then tex.sprint('\\def\\tmplead{{\\char"FFFD}}') end
   if string.find(s, 'page=') then
     gotp = true
     p, n = string.gsub(s, '.*page=', '') ; p = string.gsub(p, ',.*', '')
@@ -320,7 +377,7 @@ nvt.entry = function (s)
     else
       pok = false
     end
-    if pok == false then tex.sprint('\\def\\tmppage{\\char"FFFD}') end
+    if pok == false then tex.sprint('\\def\\tmppage{{\\char"FFFD}}') end
   end
   if string.find(s, 'id=') then
     gotid = true
@@ -598,6 +655,14 @@ nvt.mode = function (s)
         nvt.currentmode = 'usl' ; nvt.startmode = 'usl'
       end
     end
+    if s == 'makescene' then
+      s = string.gsub(s, 'makescene', '')
+      if s == '' then
+        tex.sprint('\\gdef\\nvt@titleprefix{TEMPORARY FILE}')
+        tex.sprint('\\global\\nvt@draftfalse\\global\\nvt@makescenetrue')
+        nvt.currentmode = 'makescene' ; nvt.startmode = 'makescene'
+      end
+    end
     tex.sprint('\\endgroup')
     if s == '' then
       tex.sprint('\\def\\tmpreturn{1}') ; nvt.didmode = true
@@ -611,14 +676,20 @@ end
 
 -- Parse class option (usually empty):
 nvt.classopt = function (s)
-  s = string.gsub(s, ' ', '') ; local ok = true
-  if s ~= ''  and not string.find(s, '^var=')
-    then ok = false
-  else
-    s = string.gsub(s, '^var=', '') ; nvt.clsvar = s
-    tex.sprint('\\begingroup\\makeatletter\\gdef\\nvt@clsvar{' .. s .. '}\\endgroup')
+  s = string.gsub(s, ' ', '') ; s = s .. ',' ; local v, n
+  if string.find(s, 'image') then
+    nvt.imageclass = true ; s = string.gsub(s, 'image', '')
+    tex.sprint('\\begingroup\\makeatletter\\global\\nvt@imageclasstrue\\endgroup')
   end
-  if ok == true then
+  if string.find(s, 'var=') then
+    v, n = string.gsub(s, '.*var=', '') ; v = string.gsub(v, ',.*', '')
+    if n == 1 then
+      s = string.gsub(s, 'var=' .. v, '') ; nvt.clsvar = v
+      tex.sprint('\\begingroup\\makeatletter\\gdef\\nvt@clsvar{' .. v .. '}\\endgroup')
+    end
+  end
+  s = string.gsub(s, ',', '')
+  if s == '' then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     nvt.good = false ; tex.sprint('\\def\\tmpreturn{0}')
@@ -1092,7 +1163,7 @@ end
 
 
 -- Count missing characters, and flag bad. Hat tip to user 'wipet'.
--- Note that an explicit \char"FFFD does not trigger this, because all Novelette fonts have it:
+-- Note that an explicit {\char"FFFD} does not trigger this, because all Novelette fonts have it:
 luatexbase.add_to_callback('glyph_not_found', function(id,char)
   local tc, tcu, tc2, tc3, sf, su, sc ; nvt.good = false
   tcu = string.format('%s U+%.4X', utf8.char(char), char) ; tc = string.gsub(tcu, '.*U%+', '')

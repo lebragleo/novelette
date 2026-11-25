@@ -47,12 +47,12 @@
       \nvt@err{Cannot place \string\image\space in page headers.^^J%%
         \spii This message is only sent once, even though it applies to many pages.}%%
       \directlua{nvt.adderr('\\image in page header.')}%%
-      \global\nvt@headimagelecturetrue{\upshape\nvt@mainfont\char"2327}%%
+      \global\nvt@headimagelecturetrue{\upshape\nvt@mainfont{\char"2327}}%%
     \fi%%
   \fi%%
   \ifnum\tmpwhere=0\relax%%
     \nvt@err{Cannot place \string\image\space in footnote, or in block environment.}%%
-    {\upshape\nvt@mainfont\char"2327}%%
+    {\upshape\nvt@mainfont{\char"2327}}%%
     \directlua{nvt.adderr('Cannot place \\image in footnote or block environment.')}%%
   \fi%%
   \IfBooleanTF{#1}{\def\tmpcheck{1}}{}%%
@@ -202,7 +202,7 @@
       \ifnum\tmpfit>0\relax%%
         \nvt@warn{\string\image\space is too large. Max height=0.3in, max width=textwidth.^^J%%
           \spii File: #1}%%
-        {\upshape\nvt@mainfont\char"2327}%%
+        {\upshape\nvt@mainfont{\char"2327}}%%
       \fi%%
     \else%%
       \edef\tmpmaxfit{\fpeval{max(1.1em,0.164in)}pt}%%
@@ -210,7 +210,7 @@
       \ifnum\tmpfit>0\relax%%
         \nvt@warn{\string\image\space is too large. Max height=0.3in, max width=textwidth.^^J%%
           \spii File: #1}%%
-        {\upshape\nvt@mainfont\char"2327}%%
+        {\upshape\nvt@mainfont{\char"2327}}%%
       \fi%%
     \fi%%
   \else%%

@@ -106,7 +106,8 @@
 \edef\nvt@now{\nvt@expdet{\pdffeedback creationdate}} %% Date and time at compile. Format D:---
 \def\spii{\space\space}\def\spiv{\spii\spii}\def\spvi{\spiv\spii}
 \def\spix{\spiv\spiv\space}\def\spxi{\spix\spii}
-\def\nvt@misschars{}
+\def\nvt@misschars{}\def\nvt@clsvar{}
+\newif\ifnvt@imageclass %% True when [image] class option.
 \ifdefined\directlua
   \directlua{%%
     nvt = nvt or { }
@@ -143,6 +144,11 @@
     Did you write \string\documentclass\string within a subdoc file? Don't do that.^^J}
 }%%
 \def\LoadClass{\nvt@fatal{\string\LoadClass\space cannot be used in Novelette.^^J}}
+\ifnvt@imageclass
+  \def\makeimage#1{#1}
+\else
+  \def\makeimage#1{\nvt@fatal{Cannot use \string\makeimage\space without class option [image].}}
+\fi
 \pdfvariable suppressoptionalinfo 1023 %% Only write Info specific to Novelette.
 %% Later: \pdfvariable trailerid
 \pdfvariable majorversion=1\relax
@@ -160,7 +166,7 @@
 \def\nvt@zrule{\rule{0pt}{0pt}} %% Provides anchor point for various fill commands.
 \newif\ifnvt@inpreamble\nvt@inpreambletrue %% Becomes false later.
 \newif\ifnvt@indisplay %% Locally true at \begin{component}, until \maintext or \end{component}.
-\newif\ifnvt@honkingbigdev %% Developer over-die for some macros. Don't do it!
+\newif\ifnvt@honkingbigdev %% Developer over-ride for some macros. Don't do it!
 %%
 
 
@@ -283,10 +289,10 @@
   \nvt@checkversohead{\nvt@versohead}\nvt@checkrectohead{\nvt@rectohead}%% Ensure they fit.
   \nvt@inmainmattertrue%% For documents that do not use frontmatter.
   \catcode`\$=12\relax%% A nickel is a nickel, a dime is a dime, a $ is a dollar. No math mode.
-  \def\({\char"0028}
-  \def\){\char"0029}
-  \def\[{\char"005B}
-  \def\]{\char"005D}
+  \def\({{\char"0028}}
+  \def\){{\char"0029}}
+  \def\[{{\char"005B}}
+  \def\]{{\char"005D}}
   \def\ensuremath#1{\nvt@warn{\string\ensuremath\space undefined in Novelette.}#1}%%
   \catcode`\&=12\relax%% The purpose of a table is to wine & dine & have a good time.
   \catcode`\^=12\relax%% No superscripts. Another method is used for footnote markers.
@@ -348,6 +354,14 @@
     \typeout{Info: Now beginning the document body.^^J}
   \fi
   \nvt@maybestopnow
+\def\nvt@boohoo{\nvt@fatal{Only \string\makeimage{text} may be used with class option [image].}}
+\ifnvt@imageclass
+  \let\frontmatter\nvt@boohoo
+  \let\mainmatter\nvt@boohoo
+  \let\component\nvt@boohoo
+  \let\style#1\nvt@boohoo
+  \let\maintext\nvt@boohoo
+\fi
 }%%
 %%
 
