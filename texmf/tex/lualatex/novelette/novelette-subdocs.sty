@@ -62,11 +62,14 @@
 %% correct syntax of the required \def\thisdoc and \input lines. Then it checks for the correct
 %% filenames and path relationships. Finally, it corrects the file path for calling images
 %% or other subdocs.
-\newif\ifnvt@insubdoc %% True when compiling only subdocs.
 \ifdefined\thisdoc %% At time when \documentclass loads.
   \global\nvt@insubdoctrue
   \directlua{nvt.thisdoc('\luaescapestring{\thisdoc}')}
   \edef\thisdocdet{\nvt@expdet{\thisdoc}}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad \string\def\thisdoc. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\def\\thisdoc.')}%%
+  \fi
   \ifnum\tmpreturn=1\relax
     \xdef\nvt@thisdocfile{\tmpthisdocfile}
     \xdef\nvt@thisdocpath{\tmpthisdocpath}
@@ -107,6 +110,10 @@
 \DeclareDocumentCommand\subdoc{m}{%%
   \clearpage
   \directlua{nvt.norepeatsubdoc('\luaescapestring{#1}')}%%
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad \string\subdoc. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\subdoc.')}%%
+  \fi
   \ifnum\tmpreturn=0\relax%%
     \nvt@fatal{Repeated subdoc \tmpt\space.^^J%%
       \spii If you wish to repeat something, use a copy with different path/filename.}%%
@@ -117,6 +124,10 @@
     \nvt@fatal{\string\def\string\thisdoc\space missing in file #1.}%%
   \else%%
     \directlua{nvt.thisdoc('\luaescapestring{\thisdoc}')}%%
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\thisdoc. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\thisdoc.')}%%
+  \fi
   \edef\thisdocdet{\nvt@expdet{\thisdoc}}
     \ifnum\tmpreturn=1\relax%%
 %%%%%

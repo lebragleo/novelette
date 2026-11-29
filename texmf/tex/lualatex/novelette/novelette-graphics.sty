@@ -31,10 +31,9 @@
 %% in their own component between chapters.
 \def\ftype@figure{1} %% Standard.
 \def\fps@figure{} %% No float unless requested and allowed.
-\newif\ifnvt@headimagelecture %% Prevents repeated messages when image in page header.
-\newlength\nvt@imagerulewd %% In dev mode, makes rule visible.
 \DeclareDocumentCommand\image{sO{}m}{%%
   \begingroup\def\tmplabel{}\def\tmptweak{0}\def\tmplines{0}%%
+%%%%%  \ifnvt@imageclass\def\tmpscale{1}\fi%%
   \def\tmpimgalign{0}\def\tmpimgleft{}\def\tmpimgright{}%%
   \def\tmpcheck{0}\def\tmpvalidate{0}\def\tmprealimage{0}\def\tmpimagefile{NONE}%%
   \ifnvt@dev\setlength\nvt@imagerulewd{2pt}\fi%%
@@ -107,7 +106,7 @@
 %%
 
 
-%% When the image is inline, inside \styleN or \scene.
+%% When the image is inline, inside \styleN or \scene:
 \DeclareDocumentCommand\nvt@inlineimage{m}{%%
   \ifnvt@inscene%%
     \def\tmpimagemaxht{.32in}%% Allowed because blank lines above/below.
@@ -119,8 +118,11 @@
   \else%%
     \sbox1{{\nvt@gray{8}\rule{\tmpimagemaxht}{\tmpimagemaxht}}}%% Placeholder wd=ht.
   \fi%%
-  \nvt@printimage%%
+  \nvt@printimage{1}%%
 }%%
+%%%%%\ifnvt@imageclass%%
+%%%%%  \def\nvt@inlineimage#1{\nvt@realimage{#1}\nvt@printimage}
+%%%%%\fi
 %%
 
 
@@ -132,6 +134,10 @@
   \par\vspace*{-\nvt@bls}\null\setlength\parindent{0pt}%% Begin paragraph.
   \catcode`\~=12\relax\def\tmpopt{#1}%% Otherwise, ~ in file path would be undetected here.
   \directlua{nvt.imageoption('\luaescapestring{\tmpopt}')}%%
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\image[option]. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\image[option].')}%%
+  \fi
   \ifnum\tmpreturn=0\relax%%
     \nvt@err{Bad \string\image\space option.^^J%%
       \spii Format: [lines=L,align=A,float=F,tweak=T]^^J%%
@@ -156,6 +162,7 @@
     \def\tmplines{3}%% Placeholder backup. Almost always an incorrect value.
     \directlua{nvt.adderr('\\image requires option [lines=L].')}%%
   \fi%%
+  \ifnvt@imageclass\def\tmpfloat{0}\fi%%
   \ifnum\tmpfloat=1\relax\def\fps@figure{!ht}\fi%%
   \ifnum\tmpfloat=2\relax\def\fps@figure{!t}\fi%%
   \ifnum\tmpfloat=3\relax\def\fps@figure{!b}\fi%%
@@ -178,7 +185,7 @@
     \edef\tmpimageht{\fpeval{0.84*\nvt@em + (\tmplines-1)*\nvt@bls}pt}%%
     \sbox1{{\nvt@gray{8}\rule{\tmpimagewd}{\tmpimageht}}}%%
   \fi%%
-  \nvt@printimage%%
+  \nvt@printimage{0}%%
   \par\vspace*{-\nvt@bls}\null%%
 }%%
 %%
@@ -231,7 +238,7 @@
 
 
 %% Print the real image or placeholder:
-\def\nvt@printimage{%%
+\def\nvt@printimage#1{%%
   \ifnum\tmpwhere=1\relax%%
     \edef\imgruleht{\fpeval{\nvt@bls}pt}%%
     \edef\tmppad{\fpeval{(.325*\tmpscale*\nvt@em) - (.5*\ht1)}pt}%% Mid-image at mid-Xheight.
@@ -245,15 +252,20 @@
   \ifnum\tmptweak=1\relax\edef\tmppad{\fpeval{.84*\nvt@em+(\tmplines-1)*\nvt@bls-\ht1}pt}\fi%%
   \ifnum\tmptweak=2\relax\def\tmppad{0pt}\fi%%
   \ifx\fps@figure\@empty\else\@float{figure}\fi%%
-  \nvt@zrule\tmpimgleft\rule{\nvt@imagerulewd}{\imgruleht}%%
-  \smash{\raisebox{\tmppad}{\usebox1}}%%
+  \rule{0pt}{0pt}\tmpimgleft\rule{\nvt@imagerulewd}{\imgruleht}%%
+  \ifnvt@inscene\def\tmpsmash{1}\else\edef\tmpsmash{#1}\fi%%
+  \ifnum\tmpsmash=0\relax%%
+    \raisebox{\tmppad}{\usebox1}%%
+  \else%%
+    \smash{\raisebox{\tmppad}{\usebox1}}%%
+  \fi%%
   \ifx\tmplabel\@empty\else%%
     \def\tmpimagelabel{{\nvt@gray{4}\nvt@aff{RawFeature={+titl},Scale=.75}\tmplabel}}%%
     \llap{\smash{\raisebox{\tmppad}{\tmpimagelabel}}}%%
   \fi%%
   \ifnvt@instyle\else%%
     \ifnvt@inscene\else%%
-      \tmpimgright\nvt@zrule\par%%
+      \tmpimgright\rule{0pt}{0pt}\par%%
     \fi%%
   \fi%%
   \ifx\fps@figure\@empty\else\end@float\fi%%
@@ -318,7 +330,6 @@
 %%   Off-grid elements (images, and anything within display) do not obey the shaded baselines.
 %% However, the following ordinary text will be restored to grid baselines.
 %%   In addition, the width of image struts is changed, so the struts become visible.
-\newcounter{nvt@shadecount} %% Used below.
 \def\nvt@shade#1#2#3#4#5{%% #1=integer gray value, #2=LLX, #3=LLY, #4=Width, #5=Height.
   \put(1in+#2,-1in-\pageheight+#3){{\nvt@gray#1\rule{#4}{#5}}}%%
 }%%
@@ -375,7 +386,6 @@
   }%%
 }%%
 %%
-
 
 
 %%

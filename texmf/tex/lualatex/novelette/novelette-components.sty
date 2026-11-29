@@ -34,9 +34,6 @@
 %%   Some special pages, such as the title page, are simply display zones without \maintext.
 %% Chapters, and similar components, will use \maintext to separate the decorative opening from
 %% ordinary, flowing text.
-\newif\ifnvt@compsingle %% If locally true, warns when component exceeds one page.
-\newif\ifnvt@hasfakefooter %% True when first page of component has fake footer for drop folio.
-\newif\ifnvt@didcomponent %% Becomes true upon first use of component environment.
 \DeclareDocumentEnvironment{component}{O{}}{%%
   \ifnvt@setmatter\else%%
     \nvt@fatal{One of \string\frontmatter, \string\mainmatter, or \string\backmatter^^J%%
@@ -44,7 +41,7 @@
   \fi%%
   \ifnvt@incomponent\nvt@fatal{Cannot nest a component within another, page \thepage.}\fi%%
   \clearpage%%
-  \vspace*{-2\nvt@bls}\null%%
+  \vspace*{-2\nvt@bls}\null%% %%%%% why?
   \edef\nvt@compstart{\the\c@page}\edef\tmpexpect{\arabic{nvt@expectpage}}%%
   \edef\tmppp{\fpeval{\nvt@compstart=\tmpexpect}}%% Sometimes we expect too much!
   \ifnum\tmppp=1\relax\else%%
@@ -63,7 +60,16 @@
   \ifnvt@inbackmatter\@nameuse{ps@empty}\nvt@thispagestyle{empty}\fi%%
   \nvt@getbookpage\edef\tmpbp{\nvt@thispage}%%
   \def\tmplegal{0}\def\tmpsingle{0}\def\tmprecto{0}%%
-  \directlua{nvt.component('\luaescapestring{#1}','\luaescapestring{\tmpbp}')}%%
+  \ifnvt@imageclass%%
+    \def\tmpsingle{1}\directlua{nvt.component('class=single','\luaescapestring{\tmpbp}')}%%
+    \def\tmpfps{empty}\def\tmprps{empty}%%
+  \else%%
+    \directlua{nvt.component('\luaescapestring{#1}','\luaescapestring{\tmpbp}')}%%
+  \fi%%
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad [option] for component. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad component [option].')}%%
+  \fi
   \def\tmptest{force}%%
     \ifx\tmpfps\tmptest\nvt@thispagestyle{normal}\fi%%
     \ifx\tmprps\tmptest\@nameuse{ps@normal}\fi%%
@@ -108,7 +114,7 @@
     \spix recto -> Warning if page is not recto.^^J%%
     \spix singlerecto -> Both of the above.^^J%%
     \spix legal -> Special formats for copyright page. See Novelette docs.}%%
-    \directlua{nvt.adderr('Bad \\component option.')}%%
+    \directlua{nvt.adderr('Bad component [option].')}%%
   \fi%%
   \ifnum\tmplegal=1\relax%%
     \def\maintext{}\setlength\parindent{0pt}%%
@@ -154,6 +160,11 @@
   \fi%%
   \endgroup%%
 }%%
+%%\ifnvt@imageclass
+%%  \DeclareDocumentEnvironment{component}{O{}}{%%
+%%    \nvt@err{Components are not used with [image] class option.}%%
+%%  }{}%%
+%%\fi
 %%
 
 
@@ -167,10 +178,8 @@
 %% The \init or \dcap command may be used at the start of the first paragraph. Footnotes
 %% will have markers.
 %%   Warning if duplicate \maintext within a component.
-\newif\ifnvt@didmaintext %% True when \maintext appears, until next component.
-\newif\ifnvt@allowinit %% \init is ineffective,unless this is true.
 \ifnvt@honkingbigdev\nvt@allowinittrue\fi %% Developer over-ride. Don't do it.
-\def\maintext{%%
+\DeclareDocumentCommand\maintext{}{%%
   \par%%
   \global\nvt@didvrheadtexttrue%%
   \ifnvt@didmaintext%%
@@ -212,6 +221,11 @@
   \fi%%
   \global\nvt@indisplayfalse\nvt@didmaintexttrue%%
 }%%
+\ifnvt@imageclass
+  \DeclareDocumentCommand\maintext{}{%%
+    \typeout{Info: \string\maintext\space is ignored with class option [image].}%%
+  }%%
+\fi
 %%
 
 
@@ -244,6 +258,7 @@
    \put(\tmphw,-\tmpva){\smash{\usebox0}}%%
   }%%
 }%%
+\ifnvt@imageclass\def\nvt@fakefooter{}\fi
 %%
 
 

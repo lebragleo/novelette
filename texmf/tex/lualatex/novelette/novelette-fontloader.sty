@@ -42,7 +42,7 @@
 \clist_new:N \l__nvt_sizefeat_clist
 \clist_set:Nn \l__nvt_sizefeat_clist {Size={-}}
 \clist_new:N \l__nvt_extensions_clist
-  \clist_set:Nn \l__nvt_extensions_clist { .otf }
+  \clist_set:Nn \l__nvt_extensions_clist { .otf, .OTF, .ttf, .TTF }
 \clist_new:N \l__nvt_fontopts_clist
 \clist_new:N \l__nvt_family_fontopts_clist
 \clist_new:N \l__nvt_all_features_clist
@@ -202,26 +202,26 @@
 %% User-available features are manipulated by commands such as \smcp{text} for small caps.
 %% Internal commands such as \nvt@setmainfont and \nvt@aff do the work.
 %% This forces the user to do it "the Novelette way" instead of "the LaTeX way".
-\NewDocumentCommand \nvt@setmainfont { O{} m O{} }
+\DeclareDocumentCommand \nvt@setmainfont { O{} m O{} }
   { \__nvt_main_setmainfont:nn {#1,#3} {#2} \ignorespaces }
-\NewDocumentCommand \nvt@setsansfont { O{} m O{} }
+\DeclareDocumentCommand \nvt@setsansfont { O{} m O{} }
   { \__nvt_main_setsansfont:nn {#1,#3} {#2} \ignorespaces }
-\NewDocumentCommand \nvt@setmonofont { O{} m O{} }
+\DeclareDocumentCommand \nvt@setmonofont { O{} m O{} }
   { \__nvt_main_setmonofont:nn {#1,#3} {#2} \ignorespaces }
-\NewDocumentCommand \nvt@newfontfamily { m O{} m O{} }
-  { \__nvt_main_newfontfamily:NnnN #1 {#2,#4} {#3} \NewDocumentCommand }
-\NewDocumentCommand \nvt@newfontface { m O{} m O{} }
-  { \__nvt_main_newfontface:NnnN #1 {#2,#4} {#3} \NewDocumentCommand }
-\NewDocumentCommand \nvt@defaultfontfeatures { t+ o m }
+\DeclareDocumentCommand \nvt@newfontfamily { m O{} m O{} }
+  { \__nvt_main_newfontfamily:NnnN #1 {#2,#4} {#3} \DeclareDocumentCommand }
+\DeclareDocumentCommand \nvt@newfontface { m O{} m O{} }
+  { \__nvt_main_newfontface:NnnN #1 {#2,#4} {#3} \DeclareDocumentCommand }
+\DeclareDocumentCommand \nvt@defaultfontfeatures { t+ o m }
   {
     \IfNoValueTF {#2}
       { \__nvt_set_default_features:nn {#1} {#3} }
       { \__nvt_set_font_default_features:nnn {#1} {#2} {#3} }
     \ignorespaces
   }
-\NewDocumentCommand \nvt@aff {m}
+\DeclareDocumentCommand \nvt@aff {m}
   { \__nvt_main_addfontfeatures:n {#1} }
-\NewDocumentCommand \IfFontFeatureActiveTF {mmm}
+\DeclareDocumentCommand \IfFontFeatureActiveTF {mmm}
   { \__nvt_main_IfFontFeatureActiveTF:nnn {#1} {#2} {#3} }
 \long\def\oldstylenums#1{%%
   \nvt@warn{\string\oldstylenums\space undefined~ in~ Novelette.~ Try~ \string\onum{number}.}%%
@@ -901,7 +901,7 @@
   }
 \cs_new:Nn \__nvt_keys_define_code:nnn
   { \keys_define:nn {#1} { #2 .code:n = {#3} } }
-\__nvt_keys_define_code:nnn {nvt} {Path} {}
+\__nvt_keys_define_code:nnn {nvt-preparse-external} {Path} {}
 \tl_clear:N \l__nvt_extension_tl
 \__nvt_keys_define_code:nnn {nvt} {Extension} {}
 \__nvt_keys_define_code:nnn {nvt-sizing} {Size}
@@ -1045,11 +1045,11 @@
     \int_zero:N \l__nvt_language_int
     \tl_gset:Nn \g__nvt_single_feat_tl { language=dflt }
   }
-\NewDocumentCommand \newfontscript {mm}
+\DeclareDocumentCommand \newfontscript {mm}
   { \nvt_new_script:nn {#1} {#2} }
 \newfontscript{Default}{DFLT}
 \newfontscript{Latin}{latn}
-\RenewDocumentCommand \newfontscript {mm} {}
+\DeclareDocumentCommand \newfontscript {mm} {}
 \cs_set_protected:Npn \reset@font {\normalfont}
 
 \def\addfontfeature#1{%%

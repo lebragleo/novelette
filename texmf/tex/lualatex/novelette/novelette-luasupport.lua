@@ -129,7 +129,7 @@ for i = 0, 9 do
   nvt.styletrack[i] = '2'
   nvt.stylefont[i] = 'main'
   nvt.stylecn[i] = 'none'
-  nvt.styleraw[i] = 'RawFeature={+ss17}'
+  nvt.styleraw[i] = 'RawFeature={}'
   nvt.stylespace[i] = 0.21
   nvt.stylescale[i] = 1
 end
@@ -254,7 +254,7 @@ end
 
 -- Parse \endpdf:
 nvt.atendpdf = function (s)
-  s = string.gsub(s, ' ', '') ; s = tonumber(s)
+  s = string.gsub(s, ' ', '') ; s = tonumber(s) ; if not s then s = 0 end
   if s == 0 or s == 1 or s == 2 or s == 3 or s == 4 then
     nvt.endpdf = s ; tex.sprint('\\def\\tmpreturn{1}')
   else
@@ -267,7 +267,7 @@ end
 -- Generate \yada pseudo-lipsum dummy text:
 nvt.dummytext = function (p)
   nvt.didyada = true
-  if p == '' then p = 0 end ; p = tonumber(p)
+  if p == '' then p = 0 end ; p = tonumber(p) ; if not p then p = 4 end
   if p and p >= 0 and p <= 9 and nvt.startmode ~= 'preview' and nvt.startmode ~= 'final' then
     local bword = {'Ante', 'Amet', 'Cras', 'Diam', 'Eget', 'Elit', 'Erat', 'Nunc',
       'Orci', 'Quis', 'Augue', 'Dolor', 'Etiam', 'Felis', 'Justo', 'Lorem', 'Ipsum',
@@ -341,7 +341,10 @@ end
 
 -- Parse \entry option:
 nvt.entry = function (s)
-  local n, l, ll, p, pp, a, idp
+  local n, nn, l, ll, p, pp, a, idp ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   local gotp = false ; local gotid = false
   local lok = true ; local pok = true ; local idok = true
   s = string.gsub(s, ' ', '') ; s = s .. ','
@@ -400,7 +403,10 @@ nvt.entry = function (s)
     if idok == false then tex.sprint('\\def\\tmpid{??}') end
   end
   s = string.gsub(s, ',', '')
-  if (gotp == true and gotid == false) or (gotp == false and gotid == true) then
+  if uneven == true then
+    tex.sprint('\\def\\tmpreturn{-2}')
+    nvt.tocbad = nvt.tocbad + 1 ; table.insert(nvt.entries, '<bad entry in table>') 
+  elseif (gotp == true and gotid == false) or (gotp == false and gotid == true) then
     table.insert(nvt.entries, '<bad entry in table>')
     nvt.tocbad = nvt.tocbad + 1 ; tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   elseif lok == false or pok == false or idok == false then
@@ -420,6 +426,10 @@ end
 
 -- Parse \subentry option:
 nvt.subentry = function (s)
+  local n, n ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '') ; s = s .. ',' ; local n, t
   if string.find(s, 'size=') then
     t, n = string.gsub(s, '.*size=', '') ; t = string.gsub(t, ',.*', '')
@@ -433,7 +443,9 @@ nvt.subentry = function (s)
     end
   end
   s = string.gsub(s, ',', '')
-  if s == '' then
+  if uneven == true then
+    tex.sprint('\\def\\tmpreturn{-2}') ; nvt.tocbad = nvt.tocbad + 1
+  elseif s == '' then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     nvt.tocbad = nvt.tocbad + 1 ; tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
@@ -444,9 +456,14 @@ end
 
 -- Parse \vrheadtext option (does not parse the text):
 nvt.vrheadoption = function (s)
+  local n, nn ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '')
-  if s == 'local' then tex.sprint('\\def\\tmpreturn{2}') ; string.gsub(s, 'local', '')
-  elseif s == '' then tex.sprint('\\def\\tmpreturn{1}')
+  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  elseif s == 'local' then tex.sprint('\\def\\tmpreturn{2}') ; string.gsub(s, 'local', '')
+  elseif s == '' then tex.sprint('\\def\\tmpreturn{1}') -----
   else tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   end
 end
@@ -455,6 +472,10 @@ end
 
 -- Parse \image path:
 nvt.imagepath = function (s)
+  local n, nn ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '') ----- utf8
   local a, n ; local img = 1 ; local label = ''
   if a ~= '' then
@@ -476,14 +497,19 @@ nvt.imagepath = function (s)
   if 'link' == lfs.symlinkattributes(s, 'mode') then img = 0 end
   s = string.gsub(s, '^%./', '') -- remove initial ./ if present
   _, n = string.gsub(s, '/', '') ; if n > 5 then img = 0 end -- max 5 folder levels
-  tex.sprint('\\def\\tmpimagepath{' .. img .. '}')
+  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  else tex.sprint('\\def\\tmpimagepath{' .. img .. '}')
+  end
 end
 --
 
 
 -- Parse \image option:
 nvt.imageoption = function (s)
-  local a, t, f, l, lx, n ; local ok = true
+  local a, t, f, l, lx, n, nn ; local ok = true ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '') ; s = s .. ',' ; s = string.gsub(s, 'lines=', 'line=')
   a, n = string.gsub(s, '.*align=', '') ; a = string.gsub(a, ',.*', '')
   if n == 1 then
@@ -526,7 +552,8 @@ nvt.imageoption = function (s)
     end
   end
   s = string.gsub(s, ',', '')
-  if s == '' and n == 1 then
+  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  elseif s == '' and n == 1 then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
@@ -537,7 +564,10 @@ end
 
 -- Check that a \subdoc call does not re-use same path/filename:
 nvt.norepeatsubdoc = function (s)
-  local n ; local ok = true
+  local n, nn ; local ok = true ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '') ----- utf8
   local m = string.gsub(s, ':.*', '')
   local t = string.gsub(s, '^' .. m .. ':', '')
@@ -545,7 +575,8 @@ nvt.norepeatsubdoc = function (s)
   for n = 1, v do
     if t == nvt.subdocs[n] then ok = false end
   end
-  if ok == true then
+  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  elseif ok == true then
     table.insert(nvt.subdocs, t) ; tex.sprint('\\def\\tmpt{}\\def\\tmpreturn{1}')
   else
     nvt.good = false ; tex.sprint('\\def\\tmpt{' .. t .. '}\\def\\tmpreturn{0}')
@@ -556,7 +587,10 @@ end
 
 -- Parse subdoc file paths:
 nvt.thisdoc = function (s)
-  local p, f, d, t, m, n ; local e = ''
+  local p, f, d, t, m, n, nn ; local e = '' ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '') ----- utf8
   if string.find(s, '%.%.') then
     e = 'Cannot use .. in thisdoc path.'
@@ -603,7 +637,8 @@ nvt.thisdoc = function (s)
   m = string.match(p, '/.*') ----- utf8
   m = nvt.utf8_reverse(m)
   p = string.gsub(m, '/$', '') -----  utf8
-  if e == '' then
+  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  elseif e == '' then
     tex.sprint('\\def\\tmpthisdocfile{' .. t .. '}')
     tex.sprint('\\def\\tmpthisdocpath{' .. p .. '}')
     tex.sprint('\\def\\tmpmaindocpath{' .. d .. '}')
@@ -617,6 +652,10 @@ end
 
 -- Parse \mode setting:
 nvt.mode = function (s)
+  local n, nn ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   if nvt.didmode == true then
     tex.sprint('\\def\\tmpreturn{-1}') ; nvt.good = false
   else
@@ -655,16 +694,9 @@ nvt.mode = function (s)
         nvt.currentmode = 'usl' ; nvt.startmode = 'usl'
       end
     end
-    if s == 'makescene' then
-      s = string.gsub(s, 'makescene', '')
-      if s == '' then
-        tex.sprint('\\gdef\\nvt@titleprefix{TEMPORARY FILE}')
-        tex.sprint('\\global\\nvt@draftfalse\\global\\nvt@makescenetrue')
-        nvt.currentmode = 'makescene' ; nvt.startmode = 'makescene'
-      end
-    end
     tex.sprint('\\endgroup')
-    if s == '' then
+    if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+    elseif s == '' then
       tex.sprint('\\def\\tmpreturn{1}') ; nvt.didmode = true
     else
       nvt.good = false ; tex.sprint('\\def\\tmpreturn{0}')
@@ -676,20 +708,25 @@ end
 
 -- Parse class option (usually empty):
 nvt.classopt = function (s)
+  local c, v, n, nn ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '') ; s = s .. ',' ; local v, n
-  if string.find(s, 'image') then
-    nvt.imageclass = true ; s = string.gsub(s, 'image', '')
+  if string.find(s, 'image') or string.find(s, 'images') then
+    nvt.imageclass = true ; s = string.gsub(s, 'images', '') ; s = string.gsub(s, 'image', '')
     tex.sprint('\\begingroup\\makeatletter\\global\\nvt@imageclasstrue\\endgroup')
   end
-  if string.find(s, 'var=') then
-    v, n = string.gsub(s, '.*var=', '') ; v = string.gsub(v, ',.*', '')
+  if string.find(s, 'variant=') then
+    v, n = string.gsub(s, '.*variant=', '') ; v = string.gsub(v, ',.*', '')
     if n == 1 then
-      s = string.gsub(s, 'var=' .. v, '') ; nvt.clsvar = v
+      s = string.gsub(s, 'variant=' .. v, '') ; nvt.clsvar = v
       tex.sprint('\\begingroup\\makeatletter\\gdef\\nvt@clsvar{' .. v .. '}\\endgroup')
     end
   end
   s = string.gsub(s, ',', '')
-  if s == '' then
+  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  elseif s == '' then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     nvt.good = false ; tex.sprint('\\def\\tmpreturn{0}')
@@ -739,7 +776,10 @@ luatexbase.add_to_callback('pre_linebreak_filter',
 -- Parse \headstyle:
 nvt.headstyle = function (s)  ---- need to add check for multiple use
   s = s .. ',' ; s = string.gsub(s, ' ', '') ; s = string.gsub(s, '"', '')
-  local n, a, t, f, c, x, xx, min, max, sk
+  local n, nn, a, t, f, c, x, xx, min, max, sk ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   tex.sprint('\\begingroup\\makeatletter')
   if string.find(s, 'deco=') then -- only head chooses deco
     d, n = string.gsub(s, '.*deco=', '') ; d = string.gsub(d, ',.*', '')
@@ -792,46 +832,46 @@ nvt.headstyle = function (s)  ---- need to add check for multiple use
       end
     end
   end
-  if string.find(s, 'case=') then
-    c, n = string.gsub(s, '.*case=', '') ; c = string.gsub(c, ',.*', '')
+  if string.find(s, 'feat=') then
+    c, n = string.gsub(s, '.*feat=', '') ; c = string.gsub(c, ',.*', '')
     s = string.gsub(s, 'title', 'titl')
     if n == 1 then
       if c == 'none' then
-        s = string.gsub(s, 'case=none', '')
+        s = string.gsub(s, 'feat=none', '')
         tex.sprint('\\gdef\\nvt@headfeat{'
           .. 'Scale=' .. nvt.headscale .. ',LetterSpace=' .. nvt.headtrack .. '}')
         tex.sprint('\\gdef\\nvt@pnfeat{Scale=' .. nvt.headscale .. '}\\gdef\\nvt@headcn{none}')
       end
       if c == 'smcp' then
-        s = string.gsub(s, 'case=smcp', '')
+        s = string.gsub(s, 'feat=smcp', '')
         tex.sprint('\\gdef\\nvt@headfeat{RawFeature={+smcp},'
           .. 'Scale=' .. nvt.headscale .. ',LetterSpace=' .. nvt.headtrack .. '}')
         tex.sprint('\\gdef\\nvt@pnfeat{Scale='
           .. nvt.headscale .. ',RawFeature={+smcp}}\\gdef\\nvt@headcn{smcp}')
       end
       if c == 'onum' then
-        s = string.gsub(s, 'case=onum', '')
+        s = string.gsub(s, 'feat=onum', '')
         tex.sprint('\\gdef\\nvt@headfeat{RawFeature={+onum},'
           .. 'Scale=' .. nvt.headscale .. ',LetterSpace=' .. nvt.headtrack .. '}')
         tex.sprint('\\gdef\\nvt@pnfeat{Scale='
           .. nvt.headscale .. ',RawFeature={+onum}}\\gdef\\nvt@headcn{onum}')
       end
       if c == 'smon' then
-        s = string.gsub(s, 'case=smon', '')
+        s = string.gsub(s, 'feat=smon', '')
         tex.sprint('\\gdef\\nvt@headfeat{RawFeature={+smcp,+onum},'
           .. 'Scale=' .. nvt.headscale .. ',LetterSpace=' .. nvt.headtrack .. '}')
         tex.sprint('\\gdef\\nvt@pnfeat{Scale='
           .. nvt.headscale .. ',RawFeature={+smcp,+onum}}\\gdef\\nvt@headcn{smon}')
       end
       if c == 'titl' then
-        s = string.gsub(s, 'case=titl', '') ; nvt.headital = false
+        s = string.gsub(s, 'feat=titl', '') ; nvt.headital = false
         tex.sprint('\\gdef\\nvt@headfeat{RawFeature={+titl},'
           .. 'Scale=' .. nvt.headscale .. ',LetterSpace=' .. nvt.headtrack .. '}')
         tex.sprint('\\gdef\\nvt@pnfeat{Scale='
           .. nvt.headscale .. ',RawFeature={+titl}}\\gdef\\nvt@headcn{titl}')
       end
       if c == 'dflt' then
-        s = string.gsub(s, 'case=dflt', '') ; nvt.headital = false
+        s = string.gsub(s, 'feat=dflt', '') ; nvt.headital = false
         tex.sprint('\\gdef\\nvt@headfeat{RawFeature={+titl},'
           .. 'Scale=' .. nvt.headscale .. ',LetterSpace=' .. nvt.headtrack .. '}')
         tex.sprint('\\gdef\\nvt@pnfeat{Scale='
@@ -846,7 +886,8 @@ nvt.headstyle = function (s)  ---- need to add check for multiple use
   end
   s = string.gsub(s, ',', '')
   tex.sprint('\\endgroup')
-  if s == '' then
+  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  elseif s == '' then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
@@ -858,7 +899,10 @@ end
 -- Parse \setstyleN for N = 0-9:
 nvt.setstyle = function (N, s) -- style number, setting
   s = s .. ',' ; s = string.gsub(s, ' ', '')
-  local n, m, mm, mmm, t, tt, a, f, c, h, d ; local ok = true
+  local n, nn, m, mm, mmm, t, tt, a, f, c, h, d, otf ; local ok = true ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   N = tonumber(N) ; if not N then ok = false end
   if nvt.didstyle[N] == true then ok = false else nvt.didstyle[N] = true end
   if nvt.preamble == false then ok = false end
@@ -899,40 +943,55 @@ nvt.setstyle = function (N, s) -- style number, setting
     end
   end
   if ok == true and string.find(s, 'font=') then
-    f, n = string.gsub(s, '.*font=', '') ; f = string.gsub(f, ',.*', '')
-    f = string.gsub(f, ',', '')
-    if n == 1 then
-      if string.find(nvt.allfonts, f) then
-        s = string.gsub(s, 'font=' .. f, '')
-        tex.sprint('\\begingroup\\makeatletter\\global\\nvt@use' .. f .. 'true\\endgroup')
-        nvt.stylefont[N] = f ; nvt.usefont[f] = true ; nvt.stylespace[N] = nvt.space[f]
+--    if nvt.imageclass == true then
+-----
+--    else
+      f, n = string.gsub(s, '.*font=', '') ; f = string.gsub(f, ',.*', '')
+      f = string.gsub(f, ',', '') ; f = string.gsub(f, '"', '')
+      if n == 1 then
+        if string.find(nvt.allfonts, f) then
+          s = string.gsub(s, 'font=' .. f, '') ; s = string.gsub(s, 'font="' .. f .. '"', '')
+          tex.sprint('\\begingroup\\makeatletter\\global\\nvt@use' .. f .. 'true\\endgroup')
+          nvt.stylefont[N] = f ; nvt.usefont[f] = true ; nvt.stylespace[N] = nvt.space[f]
+        end
       end
     end
+--  end
+--
+  if ok == true and nvt.imageclass == true and string.find(s, 'gray=') then
+-----
   end
-  if ok == true and string.find(s, 'case=') then
-    c, n = string.gsub(s, '.*case=', '') ; c = string.gsub(c, ',.*', '')
+--
+  if ok == true and string.find(s, 'feat=') then -----
+    c, n = string.gsub(s, '.*feat="?', '') ; c = string.gsub(c, '"?,.*', '') -----
     c = string.gsub(c, 'title', 'titl')
     if n == 1 then
-      if c == 'none' then
-        nvt.stylecn[N] = 'none' ; s = string.gsub(s, 'case=none', '')
-        nvt.styleraw[N] = 'RawFeature={+ss17}'
-      elseif c == 'smcp' then
-        nvt.stylecn[N] = 'smcp' ; s = string.gsub(s, 'case=smcp', '')
-        nvt.styleraw[N] = 'RawFeature={+smcp,+ss17}'
-      elseif c == 'onum' then
-        nvt.stylecn[N] = 'onum' ; s = string.gsub(s, 'case=onum', '')
-        nvt.styleraw[N] = 'RawFeature={+onum,+ss17}'
-      elseif c == 'smon' then
-        nvt.stylecn[N] = 'smon' ; s = string.gsub(s, 'case=smon', '')
-        nvt.styleraw[N] = 'RawFeature={+smcp,+onum,+ss17}'
-      elseif c == 'titl' then
-        nvt.stylecn[N] = 'titl' ; s = string.gsub(s, 'case=titl', '')
-        nvt.styleraw[N] = 'RawFeature={+titl,+ss17}'
+--      if nvt.imageclass == true then
+      -----
+--      else ----- matbe re-do this so same syntax
+        if c == ''  or c == 'none' then
+          nvt.stylecn[N] = 'none' ; s = string.gsub(s, 'feat=none', '')
+          otf = ''
+        elseif c == 'smcp' then
+          nvt.stylecn[N] = 'smcp' ; s = string.gsub(s, 'feat=smcp', '')
+          otf = '+smcp'
+        elseif c == 'onum' then
+          nvt.stylecn[N] = 'onum' ; s = string.gsub(s, 'feat=onum', '')
+          otf = '+onum'
+        elseif c == 'smon' then
+          nvt.stylecn[N] = 'smon' ; s = string.gsub(s, 'feat=smon', '')
+          otf = '+smcp,+onum'
+        elseif c == 'titl' then
+          nvt.stylecn[N] = 'titl' ; s = string.gsub(s, 'feat=titl', '')
+          otf = '+titl'
+        end
+        nvt.styleraw[N] = 'RawFeature={' .. otf .. '}'
       end
-    end
+--    end
   end
-  s = string.gsub(s, ',', '')
-  if s == '' and ok == true then
+  s = string.gsub(s, ',', '') ; s = string.gsub(s, '"', '')
+  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  elseif s == '' and ok == true then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
@@ -943,7 +1002,10 @@ end
 
 -- Parse \styleN for N = 0-9:
 nvt.style = function (N,s) -- style number, option
-  local d, h, a, b, n, m ; local p = '' ; local q = ''
+  local d, h, a, b, n, nn, m ; local p = '' ; local q = '' ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   N = tonumber(N) ; s = string.gsub(s, ' ', '')
   if nvt.preamble == true then tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
   elseif (not N or N < 0 or N > 9) then
@@ -999,10 +1061,11 @@ nvt.style = function (N,s) -- style number, option
       end
     end
     s = string.gsub(s, ',', '')
-    if s == '' then
+    if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+    elseif s == '' then
       tex.sprint('\\def\\tmpreturn{1}')
     else
-      tex.sprint('\\def\\tmpreturn{-2}') ; nvt.good = false
+      tex.sprint('\\def\\tmpreturn{-3}') ; nvt.good = false
     end
   end
 end
@@ -1011,6 +1074,10 @@ end
 
 -- Parse \line argument:
 nvt.line = function (s)
+  local n, nn ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '') ; s = s .. ','
   local n, a, w, h, u ; local ww = 0.2 ; local h = 0.76
   if string.find(s, 'align=') then
@@ -1051,7 +1118,8 @@ nvt.line = function (s)
   u = (0.21 * nvt.em) + (0.5 * h) -----
   tex.sprint('\\def\\tmpup{' .. u .. 'pt}')
   s = string.gsub(s, ',', '')
-  if s == '' then
+  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  elseif s == '' then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
@@ -1060,10 +1128,13 @@ end
 --
 
 
--- Parse \scene option option:
+-- Parse \scene option:
 nvt.scene = function (s)
   s = string.gsub(s, ' ', '') ; s = string.gsub(s, ',', '')
-  local n, a, g
+  local n, nn, a, g ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   if string.find(s, 'align=') then
     a, n = string.gsub(s, '.*align=', '')
     if n == 1 then
@@ -1079,12 +1150,13 @@ nvt.scene = function (s)
       end
     end
   end
-  if s == '' then
+  if nvt.preamble == true then tex.sprint('\\def\\tmpreturn{-99}')
+  elseif uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  elseif s == '' then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   end
-  if nvt.preamble == true then tex.sprint('\\def\\tmpreturn{-99}') end
 end
 --
 
@@ -1092,7 +1164,10 @@ end
 -- Parse \scenestyle:
 nvt.scenestyle = function (s)
   s = s .. ',' ; s = string.gsub(s, ' ', '') ; s = string.gsub(s, ',', '')
-  local n, t, a, f, c, x, xx, ok ; local miss = ''
+  local n, nn, t, a, f, c, x, xx, ok ; local miss = '' ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   local min = 1 ; local max = 1.5
   if nvt.didscenestyle == true then ok = false else nvt.didscenestyle = true ; ok = true end
   if nvt.preamble == false then ok = false end
@@ -1113,7 +1188,8 @@ nvt.scenestyle = function (s)
     end
   end
   tex.sprint('\\endgroup')
-  if s == '' then
+  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+  elseif s == '' then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
@@ -1124,7 +1200,10 @@ end
 
 -- Parse \footnotestyle:
 nvt.footnotestyle = function (s)
-  local ok = false
+  local ok = false ; local uneven = false
+  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
+  nn = tonumber(n) ; nn = nn / 2
+  if math.floor(nn) ~= nn then ok = false ; uneven = true end
   if nvt.didfootnotestyle == true then
     tex.sprint('\\def\\tmpreturn{-1}') ; nvt.good = false
   else
@@ -1136,7 +1215,8 @@ nvt.footnotestyle = function (s)
     if s == 'near' or s == '' then ok = true ; tex.sprint('\\gdef\\nvt@fnindent{3}') end
     nvt.didfootnotestyle = true
     tex.sprint('\\endgroup')
-    if ok == true then
+    if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
+    elseif ok == true then
       tex.sprint('\\def\\tmpreturn{1}')
     else
       tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
@@ -1766,7 +1846,13 @@ function nvt.trimsize (s)
     nvt.trimtext = s
     s = s .. ',' ; s = string.gsub(s, ' ' ,'')
     local n, m, w, h, wd, ht ; local ok = true
-    if s == '' then s = 'width=5.5in,height=8.5in,' end
+    if s == '' then
+      if nvt.imageclass == true then
+        s = 'width=3.5in,height=5.75in,'
+      else
+        s = 'width=5.5in,height=8.5in,'
+      end
+    end
     w, n = string.gsub(s, '.*width=', '') ; w = string.gsub(w, ',.*', '')
     h, m = string.gsub(s, '.*height=', '') ; h = string.gsub(h, ',.*', '')
     if n ~= 1 or m ~= 1 then ok = false end
@@ -1778,15 +1864,18 @@ function nvt.trimsize (s)
           ok = false
         else
           if wd < 5 or wd > 6 or ht < 7.7 or ht > 9.3 or wd > (ht - 2) then
-            ok = false
-          else
-            tex.sprint('\\def\\tmpmetric{0}')
-            s = string.gsub(s, 'width=' .. wd .. 'in', '')
-            nvt.trimwidth = nvt.inch * wd ; nvt.trimheight = nvt.inch * ht ;
-            tex.sprint('\\def\\tmptw{' .. nvt.trimwidth .. '}')
-            s = string.gsub(s, 'height=' .. ht .. 'in', '')
-            tex.sprint('\\def\\tmpth{' .. nvt.trimheight .. '}')
+            if nvt.imageclass == true then
+              if wd < 3.5 or ht < 5.75 then ok = false end
+            else
+              ok = false
+            end
           end
+          tex.sprint('\\def\\tmpmetric{0}')
+          s = string.gsub(s, 'width=' .. wd .. 'in', '')
+          nvt.trimwidth = nvt.inch * wd ; nvt.trimheight = nvt.inch * ht
+          tex.sprint('\\def\\tmptw{' .. nvt.trimwidth .. '}')
+          s = string.gsub(s, 'height=' .. ht .. 'in', '')
+          tex.sprint('\\def\\tmpth{' .. nvt.trimheight .. '}')
         end
       else
         wd, n = string.gsub(w, 'mm$', '') ; ht, m = string.gsub(h, 'mm$', '')
@@ -1796,16 +1885,19 @@ function nvt.trimsize (s)
             ok = false
           else
             if wd < 126 or wd > 157 or ht < 197 or ht > 235 or wd > (ht - 68) then
-              ok = false
-            else
-            tex.sprint('\\def\\tmpmetric{1}')
-            s = string.gsub(s, 'width=' .. wd .. 'mm', '')
-            nvt.trimwidth = nvt.mm * wd ; nvt.trimheight = nvt.mm * ht ;
-            tex.sprint('\\def\\tmptw{' .. nvt.trimwidth .. '}')
-            s = string.gsub(s, 'height=' .. ht .. 'mm', '')
-            tex.sprint('\\def\\tmpth{' .. nvt.trimheight .. '}')
+              if nvt.imageclass == true then
+                if wd < 88 or ht < 146 then ok = false end
+              else
+                ok = false
+              end
             end
           end
+          tex.sprint('\\def\\tmpmetric{1}')
+          s = string.gsub(s, 'width=' .. wd .. 'mm', '')
+          nvt.trimwidth = nvt.mm * wd ; nvt.trimheight = nvt.mm * ht
+          tex.sprint('\\def\\tmptw{' .. nvt.trimwidth .. '}')
+          s = string.gsub(s, 'height=' .. ht .. 'mm', '')
+          tex.sprint('\\def\\tmpth{' .. nvt.trimheight .. '}')
         else
           ok = false
         end
@@ -2035,13 +2127,19 @@ end
 
 -- Main font size and side margins are not settings. They are calculated from other settings:
 function nvt.calculatehorizontal ()
-  if nvt.metric == 1 then
-    nvt.minmargin = 13*nvt.mm ; if nvt.trimwidth < 139.7*nvt.mm then nvt.minmargin = 10*nvt.mm end
-    nvt.glue = 3.2*nvt.mm ; if nvt.moreglue == true then nvt.glue = 6.4*nvt.mm end
+  if nvt.imageclass == true then
+    nvt.minmargin = 0 ; nvt.glue = 0 ; nvt.moreglue = false
+    nvt.header = false ; nvt.footer = false
   else
-    nvt.minmargin = 0.5*nvt.inch
-    if nvt.trimwidth < 5.5*nvt.inch then nvt.minmargin = 0.375*nvt.inch end
-    nvt.glue = 0.125*nvt.inch ; if nvt.moreglue == true then nvt.glue = 0.25*nvt.inch end
+    if nvt.metric == 1 then
+      nvt.minmargin = 13*nvt.mm
+      if nvt.trimwidth < 139.7*nvt.mm then nvt.minmargin = 10*nvt.mm end
+      nvt.glue = 3.2*nvt.mm ; if nvt.moreglue == true then nvt.glue = 6.4*nvt.mm end
+    else
+      nvt.minmargin = 0.5*nvt.inch
+      if nvt.trimwidth < 5.5*nvt.inch then nvt.minmargin = 0.375*nvt.inch end
+      nvt.glue = 0.125*nvt.inch ; if nvt.moreglue == true then nvt.glue = 0.25*nvt.inch end
+    end
   end
   local maxtextwidth = nvt.trimwidth - (2*nvt.minmargin) - nvt.glue
   nvt.textwidth = maxtextwidth
@@ -2050,6 +2148,9 @@ function nvt.calculatehorizontal ()
     nvt.em = 12.05 ; nvt.textwidth = nvt.em*nvt.charperline*0.386
   end
   if nvt.currentmode == 'draft' and nvt.nopageflip == true then -- Split glue strip.
+    nvt.evensidemargin = 0.5*(nvt.trimwidth-nvt.textwidth)
+    nvt.oddsidemargin = 0.5*(nvt.trimwidth-nvt.textwidth)
+  elseif nvt.imageclass == true then -- Split glue strip.
     nvt.evensidemargin = 0.5*(nvt.trimwidth-nvt.textwidth)
     nvt.oddsidemargin = 0.5*(nvt.trimwidth-nvt.textwidth)
   else -- Glue strip alternates, as in print.

@@ -20,12 +20,15 @@
 %% Value 0 prints just three words, so it will always fit on one line, even in a narrow block.
 %% Values 1-9 print increasing amounts of words in the paragraph. Note that the paragraph
 %% does not occupy any particular number of lines.
-\newif\ifnvt@didyada
 \DeclareDocumentCommand\yada{m}{%% Default m=0.
   \ifnvt@infootnote\def\tmpok{0}\else\def\tmpok{1}\fi%%
   \ifnvt@inheader\def\tmpok{0}\fi%%
   \ifnum\tmpok=1\relax%%
     \def\nvt@yada{\directlua{nvt.dummytext('\luaescapestring{#1}')}}%%
+    \ifnum\tmpreturn=-2\relax
+      \nvt@err{Bad \string\yada. Odd number of double quote characters.}
+      \directlua{nvt.adderr('Bad \\yada.')}%%
+    \fi
     \ifnum\tmpreturn=1\relax%%
       \nvt@yada%%
     \else%%
@@ -45,7 +48,7 @@
 
 
 %% BLANK PAGE: Never inserted automatically. For your own use, but only if necessary.
-\newcommand\blankpage{%%
+\DeclareDocumentCommand\blankpage{}{%%
   \clearpage\nvt@thispagestyle{empty}\null\clearpage\stepcounter{nvt@expectpage}%%
 }%%
 %%
@@ -65,7 +68,7 @@
 %%   The simplest scene break is a blank line, although this may be used for other purposes.
 %% May repeat for more lines. The first line of text, following a \blankline, is not indented.
 %%   Also use \blankline in a display zone, to change where the first line of \maintext prints.
-\newcommand\blankline{\par\null\@afterindentfalse\@afterheading}%%
+\DeclareDocumentCommand\blankline{}{\par\null\@afterindentfalse\@afterheading}%%
 %%
 
 
@@ -74,7 +77,7 @@
 %% A \dinkus is used instead of \blankline when the gap would be first or last on a page,
 %% where the blank line might not be noticed. It consists of three widely-spaced low asterisks.
 %% The following line is not indented.
-\newcommand\dinkus{%%
+\DeclareDocumentCommand\dinkus{}{%%
   \par\begingroup\setlength\parindent{0pt}%%
   \nvt@center%%
   \strut\upshape{\char"204E}\hspace{2em}{\char"204E}\hspace{2em}{\char"204E}\par%%
@@ -101,8 +104,6 @@
 %%   The key text does not print. Its only purpose is to provide a measurement. Typically, the
 %% key text will also be the first line of the block text (for an epigraph), or some average-width
 %% line (for a poem). But this is not required; the key text is not necessarily in the block.
-\newlength\nvt@keywidth %% Calculated at each block that uses k option.
-\newif\ifnvt@goodkey %% True when key text does not use \\ or \par.
 \def\nvt@keyerr{%%
   \nvt@err{Bad \string\key. Only one line: no wrap or \noexpand\\ or \string\par.}%%
   \global\nvt@goodkeyfalse%%
@@ -149,115 +150,136 @@
 %%   Within the block, align=A sets text justification. If not set, text is justified and
 %% hyphenated as usual, and each paragraph is indented (you may use \noindent). If A is one of
 %% left, right, center, then no hyphenation and no indent.
-\newif\ifnvt@inblock %% True within block environment.
-\newif\ifnvt@smallblock %% True when block uses small text.
-\DeclareDocumentEnvironment{block}{O{}}{%%
-  \par\strut\par\vspace{-\nvt@bls}%% Ensure fresh line.
-  \ifnvt@infootnote\nvt@fatal{Cannot place block environment in a footnote, page \thepage.}\fi%%
-  \ifnvt@inheader\nvt@fatal{Cannot place block environment in page headers.}\fi%%
-  \ifnvt@inblock%%
-    \nvt@err{Cannot nest a block environment within another block.^^J%%
-    \spii How to fix: Use separate blocks, each with its own options.}%%
-    \strut{\char"FFFD} \smcp{bad nested block environment} {\char"FFFD}\par%%
-    \directlua{nvt.adderr('Cannot nest blocks.')}%%
-  \else%%
+\ifnvt@imageclass
+  \DeclareDocumentEnvironment{block}{O{}}{%%
+    \nvt@err{Cannot use block environment with [image] document class option.}%%
+  }{}%%
+  \DeclareDocumentEnvironment{nvt@imageblock}{}{%%
+    \par\strut\par\vspace{-\nvt@bls}%% Ensure fresh line.
     \begingroup\setlength\parindent{0pt}%% Use \indent wherever necessary.
-    \def\indent{\strut\hspace{\nvt@parindent}}%% Substitute.
-    \def\tmpblockalign{0}\def\tmpblockleft{0}\def\tmpblockright{0}%%
-    \def\tmpkeyleft{0}\def\tmpkeyright{0}\def\tmphalfkeydiff{}%%
-    \ifnvt@indisplay%%
-      \directlua{nvt.block('\luaescapestring{#1}','D')}%%
+    \def\indent{\strut\hspace{1em}}%% Substitute.
+    \def\tmptest{left}\ifx\nvt@imagealign\tmptest\raggedright\fi%%
+    \def\tmptest{right}\ifx\nvt@imagealign\tmptest\raggedleft\fi%%
+    \def\tmptest{center}\ifx\nvt@imagealign\tmptest\nvt@center\fi%%
+    \hyphenpenalty 10000\relax\exhyphenpenalty 10000\relax%%
+    \ignorespaces%%
+  }{%%
+    \par\def\tmptest{center}\ifx\nvt@imagealign\tmptest\nvt@endcenter\fi%%
+    \endgroup%%
+    \vspace*{-\nvt@bls}\strut\par%%
+  }%%
+\else
+  \DeclareDocumentEnvironment{nvt@imageblock}{}{%%
+    \nvt@err{Cannot use environment nvt@imageblock unless [image] document class option.}%%
+  }{}%%
+  \DeclareDocumentEnvironment{block}{O{}}{%%
+    \par\strut\par\vspace{-\nvt@bls}%% Ensure fresh line.
+    \ifnvt@infootnote\nvt@fatal{Cannot place block environment in a footnote, page \thepage.}\fi%%
+    \ifnvt@inheader\nvt@fatal{Cannot place block environment in page headers.}\fi%%
+    \ifnvt@inblock%%
+      \nvt@err{Cannot nest a block environment within another block.^^J%%
+      \spii How to fix: Use separate blocks, each with its own options.}%%
+      \strut{\char"FFFD} \smcp{bad nested block environment} {\char"FFFD}\par%%
+      \directlua{nvt.adderr('Cannot nest blocks.')}%%
     \else%%
-      \ifnvt@inbackmatter%%
+      \begingroup\setlength\parindent{0pt}%% Use \indent wherever necessary.
+      \def\indent{\strut\hspace{\nvt@parindent}}%% Substitute.
+      \def\tmpblockalign{0}\def\tmpblockleft{0}\def\tmpblockright{0}%%
+      \def\tmpkeyleft{0}\def\tmpkeyright{0}\def\tmphalfkeydiff{}%%
+      \ifnvt@indisplay%%
         \directlua{nvt.block('\luaescapestring{#1}','D')}%%
       \else%%
-        \directlua{nvt.block('\luaescapestring{#1}','M')}%%
+        \ifnvt@inbackmatter%%
+          \directlua{nvt.block('\luaescapestring{#1}','D')}%%
+        \else%%
+          \directlua{nvt.block('\luaescapestring{#1}','M')}%%
+        \fi%%
       \fi%%
-    \fi%%
-    \ifnum\tmpblocksize=-2\relax%%
-      \nvt@warn{Block option [size=small] ignored outside display zone or backmatter.}%%
-      \def\tmpblocksize{0}%% normal size
-    \fi%%
-    \ifnum\tmpreturn=0\relax%%
-      \nvt@err{Bad option for block. Unknown settings or bad side margins.^^J%%
-        \spii Note: If block content begins with [ character, use \string\[ there.^^J%%]]
-        \spii Option format: [L/R,align=A,size=S].^^J%%
-        \spii Default [0/0,align=justify,size=normal].^^J%%
-        \spiv L and/or R -> left/right block side offsets, relative to margins.^^J%%
-        \spix Numerical values may be decimal, but integers strongly preferred.^^J%%
-        \spxi Value is multiple of normal paragraph indent.^^J%%
-        \spxi Limits: 0<=L<=8, 0<=R<=8, (L+R)<=12.^^J%%
-        \spix Alternative: The letter k may be used for L and/or R.^^J%%
-        \spxi The value of k is calculated, based on prior \string\key{text}.^^J%%
-        \spxi Limits: Width of key text must be^^J%%
-        \spxi\spiv (4*parindent)<=keywidth<=textwidth.^^J%%
-        \spiv A -> center left right justify.^^J%%
-        \spix Text alignment within block, relative to block offsets.^^J%%
-        \spix If justify (or not set), normal hyphenation and paragraph indent.^^J%%
-        \spix If not justify, hyphenation disabled and no paragraph indent.^^J%%
-        \spiv S -> normal small. Text size and baselineskip.^^J%%
-        \spix Only display zone allows size=small.}%%
-      \strut{\char"FFFD} \smcp{bad option for block environment} {\char"FFFD}\par%%
-      \directlua{nvt.adderr('Bad option for block environment.')}%%
-    \else%%
-      \ifnum\tmpblocksize=1\relax\nvt@small\nvt@smallblocktrue\vspace{\tmpsmtop}\fi%% headroom
-      \ifnum\tmpkeyleft=1\relax\def\tmptestkey{1}\else\def\tmptestkey{0}\fi%%
-      \ifnum\tmpkeyright=1\relax\def\tmptestkey{1}\fi%%
-      \ifnum\tmptestkey=1\relax%%
-        \ifnvt@goodkey%%
-          \sbox0{\nvt@keytext}\setlength\nvt@keywidth{\wd0}%%
-          \edef\tmpbad{\fpeval{(\wd0 < 4*\nvt@parindent) + (\wd0 > \textwidth)}}%%
-          \ifnum\tmpbad=1\relax%%
-            \nvt@warn{\string\key\space text is too narrow or too wide. Ignored.}%%
+      \ifnum\tmpblocksize=-2\relax%%
+        \nvt@warn{Block option [size=small] ignored outside display zone or backmatter.}%%
+        \def\tmpblocksize{0}%% normal size
+      \fi%%
+      \ifnum\tmpreturn=0\relax%%
+        \nvt@err{Bad option for block. Unknown settings or bad side margins.^^J%%
+          \spii Note: If block content begins with [ character, use \string\[ there.^^J%%]]
+          \spii Option format: [L/R,align=A,size=S].^^J%%
+          \spii Default [0/0,align=justify,size=normal].^^J%%
+          \spiv L and/or R -> left/right block side offsets, relative to margins.^^J%%
+          \spix Numerical values may be decimal, but integers strongly preferred.^^J%%
+          \spxi Value is multiple of normal paragraph indent.^^J%%
+          \spxi Limits: 0<=L<=8, 0<=R<=8, (L+R)<=12.^^J%%
+          \spix Alternative: The letter k may be used for L and/or R.^^J%%
+          \spxi The value of k is calculated, based on prior \string\key{text}.^^J%%
+          \spxi Limits: Width of key text must be^^J%%
+          \spxi\spiv (4*parindent)<=keywidth<=textwidth.^^J%%
+          \spiv A -> center left right justify.^^J%%
+          \spix Text alignment within block, relative to block offsets.^^J%%
+          \spix If justify (or not set), normal hyphenation and paragraph indent.^^J%%
+          \spix If not justify, hyphenation disabled and no paragraph indent.^^J%%
+          \spiv S -> normal small. Text size and baselineskip.^^J%%
+          \spix Only display zone allows size=small.}%%
+        \strut{\char"FFFD} \smcp{bad option for block environment} {\char"FFFD}\par%%
+        \directlua{nvt.adderr('Bad option for block environment.')}%%
+      \else%%
+        \ifnum\tmpblocksize=1\relax\nvt@small\nvt@smallblocktrue\vspace{\tmpsmtop}\fi%% headroom
+        \ifnum\tmpkeyleft=1\relax\def\tmptestkey{1}\else\def\tmptestkey{0}\fi%%
+        \ifnum\tmpkeyright=1\relax\def\tmptestkey{1}\fi%%
+        \ifnum\tmptestkey=1\relax%%
+          \ifnvt@goodkey%%
+            \sbox0{\nvt@keytext}\setlength\nvt@keywidth{\wd0}%%
+            \edef\tmpbad{\fpeval{(\wd0 < 4*\nvt@parindent) + (\wd0 > \textwidth)}}%%
+            \ifnum\tmpbad=1\relax%%
+              \nvt@warn{\string\key\space text is too narrow or too wide. Ignored.}%%
+            \else%%
+              \edef\tmphalfkeydiff{\fpeval{(\textwidth-\wd0)/2}pt}%%
+            \fi%%
           \else%%
-            \edef\tmphalfkeydiff{\fpeval{(\textwidth-\wd0)/2}pt}%%
+            \nvt@warn{Did not set good \string\key\space before block option [k,R].}%%
+          \fi%%
+        \fi%%
+        \ifnum\tmpkeyleft=1\relax%% [k/N] or [k/k]
+          \ifx\tmphalfkeydiff\@empty%%
+            \edef\tmpblockoffsetleft{\fpeval{2*\nvt@parindent}pt}%%
+          \else%%
+            \edef\tmpblockoffsetleft{\tmphalfkeydiff}%%
           \fi%%
         \else%%
-          \nvt@warn{Did not set good \string\key\space before block option [k,R].}%%
+          \edef\tmpblockoffsetleft{\fpeval{\tmpblockleft*\nvt@parindent}pt}%%
         \fi%%
-      \fi%%
-      \ifnum\tmpkeyleft=1\relax%% [k/N] or [k/k]
-        \ifx\tmphalfkeydiff\@empty%%
-          \edef\tmpblockoffsetleft{\fpeval{2*\nvt@parindent}pt}%%
+        \ifnum\tmpkeyright=1\relax%% [N/k] or [k/k]
+          \ifx\tmphalfkeydiff\@empty%%
+            \def\tmpblockoffsetright{0pt}%%
+          \else%%
+            \edef\tmpblockoffsetright{\tmphalfkeydiff}%%
+          \fi%%
         \else%%
-          \edef\tmpblockoffsetleft{\tmphalfkeydiff}%%
+          \edef\tmpblockoffsetright{\fpeval{\tmpblockright*\nvt@parindent}pt}%%
         \fi%%
-      \else%%
-        \edef\tmpblockoffsetleft{\fpeval{\tmpblockleft*\nvt@parindent}pt}%%
-      \fi%%
-      \ifnum\tmpkeyright=1\relax%% [N/k] or [k/k]
-        \ifx\tmphalfkeydiff\@empty%%
-          \def\tmpblockoffsetright{0pt}%%
-        \else%%
-          \edef\tmpblockoffsetright{\tmphalfkeydiff}%%
+        \nvt@inblocktrue%%
+        \setlength{\leftmargin}{\tmpblockoffsetleft}%%
+        \setlength{\rightmargin}{\tmpblockoffsetright}%%
+        \advance\linewidth -\leftmargin%%
+        \advance\linewidth -\rightmargin%%
+        \advance\@totalleftmargin\leftmargin%%
+        \@setpar{{\@@par}}%%
+        \parshape 1 \@totalleftmargin \linewidth%%
+        \ifnum\tmpblockalign>0\relax%%
+          \hyphenpenalty 10000\relax\exhyphenpenalty 10000\relax%%
         \fi%%
-      \else%%
-        \edef\tmpblockoffsetright{\fpeval{\tmpblockright*\nvt@parindent}pt}%%
+        \ifnum\tmpblockalign=1\relax\nvt@center\fi%%
+        \ifnum\tmpblockalign=2\relax\nvt@raggedright\fi%%
+        \ifnum\tmpblockalign=3\relax\nvt@raggedleft\fi%%
+        \ignorespaces%%
       \fi%%
-      \nvt@inblocktrue%%
-      \setlength{\leftmargin}{\tmpblockoffsetleft}%%
-      \setlength{\rightmargin}{\tmpblockoffsetright}%%
-      \advance\linewidth -\leftmargin%%
-      \advance\linewidth -\rightmargin%%
-      \advance\@totalleftmargin\leftmargin%%
-      \@setpar{{\@@par}}%%
-      \parshape 1 \@totalleftmargin \linewidth%%
-      \ifnum\tmpblockalign>0\relax%%
-        \hyphenpenalty 10000\relax\exhyphenpenalty 10000\relax%%
-      \fi%%
-      \ifnum\tmpblockalign=1\relax\nvt@center\fi%%
-      \ifnum\tmpblockalign=2\relax\nvt@raggedright\fi%%
-      \ifnum\tmpblockalign=3\relax\nvt@raggedleft\fi%%
-      \ignorespaces%%
     \fi%%
-  \fi%%
-}{%%
-  \ifnvt@inblock%%
-    \par\ifnum\tmpblockalign=1\relax\nvt@endcenter\fi%%
-    \endgroup%%
-    \vspace*{-\nvt@bls}\strut\par%% Ensure enough space beneath small block.
-  \fi%%
-}%%
+  }{%%
+    \ifnvt@inblock%%
+      \par\ifnum\tmpblockalign=1\relax\nvt@endcenter\fi%%
+      \endgroup%%
+      \vspace*{-\nvt@bls}\strut\par%% Ensure enough space beneath small block.
+    \fi%%
+  }%%
+\fi
 %%
 
 
@@ -272,37 +294,43 @@
 %%   Careful: Since \attrib is right-aligned, it may be too far to the right when the block
 %% does not set a right offset.
 %%   If you wish, begin the text of the attribution with em dash (---).
-\DeclareDocumentCommand\attrib{sm}{%%
-  \par\begingroup\upshape%%
-  \ifnvt@inblock%%
-    \IfBooleanTF{#1}{%%
-    %%%%% create minimal \line at block width.
-    }{}%%
-    \edef\tmphaskeywidth{\fpeval{\nvt@keywidth > 0pt}}%%
-    \sbox1{#2}%%
-    \ifnum\tmphaskeywidth=1\relax%%
-      \edef\tmpbadwidth{\fpeval{\wd1 > \nvt@keywidth}}%%
-      \ifnum\tmpbadwidth=1\relax%%
-        \nvt@warn{\string\attrib{text} is too wide to fit in block.}%%
-        {{\char"FFFD} too wide}%%
+\ifnvt@imageclass
+  \DeclareDocumentCommand\attrib{sm}{%%
+    \nvt@err{Command \string\attrib\space cannot be used with [image] document class option.}
+  }%%
+\else
+  \DeclareDocumentCommand\attrib{sm}{%%
+    \par\begingroup\upshape%%
+    \ifnvt@inblock%%
+      \IfBooleanTF{#1}{%%
+      %%%%% create minimal \line at block width.
+      }{}%%
+      \edef\tmphaskeywidth{\fpeval{\nvt@keywidth > 0pt}}%%
+      \sbox1{#2}%%
+      \ifnum\tmphaskeywidth=1\relax%%
+        \edef\tmpbadwidth{\fpeval{\wd1 > \nvt@keywidth}}%%
+        \ifnum\tmpbadwidth=1\relax%%
+          \nvt@warn{\string\attrib{text} is too wide to fit in block.}%%
+          {{\char"FFFD} too wide}%%
+        \else%%
+          \makebox[\nvt@keywidth][r]{#2}%%
+        \fi%%
       \else%%
-        \makebox[\nvt@keywidth][r]{#2}%%
+        \edef\tmpbadwidth{\fpeval{\wd1 > \linewidth}}%%
+        \ifnum\tmpbadwidth=1\relax%%
+          \nvt@warn{\string\attrib{text} is too wide to fit in block.}%%
+          \hfill{{\char"FFFD} too wide}%%
+        \else%%
+          \hfill{#2}%%
+        \fi%%
       \fi%%
     \else%%
-      \edef\tmpbadwidth{\fpeval{\wd1 > \linewidth}}%%
-      \ifnum\tmpbadwidth=1\relax%%
-        \nvt@warn{\string\attrib{text} is too wide to fit in block.}%%
-        \hfill{{\char"FFFD} too wide}%%
-      \else%%
-        \hfill{#2}%%
-      \fi%%
+      \nvt@warn{\string\attrib\space can only be used within block environment.}%%
+      {{\char"FFFD}{#2}}%%
     \fi%%
-  \else%%
-    \nvt@warn{\string\attrib\space can only be used within block environment.}%%
-    {{\char"FFFD}{#2}}%%
-  \fi%%
-  \par\endgroup%%
-}%%
+    \par\endgroup%%
+  }%%
+\fi
 %%
 
 
@@ -311,70 +339,75 @@
 %% The toc is a special block environment. Its format may simply print each entry sentered,
 %% or with aligned vertical sides. Entry name may be connected to their page numbers with dots.
 %% If the table has few entries, each entry may be vertically padded, so that they spread.
-\newif\ifnvt@intoc %% True within toc environment.
-\DeclareDocumentEnvironment{toc}{O{}}{%%
-  \par\strut\par\vspace{-\nvt@bls}%% Ensure fresh line.
-  \ifnvt@infootnote\nvt@fatal{Cannot place toc environment in a footnote, page \thepage.}\fi%%
-  \ifnvt@inheader\nvt@fatal{Cannot place toc environment in page headers.}\fi%%
-  \ifnvt@infrontmatter\else%%
-    \nvt@fatal{Only use toc environment in frontmatter.^^J%%
-      \spii If the toc is in a sub-document, use \string\thisdoc{F: ...} there.}%%
-  \fi%%
-  \ifnvt@inblock%%
-    \nvt@fatal{Cannot nest a toc environment within another toc, or within a block.}%%
-  \fi%%
-  \begingroup\setlength\parindent{0pt}\def\tmpbadtoc{0}%%
-  \def\tmptocformat{0}\def\tmptocside{0}\def\tmppad{0}\def\tmptocdots{-1}%%
-%%  \hyphenpenalty 10000\relax\exhyphenpenalty 10000\relax%%
-  \nvt@intoctrue\nvt@inblocktrue%%
-  \directlua{nvt.toc('\luaescapestring{#1}')}%%
-  \ifnum\tmpreturn=0\relax%%
-    \nvt@err{Bad option for toc environment.^^J%%
-      \spii Option: [format=F,pad=P,dots=D]^^J%%
-      \spiv F -> Either center, or number 0<=F<=8.^^J%%
-      \spix center -> Table entries are centered. Default.^^J%%
-      \spix number -> Vertical block sides, offset F indents from margins.^^J%%
-      \spiv P -> Number 0<=P<=1. Pads N*baselineskip above each \string\entry.^^J%%
-      \spiv D -> 0 1. Default 1 uses dots. If 0, no dots.}%%
-    \directlua{nvt.adderr('Bad option for toc environment.')}%%
-  \fi%%
-  \edef\tmpentrypad{\fpeval{\tmppad*\nvt@bls}pt}%%
-  \ifnum\tmptocformat=0\relax%%
-    \nvt@center%%
-    \ifnum\tmptocdots=-1\relax\def\tmptocdots{1}\fi%%
-  \else%%
-    \ifnum\tmptocdots=-1\relax\def\tmptocdots{2}\fi%%
-    \edef\tmptocoffset{\fpeval{\tmptocside*\nvt@parindent}pt}%%
-    \setlength{\leftmargin}{\tmptocoffset}%%
-    \setlength{\rightmargin}{\tmptocoffset}%%
-    \advance\linewidth -\leftmargin%%
-    \advance\linewidth -\rightmargin%%
-    \advance\@totalleftmargin\leftmargin%%
-    \@setpar{{\@@par}}%%
-    \parshape 1 \@totalleftmargin \linewidth%%
-  \fi%%
-}{%%
-  \par\ifnum\tmptocformat=0\relax\nvt@endcenter\fi%%
-  \directlua{nvt.tocend()}%%
-  \ifnum\tmpbadtoc>0\relax%%
-    \nvt@err{Found \tmpbadtoc\space instance(s) of bad \string\entry\space %%
-      or bad \string\subentry\space in toc.^^J%%
-      \spii Format: \string\entry[lead=L,id=I,page=P]{name}.^^J%%
-      \spiv L -> Default not set. May leave unset, or L = integer 0-99.^^J%%
-      \spiv If either id or page is set, then the other must also be set.^^J%%
-      \spiv I -> Default not set. ASCII letters and numerals. Max 8 characters.^^J%%
-      \spix Cannot use same id in more than one entry.^^J%%
-      \spiv P -> Default not set. Bookpage number. Usually not same as PDFpage.^^J%%
-      \spix May use page=0 as temporary setting for unknown number.^^J%%
-      \spix Number may not exceed roman xxxvix or arabic 999.^^J%%
-      \spiv name -> Must fit on one line, allowing for table width, numbers.^^J%%
-      \spii Format: \string\subentry[size=S]{subname}^^J%%
-      \spiv S -> normal or small. Default small.^^J%%
-      \spiv Text of subname may wrap to several lines.}%%
-    \directlua{nvt.adderr('Bad content in toc.')}%%
-  \fi%%
-  \endgroup%%
-}%%
+\ifnvt@imageclass
+  \DeclareDocumentEnvironment{toc}{O{}}{%%
+    \nvt@fatal{Cannot use toc environment with [image] document class option.}%%
+  }{}%%
+\else
+  \DeclareDocumentEnvironment{toc}{O{}}{%%
+    \par\strut\par\vspace{-\nvt@bls}%% Ensure fresh line.
+    \ifnvt@infootnote\nvt@fatal{Cannot place toc environment in a footnote, page \thepage.}\fi%%
+    \ifnvt@inheader\nvt@fatal{Cannot place toc environment in page headers.}\fi%%
+    \ifnvt@infrontmatter\else%%
+      \nvt@fatal{Only use toc environment in frontmatter.^^J%%
+        \spii If the toc is in a sub-document, use \string\thisdoc{F: ...} there.}%%
+    \fi%%
+    \ifnvt@inblock%%
+      \nvt@fatal{Cannot nest a toc environment within another toc, or within a block.}%%
+    \fi%%
+    \begingroup\setlength\parindent{0pt}\def\tmpbadtoc{0}%%
+    \def\tmptocformat{0}\def\tmptocside{0}\def\tmppad{0}\def\tmptocdots{-1}%%
+  %%  \hyphenpenalty 10000\relax\exhyphenpenalty 10000\relax%%
+    \nvt@intoctrue\nvt@inblocktrue%%
+    \directlua{nvt.toc('\luaescapestring{#1}')}%%
+    \ifnum\tmpreturn=0\relax%%
+      \nvt@err{Bad option for toc environment.^^J%%
+        \spii Option: [format=F,pad=P,dots=D]^^J%%
+        \spiv F -> Either center, or number 0<=F<=8.^^J%%
+        \spix center -> Table entries are centered. Default.^^J%%
+        \spix number -> Vertical block sides, offset F indents from margins.^^J%%
+        \spiv P -> Number 0<=P<=1. Pads N*baselineskip above each \string\entry.^^J%%
+        \spiv D -> 0 1. Default 1 uses dots. If 0, no dots.}%%
+      \directlua{nvt.adderr('Bad option for toc environment.')}%%
+    \fi%%
+    \edef\tmpentrypad{\fpeval{\tmppad*\nvt@bls}pt}%%
+    \ifnum\tmptocformat=0\relax%%
+      \nvt@center%%
+      \ifnum\tmptocdots=-1\relax\def\tmptocdots{1}\fi%%
+    \else%%
+      \ifnum\tmptocdots=-1\relax\def\tmptocdots{2}\fi%%
+      \edef\tmptocoffset{\fpeval{\tmptocside*\nvt@parindent}pt}%%
+      \setlength{\leftmargin}{\tmptocoffset}%%
+      \setlength{\rightmargin}{\tmptocoffset}%%
+      \advance\linewidth -\leftmargin%%
+      \advance\linewidth -\rightmargin%%
+      \advance\@totalleftmargin\leftmargin%%
+      \@setpar{{\@@par}}%%
+      \parshape 1 \@totalleftmargin \linewidth%%
+    \fi%%
+  }{%%
+    \par\ifnum\tmptocformat=0\relax\nvt@endcenter\fi%%
+    \directlua{nvt.tocend()}%%
+    \ifnum\tmpbadtoc>0\relax%%
+      \nvt@err{Found \tmpbadtoc\space instance(s) of bad \string\entry\space %%
+        or bad \string\subentry\space in toc.^^J%%
+        \spii Format: \string\entry[lead=L,id=I,page=P]{name}.^^J%%
+        \spiv L -> Default not set. May leave unset, or L = integer 0-99.^^J%%
+        \spiv If either id or page is set, then the other must also be set.^^J%%
+        \spiv I -> Default not set. ASCII letters and numerals. Max 8 characters.^^J%%
+        \spix Cannot use same id in more than one entry.^^J%%
+        \spiv P -> Default not set. Bookpage number. Usually not same as PDFpage.^^J%%
+        \spix May use page=0 as temporary setting for unknown number.^^J%%
+        \spix Number may not exceed roman xxxvix or arabic 999.^^J%%
+        \spiv name -> Must fit on one line, allowing for table width, numbers.^^J%%
+        \spii Format: \string\subentry[size=S]{subname}^^J%%
+        \spiv S -> normal or small. Default small.^^J%%
+        \spiv Text of subname may wrap to several lines.}%%
+      \directlua{nvt.adderr('Bad content in toc.')}%%
+    \fi%%
+    \endgroup%%
+  }%%
+\fi
 %%
 
 
@@ -485,7 +518,7 @@
 \def\nvt@stylestrut{\rule[-4pt]{0pt}{14pt}} %% Enough height to accomodate 48px@300ppi image.
 \def\nvt@noparthere{%%
   \nvt@err{Cannot use \string\par, \noexpand\\, or \string\linebreak^^J%%
-    \spii inside \string\styleN (N=0-9), or \string\scene.}%%
+    \spii inside \string\styleN\space (N=0-9), or \string\scene.}%%
   \strut{\char"FFFD} Bad \textbackslash styleN.\par%%
   \directlua{nvt.adderr('Paragraph or linebreak disallowed inside command.')}%%
 }%%
@@ -495,8 +528,14 @@
   \strut{\char"FFFD} Bad \textbackslash styleN.%%
   \directlua{nvt.adderr('\\style{N} should be \\styleN.')}%%
 }%%
-\def\style{\@ifnextchar\bgroup\nvt@badstyle\nvt@stylecmd}%%
-\newif\ifnvt@instyle%% True within \styleN commands.
+%%\ifnvt@imageclass
+%%  \DeclareDocumentCommand\style{mO{}+m}{%%
+%%    \nvt@err{Cannot use \string\styleN\space with [image] document class option.}%%
+%%    {#3}%%
+%%  }%%
+%%\else
+  \def\style{\@ifnextchar\bgroup\nvt@badstyle\nvt@stylecmd}
+%%\fi
 \DeclareDocumentCommand\nvt@stylecmd{mO{}+m}{%% +m will be re-parsed as m.
   \begingroup\nvt@instyletrue%%
   \def\tmphtabove{}\def\tmpwabove{0}\def\tmpuabove{0}%%
@@ -508,7 +547,7 @@
     \nvt@fatal{Cannot use \string\styleN\space in preamble.^^J%%
       Did you mean \string\setstyleN\space instead (N=0-9) ?}%%
   \fi%%
-  \ifnum\tmpreturn=-2\relax%%
+  \ifnum\tmpreturn=-3\relax%%
     \nvt@err{Bad option for \string\styleN[option]{text}.^^J%%
       \spii Choices for font, scale, track, align, and case are global,^^J%%
       \spiv set by \string\setstyleN\space in preamble. No local over-ride.^^J%%
@@ -591,45 +630,51 @@
 %% Option [align=A] is for local over-ride (A = left right center).
 %%   You may use \image within \scene, subject to size limiations
 %%   Scenes have no automatic numbering. Do it yourself. See the \todo command.
-\newif\ifnvt@inscene %% True inside \scene.
-\DeclareDocumentCommand\scene{O{}+m}{%% +m will be re-parsed as m.
-  \begingroup%%
-  \ifnvt@instyle\def\tmpok{0}\else\def\tmpok{1}\fi%%
-  \ifnvt@inblock\def\tmpok{0}\fi%%
-  \ifnvt@inscene\def\tmpok{0}\fi%%
-  \ifnvt@inheader\def\tmpok{0}\fi%%
-  \ifnvt@infootnote\def\tmpok{0}\fi%%
-  \nvt@inscenetrue%%
-  \def\par{\nvt@noparthere}\def\\{\nvt@noparthere}\def\linebreak{\nvt@noparthere}%%
-  \def\tmpsceneleft{\nvt@sceneleft}\def\tmpsceneright{\nvt@sceneright}%%
-  \directlua{nvt.scene('\luaescapestring{#1}')}%%
-  \ifnum\tmpreturn=-99\relax%%
-    \nvt@fatal{Cannot use \string\scene\space in preamble.^^J%%
-      Did you mean \string\scenestyle\space ?}%%
-  \fi%%
-  \ifnum\tmpreturn=0\relax%%
-    \nvt@warn{Did not understand \string\scene\space option.^^J%%
-      \spii Only option is [align=A] for local A -> left right center.}%%
-  \fi%%
-  \ifnum\tmpok=1\relax%%
-    \def\tmpscale{1.08}%% Read by inline \image.
-    \sbox0{\nvt@aff{RawFeature={+titl,+case},Scale=1.08,FakeStretch=.96,LetterSpace=4}%%
-      {\char"200D}{#2}{\char"200D}}%%
-    \edef\tmpwide{\fpeval{\wd0 > 3.5in}}%%
-    \ifnum\tmpwide=1\relax%%
-      \nvt@warn{\string\scene\space content width exceeds 3.5in. Too wide.}%%
-      \sbox0{{\char"FFFD}\space \string\scene\space content is too wide.}%%
+%%\ifnvt@imageclass
+%%  \DeclareDocumentCommand\scene{O{}+m}{%%
+%%    \nvt@err{Cannot use \string\scene\space with [image] document class option.}%%
+%%    {#2}%%
+%%  }%%
+%%\else
+  \DeclareDocumentCommand\scene{O{}+m}{%% +m will be re-parsed as m.
+    \begingroup%%
+    \ifnvt@instyle\def\tmpok{0}\else\def\tmpok{1}\fi%%
+    \ifnvt@inblock\def\tmpok{0}\fi%%
+    \ifnvt@inscene\def\tmpok{0}\fi%%
+    \ifnvt@inheader\def\tmpok{0}\fi%%
+    \ifnvt@infootnote\def\tmpok{0}\fi%%
+    \nvt@inscenetrue%%
+    \def\par{\nvt@noparthere}\def\\{\nvt@noparthere}\def\linebreak{\nvt@noparthere}%%
+    \def\tmpsceneleft{\nvt@sceneleft}\def\tmpsceneright{\nvt@sceneright}%%
+    \directlua{nvt.scene('\luaescapestring{#1}')}%%
+    \ifnum\tmpreturn=-99\relax%%
+      \nvt@fatal{Cannot use \string\scene\space in preamble.^^J%%
+        Did you mean \string\scenestyle\space ?}%%
     \fi%%
-    \strut\tmpsceneleft\smash{\raisebox{-.108\nvt@em}{\usebox0}}\tmpsceneright\strut\nvt@par%%
-  \else%%
-    \nvt@err{Command \string\scene\space cannot be nested in itself,^^J%%
-      \spii or used in \string\styleN (N=0-9), \string\image, or block environment.^^J%%
-      \spii or use in page headers or footnotes.}%%
-    {\char"FFFD}%%
-    \directlua{nvt.adderr('\\scene in disallowed location.')}%%
-  \fi%%
-  \endgroup\nopagebreak\blankline%%
-}%%
+    \ifnum\tmpreturn=0\relax%%
+      \nvt@warn{Did not understand \string\scene\space option.^^J%%
+        \spii Only option is [align=A] for local A -> left right center.}%%
+    \fi%%
+    \ifnum\tmpok=1\relax%%
+      \def\tmpscale{1.08}%% Read by inline \image. %%%%%
+      \sbox0{\nvt@aff{RawFeature={+titl,+case},Scale=1.08,FakeStretch=.96,LetterSpace=4}%%
+        {\char"200D}{#2}{\char"200D}}%%
+      \edef\tmpwide{\fpeval{\wd0 > 3.5in}}%%
+      \ifnum\tmpwide=1\relax%%
+        \nvt@warn{\string\scene\space content width exceeds 3.5in. Too wide.}%%
+        \sbox0{{\char"FFFD}\space \string\scene\space content is too wide.}%%
+      \fi%%
+      \strut\tmpsceneleft\smash{\raisebox{-.108\nvt@em}{\usebox0}}\tmpsceneright\strut\nvt@par%%
+    \else%%
+      \nvt@err{Command \string\scene\space cannot be nested in itself,^^J%%
+        \spii or used in \string\styleN (N=0-9), \string\image, or block environment.^^J%%
+        \spii or use in page headers or footnotes.}%%
+      {\char"FFFD}%%
+      \directlua{nvt.adderr('\\scene in disallowed location.')}%%
+    \fi%%
+    \endgroup\nopagebreak\blankline%%
+  }%%
+%%\fi
 %%
 
 
@@ -661,30 +706,37 @@
 %% tower over following normal-scale characters have adjusted side bearing.
 %%   If the following text is too close for your taste, use \init*{character}. That inserts
 %% a tiny amount of space between the initial character and whatever follows.
-\DeclareDocumentCommand\init{smO{}}{%%
-  \ifvmode\def\tmpok{1}\else\def\tmpok{0}\fi%% Tests if \init precedes anything else in paragraph.
-  \ifnvt@allowinit\else\def\tmpok{0}\fi%%
-  \ifnvt@infootnote\def\tmpok{0}\fi%%
-  \ifnvt@inheader\def\tmpok{0}\fi%%
-  \ifnvt@indisplay\def\tmpok{0}\fi%%
-  \ifnvt@inblock\def\tmpok{0}\fi%%
-  \ifnvt@instyle\def\tmpok{0}\fi%%
-  \ifnvt@inscene\def\tmpok{0}\fi%%
-  \begingroup\let\itshape\relax%%
-  \def~{\hspace{.08em}}%%
-  \ifnum\tmpok=1\relax%%
-    \sbox1{\nvt@aff{RawFeature={-smcp,-c2sc,+cv48},Scale=2.19,FakeStretch=.94}#2}%%
-    {\strut\smash{\usebox1}}%%
-    \IfBooleanTF{#1}{}{\hspace{.08em}}%%
-    \smcp{#3}%%
-  \else
-    \nvt@warn{\string\init\space only allowed at start of paragraph following ^^J%%
-      \spii \string\maintext. Do not use \string\indent, or \string\noindent\space there.}%%
-    {#2#3}%%
-  \fi%%
-  \endgroup%%
-  \ifnvt@honkingbigdev\else\global\nvt@allowinitfalse\fi%% Developer over-ride. Don't do it.
-}%%
+\ifnvt@imageclass
+  \DeclareDocumentCommand\init{smO{}}{%%
+    \nvt@err{Cannot use \string\init\space with [image] document class option.}%%
+    {#2}{#3}%%
+  }%%
+\else
+  \DeclareDocumentCommand\init{smO{}}{%%
+    \ifvmode\def\tmpok{1}\else\def\tmpok{0}\fi%% Tests if \init is first in paragraph.
+    \ifnvt@allowinit\else\def\tmpok{0}\fi%%
+    \ifnvt@infootnote\def\tmpok{0}\fi%%
+    \ifnvt@inheader\def\tmpok{0}\fi%%
+    \ifnvt@indisplay\def\tmpok{0}\fi%%
+    \ifnvt@inblock\def\tmpok{0}\fi%%
+    \ifnvt@instyle\def\tmpok{0}\fi%%
+    \ifnvt@inscene\def\tmpok{0}\fi%%
+    \begingroup\let\itshape\relax%%
+    \def~{\hspace{.08em}}%%
+    \ifnum\tmpok=1\relax%%
+      \sbox1{\nvt@aff{RawFeature={-smcp,-c2sc,+cv48},Scale=2.19,FakeStretch=.94}#2}%%
+      {\strut\smash{\usebox1}}%%
+      \IfBooleanTF{#1}{}{\hspace{.08em}}%%
+      \smcp{#3}%%
+    \else
+      \nvt@warn{\string\init\space only allowed at start of paragraph following ^^J%%
+        \spii \string\maintext. Do not use \string\indent, or \string\noindent\space there.}%%
+      {#2}{#3}%%
+    \fi%%
+    \endgroup%%
+    \ifnvt@honkingbigdev\else\global\nvt@allowinitfalse\fi%% Developer over-ride. Don't do it.
+  }%%
+\fi
 %%
 
 
@@ -708,41 +760,48 @@
 %% Thus, different scales are applied to the dcap letter; its aspect ratio changes with layout.
 %% The numbers apply aspect ratio 1 for smallest baselineskip, h/w>1 for taller baselineskip.
 %%   If the first line is a paragraph, do not end it with \par. Use \fakepar instead.
-\DeclareDocumentCommand\dcap{sm}{%%
-  \ifvmode\def\tmpok{1}\else\def\tmpok{0}\fi%%
-  \def\tmptest{1}\ifx\nvt@initscale\tmptest\relax\def\tmpok{0}\fi%%
-  \ifnum\tmpok=1\relax\vspace*{\nvt@bls}\fi%%
-  \ifnvt@infootnote\def\tmpok{0}\fi%%
-  \ifnvt@inheader\def\tmpok{0}\fi%%
-  \ifnvt@indisplay\def\tmpok{0}\fi%%
-  \ifnvt@inblock\def\tmpok{0}\fi%%
-  \ifnvt@instyle\def\tmpok{0}\fi%%
-  \ifnvt@inscene\def\tmpok{0}\fi%%
-  \let\itshape\relax%%
-  \ifnum\tmpok=1\relax%%
-    %% Vertical stretch depends on em and bls, but horizontal only on em. Xheight=.65em.
-    \edef\tmpscale{\fpeval{(\nvt@bls+.856\nvt@em)/(.65*\nvt@em)}}%%
-    \edef\tmpstretch{\fpeval{3.17/\tmpscale}}%%
-\edef\tmpback{\fpeval{((\tmpscale-1)*\tmpstretch*.044em)+.1\nvt@em}pt}%% for O
-\def\tmpback{.1\nvt@em}%%
-    \sbox0{%%
-      \hspace{-\tmpback}%%
-      \nvt@aff{RawFeature={-smcp,-c2sc,+cv49},Scale=\tmpscale,FakeStretch=\tmpstretch}%%
-      {{\char"200D}{#2}{\char"200D}}%%
-    }%%
-    \xdef\tmpwd{\fpeval{\wd0 + .1\nvt@em}pt}%%
-    \xdef\tmplw{\fpeval{\textwidth - \tmpwd}pt}%%
-    \parshape=3 \tmpwd \tmplw \tmpwd \tmplw 0pt \the\textwidth\relax%% No inner group here.
-    \edef\tmpdn{\fpeval{-\nvt@bls-.206*\nvt@em}pt}%%
-    \strut\smash{\llap{\raisebox{\tmpdn}{\usebox0}}}%%
-    \IfBooleanTF{#1}{\hspace{-.1\nvt@em}}{}%%
-  \else%%
-    \nvt@warn{\string\init, or \string\dcap, only allowed at start of paragraph.^^J%%
-      \spii Do not use \string\indent, or \string\noindent\space there.}%%
+\ifnvt@imageclass
+  \DeclareDocumentCommand\dcap{sm}{%%
+    \nvt@err{Cannot use \string\dcap\space with [image] document class option.}%%
     {#2}%%
-  \fi%%
-  {\char"200D}%%
-}%%
+  }%%
+\else
+  \DeclareDocumentCommand\dcap{sm}{%%
+    \ifvmode\def\tmpok{1}\else\def\tmpok{0}\fi%%
+    \def\tmptest{1}\ifx\nvt@initscale\tmptest\relax\def\tmpok{0}\fi%%
+    \ifnum\tmpok=1\relax\vspace*{\nvt@bls}\fi%%
+    \ifnvt@infootnote\def\tmpok{0}\fi%%
+    \ifnvt@inheader\def\tmpok{0}\fi%%
+    \ifnvt@indisplay\def\tmpok{0}\fi%%
+    \ifnvt@inblock\def\tmpok{0}\fi%%
+    \ifnvt@instyle\def\tmpok{0}\fi%%
+    \ifnvt@inscene\def\tmpok{0}\fi%%
+    \let\itshape\relax%%
+    \ifnum\tmpok=1\relax%%
+      %% Vertical stretch depends on em and bls, but horizontal only on em. Xheight=.65em.
+      \edef\tmpscale{\fpeval{(\nvt@bls+.856\nvt@em)/(.65*\nvt@em)}}%%
+      \edef\tmpstretch{\fpeval{3.17/\tmpscale}}%%
+      \edef\tmpback{\fpeval{((\tmpscale-1)*\tmpstretch*.044em)+.1\nvt@em}pt}%% for O
+      %%%%%\def\tmpback{.1\nvt@em}%%
+      \sbox0{%%
+        \hspace{-\tmpback}%%
+        \nvt@aff{RawFeature={-smcp,-c2sc,+cv49},Scale=\tmpscale,FakeStretch=\tmpstretch}%%
+        {{\char"200D}{#2}{\char"200D}}%%
+      }%%
+      \xdef\tmpwd{\fpeval{\wd0 + .1\nvt@em}pt}%%
+      \xdef\tmplw{\fpeval{\textwidth - \tmpwd}pt}%%
+      \parshape=3 \tmpwd \tmplw \tmpwd \tmplw 0pt \the\textwidth\relax%% No inner group here.
+      \edef\tmpdn{\fpeval{-\nvt@bls-.206*\nvt@em}pt}%%
+      \strut\smash{\llap{\raisebox{\tmpdn}{\usebox0}}}%%
+      \IfBooleanTF{#1}{\hspace{-.1\nvt@em}}{}%%
+    \else%%
+      \nvt@warn{\string\init, or \string\dcap, only allowed at start of paragraph.^^J%%
+        \spii Do not use \string\indent, or \string\noindent\space there.}%%
+      {#2}%%
+    \fi%%
+    {\char"200D}%%
+  }%%
+\fi
 %%
 
 
@@ -785,22 +844,6 @@
 %%
 
 
-%% Decorative Lines (always centered):
-\DeclareDocumentCommand\surf{}{%% wavy swung dash
-  \par\vspace*{\nvt@bls}\strut\par%%
-  \strut\hfill%%
-  \smash{{\normalfont\upshape\nvt@aff{Scale=2,RawFeature={+cv59}}{\char"2053}}}%%
-  \hfill\strut\par%%
-}%%
-\DeclareDocumentCommand\squid{}{%% inverted X with sidecars
-  \par\vspace*{\nvt@bls}\strut\par%%
-  \strut\hfill%%
-  \smash{{\normalfont\upshape\nvt@aff{Scale=2,RawFeature={+cv59}}{\char"2756}}}%%
-  \hfill\strut\par%%
-}%%
-%%
-
-
 %% ENDNOTE:
 %%   Novelette is not intended for books that have many footnotes, or footnotes that must use
 %% academic citation styles.
@@ -813,21 +856,26 @@
 %% the excerpt and note. The excerpt is a few words of main text, so the reader can locate it
 %% on its page. Novelette places the excerpt in angle brackets. followed by colon. After that,
 %% you write the note. If multi-paragraph, indented as usual.
-\newif\ifnvt@inendnote
-\DeclareDocumentCommand\endnote{mm+m}{%% {bookpage}{excerpt}{note}
-  \begingroup\nvt@inendnotetrue%%
-  \ifnvt@inbackmatter%%
-    \begin{block}[2/0,size=small]%%
-    \strut\hspace{-2\nvt@parindent}\makebox[2\nvt@parindent][r]{#1\space\space}%%
-    {\char"2329}#2{\char"232A}\,:\space\,{#3}%%
-    \end{block}%%
-  \else%%
-    \nvt@err{Command \string\endnote\space may only be used after \string\backmatter.}%%
-    \par{\char"FFFD} No \string\endnote\space allowed here.\par%%
-    \directlua{nvt.adderr('\\endnote appears before \\backmatter.')}%%
-  \fi%%
-  \endgroup%%
-}%%
+\ifnvt@imageclass
+  \DeclareDocumentCommand\endnote{mm+m}{%%
+    \nvt@err{Cannot use \string\endnote\space with [image] document class option.}%%
+  }%%
+\else
+  \DeclareDocumentCommand\endnote{mm+m}{%% {bookpage}{excerpt}{note}
+    \begingroup\nvt@inendnotetrue%%
+    \ifnvt@inbackmatter%%
+      \begin{block}[2/0,size=small]%%
+      \strut\hspace{-2\nvt@parindent}\makebox[2\nvt@parindent][r]{#1\space\space}%%
+      {\char"2329}#2{\char"232A}\,:\space\,{#3}%%
+      \end{block}%%
+    \else%%
+      \nvt@err{Command \string\endnote\space may only be used after \string\backmatter.}%%
+      \par{\char"FFFD} No \string\endnote\space allowed here.\par%%
+      \directlua{nvt.adderr('\\endnote appears before \\backmatter.')}%%
+    \fi%%
+    \endgroup%%
+  }%%
+\fi
 %%
 
 

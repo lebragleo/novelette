@@ -144,15 +144,12 @@
 %% is prefixed with BAD DRAFT, and PDF/X is disabled. This reduces the likelihood that you will
 %% upload a bad result to your print service.
 %%   Modes dev and usl are for developer use only; they are not described in user documentation.
-%% Mode makescene is special: It is automatically invoked by external shell script, not by user.
-\newif\ifnvt@draft\nvt@drafttrue \def\nvt@titleprefix{DRAFT: } %% Default.
-\newif\ifnvt@usl
-\newif\ifnvt@dev
-\newif\ifnvt@makescene
-\newif\ifnvt@preview
-\newif\ifnvt@final
-\def\mode#1{%%
+\DeclareDocumentCommand\mode{m}{%%
   \directlua{nvt.mode('\luaescapestring{#1}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\mode. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\mode.')}%%
+  \fi
   \ifnum\tmpreturn=-1\relax
     \nvt@fatal{Duplicate setting for \string\mode.}
   \fi
@@ -162,6 +159,11 @@
     \batchmode \read-1 to \sorry
   \fi
 }%%
+\ifnvt@imageclass
+  \DeclareDocumentCommand\mode{m}{%%
+    \typeout{Info: \string\mode\space is ignored with class option [image].}
+  }%%
+\fi
 \@onlypreamble\mode
 %%
 
@@ -171,10 +173,12 @@
 %% Both W and H have upper and lower limits. H must exceed W by a certain amount.
 %%   Default width=5.5in,height=8.5in, a common size for print-on-demand un USA. If you set
 %% either of width or height, then you must also set the other.
-\newlength\nvt@trimwidth \newlength\nvt@trimheight
-\newif\ifnvt@metric %% Becomes true if W and H use metric units.
 \DeclareDocumentCommand\trimsize{m}{%% Ignored when mode=usl.
   \directlua{nvt.trimsize('\luaescapestring{#1}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\trimsize. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\trimsize.')}%%
+  \fi
   \ifnum\tmpreturn=-1\relax
     \nvt@fatal{Duplicate setting for \string\trimsize.}
   \fi
@@ -197,7 +201,11 @@
       \spix H must exceed W by a certain amount. See Novelette docs for info.}%%
   \fi
 }%%
-\trimsize{width=5.5in,height=8.5in} %% Default.
+\ifnvt@imageclass
+  \trimsize{width=3.5in,height=5.75in} %% Default: page size = smallest textblock.
+\else
+  \trimsize{width=5.5in,height=8.5in} %% Default for book text.
+\fi
 \directlua{nvt.didtrimsize=0}
 \@onlypreamble\trimsize
 %%
@@ -205,9 +213,12 @@
 
 %% LAYOUT: \layout{lines=L,pagestyle=P,glue=G,cpl=C}
 %%   This sets the page arrangement. Anything omitted uses its default.
-\newif\ifnvt@moreglue %% Becomes true if \layout{glue=wide}. 
 \DeclareDocumentCommand\layout{m}{%%
   \directlua{nvt.layout('\luaescapestring{#1}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\layout. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\layout.')}%%
+  \fi
   \ifnum\tmpreturn=-1\relax
     \nvt@fatal{Duplicate setting for \string\layout.}
   \fi
@@ -222,7 +233,11 @@
       \spix Range 62-70. Automatically adjusts em size or textwidth.}%%
   \fi
 }%%
-\layout{lines=35,pagestyle=margin,glue=normal,cpl=66} %% Default.
+\ifnvt@imageclass
+  \layout{lines=35,pagestyle=split,glue=wide,cpl=62} %% Default, smallest textblock.
+\else
+  \layout{lines=35,pagestyle=margin,glue=normal,cpl=66} %% Default for book text.
+\fi
 \directlua{nvt.didlayout=0}
 \@onlypreamble\layout
 %%
@@ -242,10 +257,13 @@
 %%   In draft or preview mode, or if a bad PDF is forced to draft, the PDF will not declare PDF/X,
 %% will not declare an Ouput Intent, and will not add XMP, regardless of settings.
 \def\nvt@oi{fogra} %% Default Output Intent FOGRA39. Becomes SWOP if \lang{en-US}.
-\newif\ifnvt@pdfx\nvt@pdfxtrue %% Default PDF/X-1a:2001.
-\def\pdfx#1{
+\DeclareDocumentCommand\pdfx{m}{
   \def\tmpoi{fogra}
   \directlua{nvt.pdfx('\luaescapestring{#1}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\pdfx. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\pdfx.')}%%
+  \fi
   \ifnum\tmpreturn=-1\relax
     \nvt@warn{Duplicate setting for \string\pdfx. First obeyed, others ignored.}
   \fi
@@ -255,6 +273,12 @@
     \directlua{nvt.adderr('Bad \\pdfx.')}
   \fi
 }%%
+\ifnvt@imageclass
+  \def\nvt@oi{off}\nvt@pdfxfalse
+  \DeclareDocumentCommand\pdfx{m}{%%
+    \typeout{Info: \string\pdfx\space is ignored with class option [image].}
+  }%%
+\fi
 \@onlypreamble\pdfx
 %%
 
@@ -265,7 +289,7 @@
 %%   Regardless of layout, default behavior does not print headers in frontmatter or backmatter,
 %% or above the first page of a component (for these, local over-ride with component option).
 %%   The header texts may not use commands such as \smcp or \onum. These are controlled by the
-%% \headstyle{case=C}. Once upon a time, some books put the author name in Italics, but this
+%% \headstyle{feat=C}. Once upon a time, some books put the author name in Italics, but this
 %% is out of fashion. Novelette will not use Italics in page headers; if you write \textit
 %% it will be silently ignored.
 %%   Most print-on-demand services insist that the title and author be the same, wherever they
@@ -280,11 +304,13 @@
 %% But if your P.O.D. service allows it, or if your book will be printed as production run,
 %% use option [local] in preamble, and at each change. That permits you to use these commands
 %% just below \begin{component}, and they will apply only to that component.
-\newif\ifnvt@didvrheadtext
-\newif\ifnvt@allowvrchange %% True if local changes to header text allowed.
 \gdef\nvt@versohead{}\gdef\nvt@rectohead{}
 \DeclareDocumentCommand\vrheadtext{O{}mm}{%% Parsed but ignored, when page layout has no header.
   \directlua{nvt.vrheadoption('\luaescapestring{#1}')}%% Do not parse #2 or #3.
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\vrheadtext. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\vrheadtext.')}%%
+  \fi
   \ifnum\tmpreturn=0\relax%%
     \nvt@err{Did not understand \string\vrheadtext\space option.^^J%%
       \spii Normally, do not set the option.^^J%%
@@ -319,6 +345,12 @@
   \fi%%
   \nvt@didvrheadtexttrue%%
 }%%
+\ifnvt@imageclass
+  \vrheadtext{}{}
+  \DeclareDocumentCommand\vrheadtext{O{}mm}{%%
+    \typeout{Info: \string\vrheadtext\space is ignored with class option [image].}
+  }%%
+\fi
 %%
 
 
@@ -332,14 +364,18 @@
 \DeclareDocumentCommand\nvt@setstylecmd{mm}{%%
   \directlua{nvt.setstyle('\luaescapestring{#1}','\luaescapestring{#2}')}
   \ifnum\tmpreturn=-1\relax
-    \nvt@warn{One or more duplicate \string\setstyleN settings. Duplicates ignored.}
+    \nvt@warn{One or more duplicate \string\setstyleN\space settings. Duplicates ignored.}
+  \fi
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\setstyleN. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\setstyleN.')}%%
   \fi
   \ifnum\tmpreturn=0\relax
     \nvt@err{Bad setting for \string\setstyleN.^^J%%
-      \spii Format: \string\setstyleN{font=F,scale=S,track=T,align=A,case=C}^^J%%
+      \spii Format: \string\setstyleN{font=F,scale=S,track=T,align=A,feat=C}^^J%%
       \spii N is integer 1-9. Not the letter N or n.^^J%%
       \spiv F -> One of the Novelette 'font codes'. Default main.^^J%%
-      \spiv S -> Decimal number 1-4. Default varies.^^J%%
+      \spiv S -> Decimal number 1-6. Default varies.^^J%%
       \spiv T -> Integer 0-9. Tracking, from tight to very loose. Default 2.^^J%%
       \spiv A -> center left right. Default center.^^J%%
       \spiv C -> none titl smcp onum smon. Default none. Ignored unless font=main.^^J%%
@@ -351,17 +387,21 @@
     \directlua{nvt.adderr('Bad \\setstyleN.')}%%
   \fi
 }%%
-\setstyle0{font=main,scale=1,track=0,align=center,case=none} %% developer test.
+\setstyle0{font=main,scale=1,track=0,align=center,feat=none} %% developer test.
 %%
 \def\nvt@headspaceskip{.21em} %% Default, for Serif.
 \DeclareDocumentCommand\headstyle{m}{%%
   \directlua{nvt.headstyle('\luaescapestring{#1}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\headstyle. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\headstyle.')}%%
+  \fi
   \ifnum\tmpreturn=-1\relax
     \nvt@warn{Duplicate setting for \string\headstyle. First obeyed, others ignored.}
   \fi
   \ifnum\tmpreturn=0\relax
     \nvt@err{Bad setting for \string\headstyle.^^J%%
-      \spii Format: \headstyle{font=F,scale=S,track=T,deco=D,case=C}^^J%%
+      \spii Format: \headstyle{font=F,scale=S,track=T,deco=D,feat=C}^^J%%
       \spiv F -> One of the Novelette 'font codes'. Default main.^^J%%
       \spiv S -> Decimal number 0.83-1. Default 0.93.^^J%%
       \spiv T -> Integer 0-9. Tracking, from tight to very loose. Default 2.^^J%%
@@ -377,11 +417,15 @@
     \directlua{nvt.adderr('Bad \\headstyle.')}%%
   \fi
 }%%
-\headstyle{font=main,scale=0.93,track=2,deco=bar,case=dflt}
+\headstyle{font=main,scale=0.93,track=2,deco=bar,feat=dflt}
 \directlua{nvt.didheadstyle=0}
 %%
 \DeclareDocumentCommand\scenestyle{m}{%%
   \directlua{nvt.scenestyle('\luaescapestring{#1}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\scenestyle. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\scenestyle.')}%%
+  \fi
   \ifnum\tmpreturn=-1\relax
     \nvt@warn{Duplicate setting for \string\scenestyle. First obeyed, others ignored.}
   \fi
@@ -397,6 +441,10 @@
 %%
 \DeclareDocumentCommand\footnotestyle{m}{%%
   \directlua{nvt.footnotestyle('\luaescapestring{#1}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\footnotestyle. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\footnotestyle.')}%%
+  \fi
   \ifnum\tmpreturn=-1\relax
     \nvt@warn{Duplicate setting for \string\footnotestyle. First obeyed, others ignored.}
   \fi
@@ -412,6 +460,11 @@
   \fi
 }%%
 \footnotestyle{indent=near} %% Default.
+\ifnvt@imageclass
+  \DeclareDocumentCommand\footnotestyle{m}{%%
+    \typeout{Info: \string\footnotestyle\space is ignored with class option  [image].}
+  }%%
+\fi
 \directlua{nvt.didfootnotestyle=0}
 %%
 \@onlypreamble\headstyle
@@ -430,13 +483,15 @@
 %% and Dutch 'jacute', in any language. There is also built-in support for French punctuation,
 %% because ~ is re-defined as a thin non-breaking space, rather than full-width.
 %%   Hyphenation is automatically disabled in areas where it would not be appropriate.
-\newif\ifnvt@nohyphenate %% True when \lang is a no-hyphen choice. Default en, but ignores it.
-\newif\ifnvt@genericen\nvt@genericentrue %% Becomes false if valid \lang other than {en}.
 \def\nvt@lang{english} %% Default.
 \def\lang#1{%% If your language is English, then set en-US or en-UK instead!
   \def\nvt@rawlang{#1}
   \def\tmpreturn{3}
   \directlua{nvt.language('\luaescapestring{\nvt@rawlang}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\lang. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\lang.')}%%
+  \fi
   \ifnum\tmpreturn=0\relax
     \nvt@err{Bad setting for \string\lang.^^J%%
       \spii Unavailable language code, or multiple language codes.^^J%%
@@ -464,15 +519,16 @@
 %%     With or without xmp, the Info dictionary always contains essential metadata.
 %%   guide=G -> Marker in left margin at line G, only on first page of component in draft mode.
 %%     guide=last places marker at last line per page (not including footer).
-\newif\ifnvt@britq
-\newif\ifnvt@xmp
-\newif\ifnvt@hasguide
 \def\nvt@guideline{0}
 \DeclareDocumentCommand\enable{m}{%%
   \begingroup
   \def\tmpbritq{0}\def\tmpxmp{0}
   \def\tmphasguide{0}\def\tmpguide{0}
   \directlua{nvt.enable('\luaescapestring{#1}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\enable. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\enable.')}%%
+  \fi
   \ifnum\tmpreturn=0\relax
     \nvt@err{Bad setting for \string\enable.^^J%%
       \spii Format: \string\enable{comma,separated,choices}.^^J%%
@@ -481,9 +537,15 @@
       \spix If you \string\disable{guide}, it over-rides this value.}%%
     \directlua{nvt.adderr('Bad \\enable.)}
   \fi
-  \ifnum\tmpbritq=1\relax\global\nvt@britqtrue\fi
-  \ifnum\tmpxmp=1\relax\global\nvt@xmptrue\fi
-  \ifnum\tmphasguide=1\relax\global\nvt@hasguidetrue\xdef\nvt@guideline{\tmpguideline}\fi
+  \ifnvt@imageclass
+    \DeclareDocumentCommand\enable{m}{%%
+      \typeout{Info: \string\enable\space is ignored with class option [image].}
+    }%%
+  \else
+    \ifnum\tmpbritq=1\relax\global\nvt@britqtrue\fi
+    \ifnum\tmpxmp=1\relax\global\nvt@xmptrue\fi
+    \ifnum\tmphasguide=1\relax\global\nvt@hasguidetrue\xdef\nvt@guideline{\tmpguideline}\fi
+  \fi
   \endgroup
 }%%
 \@onlypreamble\enable
@@ -505,15 +567,14 @@
 %%   metasub -> Normally, non-empty subtitle has custom Info dictionary entry. If using xmp,
 %%     it is written there (prism namespace). \disable(metasub) omits these entries.
 %%   guide -> Any global or local guide=N setting is ignored.
-\newif\ifnvt@norenumber
-\newif\ifnvt@nopageflip
-\newif\ifnvt@noautodeco
-\newif\ifnvt@nometasub
-\newif\ifnvt@noguide
 \def\disable#1{%%
   \def\tmpnorenumber{0}\def\tmpnopageflip{0}
   \def\tmpnoautodeco{0}\def\tmpnometasub{0}\def\tmpnoguide{0}
   \directlua{nvt.disable('\luaescapestring{#1}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\disable. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\disable.')}%%
+  \fi
   \ifnum\tmpreturn=0\relax
     \nvt@err{Bad setting for \string\disable.^^J%%
       \spii Format: \string\disable{comma,separated,choices}.^^J%%
@@ -527,6 +588,12 @@
   \ifnum\tmpnometasub=1\relax\global\nvt@nometasubtrue\fi
   \ifnum\tmpnoguide=1\relax\global\nvt@noguidetrue\fi
 }%%
+\ifnvt@imageclass
+  \disable{renumber,pageflip,autodeco,metasub,guide}
+  \DeclareDocumentCommand\disable{m}{%%
+    \typeout{Info: \string\disable\space is ignored with class option [image].}
+  }%%
+\fi
 \@onlypreamble\disable
 %%
 
@@ -535,14 +602,16 @@
 %%   The \examine setting uses the power of Lua to inspect each page after it is typeset.
 %% It reports "flaws" in a separate text file. This is time-consuming, so do not set \examine
 %% until you are near completion. 
-\newif\ifnvt@examine
-\newif\ifnvt@didexamine
 \DeclareDocumentCommand\examine{m}{%% Choice 1 or 0 (on/off).
   \begingroup\def\tmpreturn{1}
   \ifnvt@didexamine
     \nvt@warn{Multiple \string\examine\space in preamble. First obeyed, others ignored.}
   \else
     \directlua{nvt.examine('\luaescapestring{#1}')}
+    \ifnum\tmpreturn=-2\relax
+      \nvt@err{Bad setting for \string\examine. Odd number of double quote characters.}
+      \directlua{nvt.adderr('Bad \\examine.')}%%
+    \fi
     \ifnum\tmpreturn=1\relax
       \ifnum\tmpex=1\global\nvt@examinetrue\fi
     \else
@@ -552,6 +621,11 @@
   \endgroup
   \global\nvt@didexaminetrue
 }%%
+\ifnvt@imageclass
+  \DeclareDocumentCommand\examine{m}{%%
+    \typeout{Info: \string\examine\space is ignored with class option [image].}
+  }%%
+\fi
 \@onlypreamble\examine
 %%
 
@@ -563,6 +637,10 @@
 %%   The \endpdf setting allows you to add blank pages at the end, according to page count.
 \DeclareDocumentCommand\endpdf{m}{%%
   \directlua{nvt.atendpdf('\luaescapestring{#1}')}
+  \ifnum\tmpreturn=-2\relax
+    \nvt@err{Bad setting for \string\endpdf. Odd number of double quote characters.}
+    \directlua{nvt.adderr('Bad \\endpdf.')}%%
+  \fi
   \ifnum\tmpreturn=0\relax
     \nvt@err{Bad setting for \string\endpdf{choice}. Choices:^^J%%
       \spii 0 -> Does nothing at end. Default. Always in draft mode.^^J%%
@@ -572,6 +650,12 @@
       \spii 4 -> Adds 1-4 blank. Final page is blank verso (divisible by 4).}%%
   \fi
 }%%
+\ifnvt@imageclass
+  \endpdf{0}
+  \DeclareDocumentCommand\endpdf{m}{%%
+    \typeout{Info: \string\endpdf\space is ignored with class option [image].}
+  }%%
+\fi
 \@onlypreamble\endpdf
 %%
 

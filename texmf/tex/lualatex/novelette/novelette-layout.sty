@@ -19,15 +19,6 @@
 %%   This routine is called at hook 'begindocument/before'. Based on various settings or defaults,
 %% it sets the page size, calculates margins, calculates font size and baselineskip, and performs
 %% some other adjustments.
-\newlength\nvt@minmargin %% Smallest allowable margin (not including glue).
-\newlength\nvt@glue %% Binding glue strip. Larger if \enable{moreglue}.
-\newlength\nvt@minspinemargin %% = minmargin plus glue.
-\newlength\nvt@parindent %% Becomes normal 1em.
-\newlength\nvt@pnindent %% Becomes normal 2em. Used for page number deco.
-\newlength\nvt@em %% Normal em size. Set by calculation.
-\newlength\nvt@bls %% Normal baselinekip. Set by calculation.
-\newlength\nvt@linegap %% Normal gap between lowest descender and highest following ascender.
-\newif\ifnvt@hasheader \newif\ifnvt@hasfooter
 \def\nvt@processlayout{%% Called by hook begindocument/before.
   \ifnvt@usl %% Developer use only.
     \def\nvt@pagestyle{empty}\let\thispagestyle\nvt@thispagestyle
@@ -39,19 +30,14 @@
     \setlength\nvt@glue{0pt}
     \def\nvt@TrimBox{}
   \else %% ordinary users
-    \ifnvt@imageclass
-%%%%% do something
-      \def\nvt@pagestyle{empty}
-    \else
-      \directlua{nvt.calculatehorizontal() ; nvt.calculatevertical()}
-      \setlength\nvt@minmargin{\tmpmm}\setlength\nvt@glue{\tmpglue}
-      \setlength\nvt@minspinemargin{\nvt@minmargin}\addtolength\nvt@minspinemargin{\nvt@glue}
-      \setlength\nvt@em{\tmpfontem}\setlength\nvt@bls{\tmpbls}
-      \setlength\oddsidemargin{\tmposm}\setlength\evensidemargin{\tmpesm}
-      \setlength\textwidth{\tmptextwd}
-      \setlength\topmargin{\tmptopm}
-      \setlength\nvt@linegap{\tmplinegap}
-    \fi
+    \directlua{nvt.calculatehorizontal() ; nvt.calculatevertical()}
+    \setlength\nvt@minmargin{\tmpmm}\setlength\nvt@glue{\tmpglue}
+    \setlength\nvt@minspinemargin{\nvt@minmargin}\addtolength\nvt@minspinemargin{\nvt@glue}
+    \setlength\nvt@em{\tmpfontem}\setlength\nvt@bls{\tmpbls}
+    \setlength\oddsidemargin{\tmposm}\setlength\evensidemargin{\tmpesm}
+    \setlength\textwidth{\tmptextwd}
+    \setlength\topmargin{\tmptopm}
+    \setlength\nvt@linegap{\tmplinegap}
   \fi
   \def\tmptest{split}\ifx\nvt@pagestyle\tmptest
     \nvt@hasheadertrue\nvt@hasfootertrue\let\ps@normal\ps@split
@@ -88,6 +74,7 @@
   \setlength\textheight{\tmptextht}
   \edef\nvt@textheight{\tmptextht}
   \edef\nvt@blh{\fpeval{.7*\nvt@bls}pt}\edef\nvt@bld{\fpeval{.3*\nvt@bls}pt} %% ht, dp of \nvt@bls.
+  \ifnvt@imageclass\nvt@hasheaderfalse\nvt@hasfooterfalse\fi
   \ifnvt@hasheader
     \setlength\headheight{.84\nvt@em}\setlength\headsep{\nvt@bls}
   \else
@@ -96,9 +83,9 @@
   \ifnvt@hasfooter
     \setlength\footskip{2\nvt@bls}
   \else
-\setlength\footskip{0pt}
+    \setlength\footskip{0pt}
   \fi
-  \edef\tmpa{\fpeval{1.3\nvt@bls}pt plus \fpeval{.2*\nvt@bls}pt minus \fpeval{.8*\nvt@bls}pt}
+  \edef\tmpa{\fpeval{1.3\nvt@bls}pt plus \fpeval{.24*\nvt@bls}pt minus \fpeval{.81*\nvt@bls}pt} %%%%%
   \skip\footins=\tmpa\relax%% This is for footnotes, not footer.
   \def\nvt@strut{\rule[-.3\nvt@bls]{0pt}{\nvt@bls}} %% Same size, even in scaled text.
 }%%
@@ -142,8 +129,6 @@
 %% if you designed your own decorative page there, and you know the page count. In all cases,
 %% both bookpage and PDFpage numbers continue without reset.
 \def\nvt@currentmatter{mainmatter} %% Default.
-\newif\ifnvt@setmatter %% True if any of front/main/backmatter is currently known.
-\newif\ifnvt@infrontmatter %% True within frontmatter.
 \DeclareDocumentCommand\frontmatter{s}{%%
   \global\nvt@setmattertrue%%
   \gdef\nvt@currentmatter{frontmatter}%%
@@ -163,7 +148,6 @@
   \global\nvt@infrontmattertrue\global\nvt@inmainmatterfalse%%
   \let\frontmatter\relax%%
 }%%
-\newif\ifnvt@inmainmatter\nvt@inmainmattertrue %% True within mainmatter. Default true.
 \DeclareDocumentCommand\mainmatter{s}{%%
   \clearpage%%
   \global\nvt@setmattertrue%%
@@ -189,7 +173,6 @@
   \fi%%
   \let\mainmatter\relax%%
 }%%
-\newif\ifnvt@inbackmatter %% True within backmatter.
 \DeclareDocumentCommand\backmatter{s}{%%
   \global\nvt@setmattertrue%%
   \global\nvt@inmainmattertrue\global\nvt@inbackmattertrue\global\nvt@infrontmatterfalse%%
@@ -208,6 +191,13 @@
     \fi%%
   \fi%%
 }%%
+\ifnvt@imageclass
+  \global\nvt@setmattertrue
+  \DeclareDocumentCommand\frontmatter{s}{}
+  \DeclareDocumentCommand\frontmatter{s}{}
+  \DeclareDocumentCommand\backmatter{s}{}
+\fi
+%%
 
 
 %%
@@ -271,7 +261,6 @@
     \nvt@headital\nvt@rectohead%%
   \fi%%
 }%%
-\newif\ifnvt@inheader %% True inside any header text.
 \def\nvt@definepagestyles{%%
   \def\ps@split{%% Header and footer, both centered.
     \nvt@getbookpage%%
@@ -407,9 +396,8 @@
 %% \footnotestyle{indent=near} looks nice; text at indent, marker/space just before it.
 %%   In all cases, when a footnote has extra paragraphs, they are indented.
 \setcounter{footnote}{0}%% Resets to 0 at each \begin{component}.
-\newif\ifnvt@infootnote %% True within footnote.
 \dimen\footins=3in %% Maximum height per page, for all footnotes on that page.
-\def\footnoterule{\kern-3\p@ \hrule \@width 1.5in \@height .75pt \kern 2.25\p@}
+\def\footnoterule{\kern-3\p@ \hrule \@width 108\p@ \@height .75\p@ \kern 2.25\p@}
 \DeclareDocumentCommand\footnote{O{}+m}{%% Ignore optional argument.
   \unskip\nvt@infootnotetrue%%
   \ifnvt@indisplay\else\stepcounter{footnote}\fi%%
@@ -436,10 +424,16 @@
     \ifnum\nvt@fnindent=2\relax\makebox[\nvt@parindent]{}\tmpmarker\space\fi%% both
     \ifnum\nvt@fnindent=3\relax\makebox[\nvt@parindent]{\hfill\tmpmarker\space}\fi%% near
     {#2}\nvt@par%%
+    \vspace{0\p@ plus .2\p@}%%
   }%%
   \ifnum\c@footnote=8\relax\setcounter{footnote}{0}\fi%%
   \nvt@infootnotefalse%%
 }%%
+\ifnvt@imageclass
+  \DeclareDocumentCommand\footnote{O{}+m}{%%
+    \nvt@err{Cannot use \string\footnote\space with [image] class option.}%%
+  }%%
+\fi
 %%
 
 
