@@ -88,7 +88,7 @@ nvt.clsvar = '' -- For experimental document class option.
 nvt.luaerr = false -- Becomes true if lua error.
 nvt.metric = false -- Becomes true if trimsize uses mm units. Once true, remains true.
 nvt.pagelist = '' -- Might become nonempty when nvt.doexamine==true.
-nvt.thisdocname = '' -- Becomes nonempty when compiling only subdoc files.
+nvt.thisissubdoc = false -- Becomes true when compiling only subdoc files.
 nvt.preamble = true -- Becomes false AtBeginDocument.
 nvt.didyada = false -- Becomes true if \yada used.
 nvt.guide = 0 -- Becomes nonzero if guide enabled.
@@ -1485,7 +1485,7 @@ function nvt.component (s,p) -- option,bookpage
       if n == 1 and id ~= '' and string.len(id) <= 8 then
         s = string.gsub(s, 'id=' .. id, '')
         z = string.gsub(id, '%a', '') ; z = string.gsub(z, '%d', '')
-        if z == '' and nvt.thisdocname == '' then
+        if z == '' and nvt.thisissubdoc == false then
           s = string.gsub(s, 'id=' .. id, '')
           texio.write_nl('Info: component id=' .. id .. ' begins on bookpage ' .. p .. '\n')
           for i = 1, #nvt.entries do
@@ -2279,7 +2279,7 @@ nvt.finalize = function (s)
     else
       bp = 'unknown'
     end
-    if nvt.thisdocname == '' then
+    if nvt.thisissubdoc == false then
       if string.find(id, '<') then
         nvt.badentrylist = nvt.badentrylist .. id .. '\n'
       else
@@ -2323,8 +2323,6 @@ nvt.finalize = function (s)
   --
   luatexbase.add_to_callback('wrapup_run', function ()
   if nvt.currentmode == 'final' then table.insert(nvt.sumbuffer, 'Approved as final.') end
-  table.insert(nvt.sumbuffer, '\n\n********************************** '
-    .. 'SUMMARY **********************************\n')
   table.insert(nvt.sumbuffer, 'File: ' .. tex.jobname .. '.tex. Compiled ' .. nvt.now .. '\n')
   table.insert(nvt.sumbuffer, 'Title: ' .. nvt.title .. '\n')
   table.insert(nvt.sumbuffer, 'Subtitle: ' .. nvt.subtitle .. '\n')
@@ -2400,18 +2398,31 @@ nvt.finalize = function (s)
   end
   if nvt.good == false then
     table.insert(nvt.sumbuffer, 'EEEEEEK !!! One or more problems, forced bad draft mode.\n')
-    table.insert(nvt.sumbuffer, '  See file ' .. tex.jobname .. '.sum for details.\n')
-  else
-    table.insert(nvt.sumbuffer, 'This summary is saved in file ' .. tex.jobname .. '.sum.\n')
   end
-  if nvt.thisdocname ~= '' then
+  if nvt.thisissubdoc == true then
     table.insert(nvt.sumbuffer, 'Compiled subdoc, so mode cannot be preview or final.\n')
   end
-  table.insert(nvt.sumbuffer, 
-      '******************************** END SUMMARY ********************************\n\n')
+  texio.write_nl('\n\n********************************** '
+    .. 'SUMMARY **********************************\n')
   for i = 1, #nvt.sumbuffer do
     texio.write_nl(nvt.sumbuffer[i])
   end
+  if nvt.good == false then
+    texio.write_nl('See file ' .. tex.jobname .. '.sum for details.\n')
+  else
+    if nvt.currentmode == 'final' then
+      msg = 'Passed final mode inspection. Excellent!\n'
+    elseif nvt.currentmode == 'preview' then
+      msg = 'Passed preview mode inspection. Eligible for final mode.\n'
+    elseif nvt.startmode == 'draft' and nvt.thisissubdoc == false then
+      msg = 'Draft mode result OK. Did not perform image inspection.\n'
+    end
+    texio.write_nl(msg)
+    table.insert(nvt.sumbuffer, msg)
+    texio.write_nl('This summary is saved in file ' .. tex.jobname .. '.sum.\n')
+  end
+  texio.write_nl('******************************** '
+    .. 'END SUMMARY ********************************\n\n')
   if nvt.overfull > 0 then
     table.insert(nvt.warnlist, 'Found ' .. nvt.overfull .. ' overfull line(s) '
       .. 'extending into margin.\n')
@@ -2468,7 +2479,7 @@ nvt.finalize = function (s)
     table.insert(nvt.sumbuffer, alertlist)
   end
 ----- more alerts
-  if nvt.thisdocname ~= '' then
+  if nvt.thisissubdoc == true then
     table.insert(nvt.sumbuffer,
       '\n\nTable of contents (if used) is not checked when compiling subdoc.\n')
   else
