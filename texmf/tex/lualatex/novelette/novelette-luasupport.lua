@@ -47,22 +47,16 @@ nvt.version = '<not provided>'
 nvt.imageclass = false -- Becomes true when class option [image].
 nvt.lang = 'en'
 nvt.nohyphens = false -- Becomes true if lang requests no hyphenation.
-nvt.filepath = './'
 nvt.pagestyle = 'marcen'
 nvt.header = false
 nvt.footer = true
 nvt.lines = 35
-nvt.misschars = 0 -- Counts number of missing characters.
-nvt.errcount = 0 -- Counts Novelette errors.
-nvt.warncount = 0 -- Counts Novelette warnings.
 nvt.errlist = {} -- Accumulates brief Novelette error messages.
 nvt.warnlist = {} -- Accumulates brief Novelette warning messages.
+nvt.misslist = '' -- List of missing characters, by Unicode.
+nvt.nodialist = ''
 nvt.ltxerr = 0 -- Counts non-Novelette errors.
 nvt.ltxwarn = 0 -- Counts non-Novelette warnings. 
-nvt.misslist = '' -- List of missing characters, by Unicode.
-nvt.ewlist = '' -- Accumulates some of Novelette's own errors and warnings.
-nvt.nodia = '' -- Accumulates bad diacritical messages.
-nvt.nojacute = false -- Becomes true if \J or \j or \'J or \'j attempted.
 nvt.overfull = 0 -- Counts overfull hboxes.
 nvt.underfull = 0 -- Counts underfull hboxes.
 nvt.trimwidth = 5.5*nvt.inch -- Default finished book interior page width,
@@ -155,6 +149,9 @@ local GLYPH = node.id('glyph')
 local GLUE = node.id('glue')
 local HLIST = node.id('hlist')
 local VLIST = node.id('vlist')
+local RULE = node.id('rule')
+local KERN = node.id('kern')
+local WHATSIT = node.id('whatsit')
 --
 
 
@@ -178,33 +175,6 @@ end
 --
 
 
--- Copy some characters to where other substitutions/ligatures cannot find them:
-nvt.copyglyphs = function ()
-  local function copy_glyphs(tfmdata, specification)
-    local src = 0x0022 ; local dst = 0xFF02 -- quotedbl
-    if tfmdata.characters[src] then
-      local char = {}
-      for k, v in pairs(tfmdata.characters[src]) do char[k] = v end
-      char.tounicode = string.format("%04X", dst) ; tfmdata.characters[dst] = char
-    end
-    local src = 0x0027 ; local dst = 0xFF07 -- quotesingle
-    if tfmdata.characters[src] then
-      local char = {}
-      for k, v in pairs(tfmdata.characters[src]) do char[k] = v end
-      char.tounicode = string.format("%04X", dst) ; tfmdata.characters[dst] = char
-    end
-    local src = 0x0060 ; local dst = 0xFF40 -- grave
-    if tfmdata.characters[src] then
-      local char = {}
-      for k, v in pairs(tfmdata.characters[src]) do char[k] = v end
-      char.tounicode = string.format("%04X", dst) ; tfmdata.characters[dst] = char
-    end
-  end
-  luatexbase.add_to_callback("luaotfload.patch_font", copy_glyphs, "copy_glyphs")
-end
---
-
-
 -- Instead of tlig ligatures:
 nvt.addfontliga = function ()
   fonts.handlers.otf.addfeature{
@@ -221,12 +191,13 @@ nvt.addfontliga = function ()
 end
 --
 
--- Instead of tlig substitutions. Does not convert " to curly:
+
+-- Instead of tlig substitutions:
 nvt.addfontsub = function ()
   fonts.handlers.otf.addfeature{
     name = "nvts", type = "substitution", features = everywhere,
     data = {
-      [0x0027] = 0x2019, [0x0060] = 0x2018,
+      [0x0022] = 0x00B8, [0x0027] = 0x2019, [0x0060] = 0x2018,
     },
     flags = noflags, prepend = true,
   }
@@ -339,7 +310,7 @@ end
 --
 
 
--- Parse \entry option:
+-- Parse toc \entry option:
 nvt.entry = function (s)
   local n, nn, l, ll, p, pp, a, idp ; local uneven = false
   _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
@@ -424,7 +395,7 @@ end
 --
 
 
--- Parse \subentry option:
+-- Parse toc \subentry option:
 nvt.subentry = function (s)
   local n, n ; local uneven = false
   _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
@@ -472,44 +443,44 @@ end
 
 -- Parse \image path:
 nvt.imagepath = function (s)
-  local n, nn ; local uneven = false
+  local n, nn; local r = 1
   _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
   nn = tonumber(n) ; nn = nn / 2
   if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '') ----- utf8
-  local a, n ; local img = 1 ; local label = ''
-  if a ~= '' then
-    label = string.gsub(s, '.*/', '') ----- utf8
-    local e = utf8.len(label)
-    if e > 32 then
-      local b = utf8.offset(label, e - 32)
-      label = string.sub(label, b, e) ----- utf8
+  if string.find(s, 'novelette-') and string.find(s, '%.png$') then
+    tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
+  else
+    local a, n ; local r = 1 ; local label = ''
+    if a ~= '' then
+      label = string.gsub(s, '.*/', '') ----- utf8
+      local e = utf8.len(label)
+      if e > 32 then
+        local b = utf8.offset(label, e - 32)
+        label = string.sub(label, b, e) ----- utf8
+      end
     end
+    tex.sprint('\\def\\tmplabel{' .. label .. '}') -----
+    if s == '' then r = -1 end
+    if string.find(s, '~') then r = 0 end
+    if string.find(s, '%.%.') then r = 0 end
+    if string.find(s, '\\') then r = 0 end
+    if string.find(s, '//') then r = 0 end
+    if string.find(s, ':') then r = 0 end
+    if not string.find(s, '%.png$') then r = 0 end
+    if 'link' == lfs.symlinkattributes(s, 'mode') then r = 0 end
+    s = string.gsub(s, '^%./', '') -- remove initial ./ if present
+    _, n = string.gsub(s, '/', '') ; if n > 5 then r = 0 end -- max 5 folder levels
+    if uneven == true then r = -2 end
   end
-  tex.sprint('\\def\\tmplabel{' .. label .. '}') -----
-  if s == '' then img = -1 end
-  if string.find(s, '~') then img = 0 end
-  if string.find(s, '%.%.') then img = 0 end
-  if string.find(s, '\\') then img = 0 end
-  if string.find(s, '//') then img = 0 end
-  if string.find(s, ':') then img = 0 end
-  if not string.find(s, '%.png$') then img = 0 end
-  if 'link' == lfs.symlinkattributes(s, 'mode') then img = 0 end
-  s = string.gsub(s, '^%./', '') -- remove initial ./ if present
-  _, n = string.gsub(s, '/', '') ; if n > 5 then img = 0 end -- max 5 folder levels
-  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
-  else tex.sprint('\\def\\tmpimagepath{' .. img .. '}')
-  end
+  tex.sprint('\\def\\tmpimagereturn{' .. r .. '}')
 end
 --
 
 
--- Parse \image option:
-nvt.imageoption = function (s)
-  local a, t, f, l, lx, n, nn ; local ok = true ; local uneven = false
-  _, n = string.gsub(s, '"', '') ; if not n then n = 0 end
-  nn = tonumber(n) ; nn = nn / 2
-  if math.floor(nn) ~= nn then ok = false ; uneven = true end
+-- Parse \image option for paragraph image:
+nvt.imageoptionpar = function (s)
+  local a, t, f, l, ll, n
   s = string.gsub(s, ' ', '') ; s = s .. ',' ; s = string.gsub(s, 'lines=', 'line=')
   a, n = string.gsub(s, '.*align=', '') ; a = string.gsub(a, ',.*', '')
   if n == 1 then
@@ -546,14 +517,89 @@ nvt.imageoption = function (s)
   end
   l, n = string.gsub(s, '.*line=', '') ; l = string.gsub(l, ',.*', '')
     if n == 1 then
-    lx = l ; l = tonumber(l) -- tonumber may change format; preserve original as lx.
-    if l and l == math.floor(l) and l > 1 and l <= nvt.lines then
-      tex.sprint('\\def\\tmplines{' .. lx .. '}') ; s = string.gsub(s, 'line=' .. lx, '')
+    ll = l ; l = tonumber(l) -- tonumber may change format; preserve original as ll.
+    if l and l == math.floor(l) and l >=2 and l <= nvt.lines then
+      tex.sprint('\\def\\tmplines{' .. ll .. '}') ; s = string.gsub(s, 'line=' .. ll, '')
     end
   end
   s = string.gsub(s, ',', '')
-  if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
-  elseif s == '' and n == 1 then
+  if s == '' and n == 1 then
+    tex.sprint('\\def\\tmpreturn{1}')
+  else
+    tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
+  end
+end
+--
+
+
+-- Parse \image option for inline image within \styleN:
+nvt.imageoptioninstyle = function (s)
+  local t, w, ww, l, ll, n
+  s = string.gsub(s, ' ', '') ; s = s .. ',' ; s = string.gsub(s, 'lines=', 'line=')
+  t, n = string.gsub(s, '.*tweak=', '') ; t = string.gsub(t, ',.*', '')
+  if n == 1 then
+    if t == 'mid' then
+      tex.sprint('\\def\\tmptweak{0}') ; s = string.gsub(s, 'tweak=mid','')
+    elseif t == 'up' then
+      tex.sprint('\\def\\tmptweak{1}') ; s = string.gsub(s, 'tweak=up','')
+    elseif t == 'down' then
+      tex.sprint('\\def\\tmptweak{2}') ; s = string.gsub(s, 'tweak=down','')
+    end
+  end
+  w, n = string.gsub(s, '.*width=', '') ; w = string.gsub(w, ',.*', '')
+    if n == 1 then
+    ww = w ; w = tonumber(w) -- tonumber may change format; preserve original as ww.
+    if w and w > 0 and w <= 1 then
+      tex.sprint('\\def\\tmpwidth{' .. ww .. '}') ; s = string.gsub(s, 'width=' .. ww, '')
+    end
+  end
+  l, n = string.gsub(s, '.*line=', '') ; l = string.gsub(l, ',.*', '')
+    if n == 1 then
+    ll = l ; l = tonumber(l) -- tonumber may change format; preserve original as ll.
+    if l and l == math.floor(l) and l >= 2 and l <= nvt.lines then
+      tex.sprint('\\def\\tmplines{' .. ll .. '}') ; s = string.gsub(s, 'line=' .. ll, '')
+    end
+  end
+  s = string.gsub(s, ',', '')
+  if s == '' then
+    tex.sprint('\\def\\tmpreturn{1}')
+  else
+    tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
+  end
+end
+--
+
+
+-- Parse \image option for inline image within \scene:
+nvt.imageoptioninscene = function (s)
+  local t, w, ww, l, n
+  s = string.gsub(s, ' ', '') ; s = s .. ',' ; s = string.gsub(s, 'lines=', 'line=')
+  t, n = string.gsub(s, '.*tweak=', '') ; t = string.gsub(t, ',.*', '')
+  if n == 1 then
+    if t == 'mid' then
+      tex.sprint('\\def\\tmptweak{0}') ; s = string.gsub(s, 'tweak=mid','')
+    elseif t == 'up' then
+      tex.sprint('\\def\\tmptweak{1}') ; s = string.gsub(s, 'tweak=up','')
+    elseif t == 'down' then
+      tex.sprint('\\def\\tmptweak{2}') ; s = string.gsub(s, 'tweak=down','')
+    end
+  end
+  w, n = string.gsub(s, '.*width=', '') ; w = string.gsub(w, ',.*', '')
+    if n == 1 then
+    ww = w ; w = tonumber(w) -- tonumber may change format; preserve original as ww.
+    if w and w > 0 and w <= 1 then
+      tex.sprint('\\def\\tmpwidth{' .. ww .. '}') ; s = string.gsub(s, 'width=' .. ww, '')
+    end
+  end
+  if string.find(s, 'line') then
+    l, n = string.gsub(s, '.*line=', '') ; l = string.gsub(l, ',.*', '')
+    if n == 1 then s = string.gsub(s, 'line=' .. l, '') end
+    tex.sprint('\\def\\tmpignl{1}')
+  else
+    tex.sprint('\\def\\tmpignl{0}')
+  end
+  s = string.gsub(s, ',', '')
+  if s == '' and n == 1 then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
@@ -626,11 +672,11 @@ nvt.thisdoc = function (s)
     e = 'Too many folder levels for thisdoc relative to maindoc. Limit 5.'
   end
   if n == 0 or n > 5 then d = ''
-  elseif n == 1 then d = '..'
-  elseif n == 2 then d = '../..'
-  elseif n == 3 then d = '../../..'
-  elseif n == 4 then d = '../../../..'
-  elseif n == 5 then d = '../../../../..'
+  elseif n == 1 then d = '../'
+  elseif n == 2 then d = '../../'
+  elseif n == 3 then d = '../../../'
+  elseif n == 4 then d = '../../../../'
+  elseif n == 5 then d = '../../../../../'
   end
   t = string.gsub(s, '.*/', '') ----- utf8
   p = nvt.utf8_reverse(s)
@@ -752,11 +798,11 @@ nvt.get_page_glyphs = function (h,n)
   for t in node.traverse(h) do
     if t.id == HLIST or t.id == VLIST then nvt.get_page_glyphs(t.list,n+1) end
     if t.id == GLYPH then
-      if t.char == 34 then -- \real{"} has different char code.
-        texio.write_nl('! Warning: Double quotes character " ' .. p .. '\n')
-        nvt.qq = nvt.qq + 1 ; nvt.good = false
-      elseif t.char == 43981 or t.char == 983040 or t.char == 65533 then
+      if t.char == 43981 or t.char == 983040 or t.char == 65533 then
         nvt.notdef = nvt.notdef + 1
+      elseif t.char == 184 then -- cedilla is stand-in for "
+        texio.write_nl('! Warning: quotedbl or stand-alone cedilla' .. p .. '\n')
+        nvt.qq = nvt.qq + 1
       elseif t.char ==  65532 then
         texio.write_nl('! Warning: \\todo symbol' .. p .. '\n')
         nvt.todo = nvt.todo + 1 ; nvt.good = false
@@ -1251,20 +1297,20 @@ luatexbase.add_to_callback('glyph_not_found', function(id,char)
   if tc2=='02' and string.find('BCDEF',tc3) then
     sf = string.format('%s (U+%.4X)', utf8.char(char), char)
     sc = 'Combining diacritical mark  ' .. sf .. ' unavailable.\n'
-      .. '  Characters with diacriticals are pre-composed in Novelette fonts.'
   elseif tc2 == '03' and string.find('0123456',tc3) then
     sf = string.format('%s (U+%.4X)', utf8.char(char), char)
     sc = 'Combining diacritical mark  ' .. sf .. ' unavailable.\n'
-      .. '  Characters with diacriticals are pre-composed in Novelette fonts.'
   else
     su = string.format('U+%.4X', char)
     sc = 'Unicode character ' .. su .. ' unavailable in Novelette fonts.'
   end
   texio.write_nl('! Warning: ' .. sc .. '\n')
-  nvt.misschars = nvt.misschars + 1
-  if su and not string.find(nvt.misslist, su) then
-    if nvt.misschars < 9 then
-      nvt.misslist = nvt.misslist .. ' ' .. su
+  if sc and string.find(sc, 'Combining') and not string.find(nvt.nodialist, 'Combining') then
+    nvt.nodialist = nvt.nodialist .. sc .. '\n'
+  end
+  if su and not string.find(nvt.misslist, su) and not string.find(nvt.misslist, 'and others') then
+    if string.len(nvt.misslist) < 40 then
+      nvt.misslist = nvt.misslist .. su .. ' '
     else
       nvt.misslist = nvt.misslist .. ' and others.'
     end
@@ -1711,6 +1757,9 @@ function nvt.getcharaccent (a,c) -- accent, base character
     else
       em = 'Only diacriticals \\~{} and \\^{} allow empty braces.'
       tex.sprint('\\def\\tmpem{' .. em .. '}\\def\\tmpreturn{0}') ; nvt.good = false
+      if not string.find(nvt.nodialist, 'allow empty') then
+        nvt.nodialist = nvt.nodialist .. '  ' .. em .. '\n'
+      end
     end
   elseif lc == 1 then
     fd = string.find('grave',d) or string.find('acute',d)
@@ -1729,9 +1778,18 @@ function nvt.getcharaccent (a,c) -- accent, base character
       end
     end
     if (d == 'acute') and string.find('Jj',c) then
-      em = "No \\string\\'J or \\string\\'j. "
-        .. "Maybe use \\string\\IJacute, \\string\\ijacute.\n" ; nvt.nojacute = true
+      em = "No \\'J or \\'j."
       tex.sprint('\\def\\tmpem{' .. em .. '}\\def\\tmpreturn{0}') ; nvt.good = false
+      if not string.find(nvt.nodialist, 'Maybe use') then
+        nvt.nodialist = nvt.nodialist .. '  ' .. em .. ' Maybe use \\IJacute or \\ijacute.\n'
+      end
+    else
+      em = "Unavailable character combination: " .. d .. " " .. c
+      tex.sprint('\\def\\tmpem{' .. em .. '}\\def\\tmpreturn{0}') ; nvt.good = false
+      em = "Bad character combination(s) of form \\dX, diacritical d, base character X."
+      if not string.find(nvt.nodialist, 'character combination') then
+        nvt.nodialist = nvt.nodialist .. '  ' .. em .. '\n'
+      end
     end
   end
 end
@@ -2294,9 +2352,12 @@ nvt.finalize = function (s)
   table.insert(nvt.sumbuffer, f)
   local twin, emin, blin
   twin = nvt.textwidth/nvt.inch ; emin = nvt.em/nvt.inch ; blin = nvt.bls/nvt.inch
+  emin = emin + blin
   table.insert(nvt.sumbuffer, 'Maximum sizes for \\image:\n'
-    .. '  Width ' .. string.format("%.4f", twin) .. 'in.\n'
-    .. '  Height ' .. string.format("%.4f", emin) .. 'in for first line, plus '
+    .. '  Width 3.5in within \\scene or \\styleN, else '
+    .. string.format("%.4f", twin) .. 'in as paragraph.\n'
+    .. '  Height 0.24in within \\scene, else\n'
+    .. '    ' .. string.format("%.4f", emin) .. 'in when [lines=2], plus '
     .. string.format("%.4f", blin) .. 'in for each additional line.\n')
   local outm, outmt, glus, glu
   if nvt.metric == 1 then
@@ -2352,35 +2413,27 @@ nvt.finalize = function (s)
     texio.write_nl(nvt.sumbuffer[i])
   end
   if nvt.overfull > 0 then
-    nvt.ewlist = nvt.ewlist .. 'Found ' .. nvt.overfull .. ' overfull line(s) '
-      .. 'extending into margin.\n'
---    nvt.warncount = nvt.warncount + 1
+    table.insert(nvt.warnlist, 'Found ' .. nvt.overfull .. ' overfull line(s) '
+      .. 'extending into margin.\n')
   end
   if nvt.qq > 0 then
-    nvt.ewlist = nvt.ewlist .. 'Found ' .. nvt.qq .. ' printable " character(s). '
-      .. 'Edit to left/right curly, or \\real{"}.\n'
---    nvt.warncount = nvt.warncount + 1
+    table.insert(nvt.warnlist, 'Found ' .. nvt.qq .. ' printable " character(s). '
+      .. 'Edit to left/right curly, or \\real{"}.\n')
   end
   if nvt.todo > 0 then
-    nvt.ewlist = nvt.ewlist .. 'Found ' .. nvt.todo .. ' \\todo symbol(s).\n'
---    nvt.warncount = nvt.warncount + 1
+    table.insert(nvt.warnlist, 'Found ' .. nvt.todo .. ' \\todo symbol(s).\n')
   end
-  if nvt.misschars ~= 0 then
-    nvt.ewlist = nvt.ewlist .. 'Missing character(s), not in fonts. List by Unicode:\n'
-       .. ' ' .. nvt.misslist .. '\n'
---    nvt.warncount = nvt.warncount + 1
+  if nvt.misslist ~= '' then
+    table.insert(nvt.warnlist, 'Missing character(s), not in fonts. List by Unicode:\n'
+       .. '  ' .. nvt.misslist .. '\n')
   end
-  if nvt.nodia ~= '' then
-    nvt.ewlist = nvt.ewlist .. 'Bad character composition using diacritical macro:\n'
-       ..  nvt.nodia .. '\n'
---    nvt.warncount = nvt.warncount + 1
-  end
-  if nvt.nojacute == true then
-    nvt.ewlist = nvt.ewlist .. "No \\'J or \\'j. Maybe use \\IJacute, \\ijacute.\n"
+  if nvt.nodialist ~= '' then
+    table.insert(nvt.warnlist, 'Bad character composition using diacritical macro:\n'
+       ..  nvt.nodialist .. '\n')
   end
   if (nvt.startmode == 'preview' or nvt.startmode == 'final') and nvt.didyada == true then
-    nvt.ewlist = nvt.ewlist .. 'Cannot use \\yada in preview or final mode.\n'
-  end 
+    table.insert(nvt.warnlist, 'Cannot use \\yada in preview or final mode.\n')
+  end
 ----- more problems
   if nvt.ltxerr > 0 then
     table.insert(nvt.sumbuffer, '\n! LuaLaTeX issued ' .. nvt.ltxerr .. ' error(s).\n')
@@ -2388,14 +2441,14 @@ nvt.finalize = function (s)
   if nvt.ltxwarn > 0 then
     table.insert(nvt.sumbuffer, '\n! LuaLaTeX issued ' .. nvt.ltxwarn .. ' warning(s).\n')
   end
-  if nvt.errcount > 0 then
-    table.insert(nvt.sumbuffer, '\n! Novelette issued these error(s), listed by PDFpage:\n')
+  if #nvt.errlist > 0 then
+    table.insert(nvt.sumbuffer, '\n! Novelette issued these error(s):\n')
     for i = 1, #nvt.errlist do
       table.insert(nvt.sumbuffer, nvt.errlist[i] .. '\n')
     end
   end
-  if nvt.warncount > 0 then
-    table.insert(nvt.sumbuffer, '\n! Novelette issued these warning(s), listed by PDFpage:\n')
+  if #nvt.warnlist > 0 then
+    table.insert(nvt.sumbuffer, '\n! Novelette issued these warning(s):\n')
     for i = 1, #nvt.warnlist do
       table.insert(nvt.sumbuffer, nvt.warnlist[i] .. '\n')
     end

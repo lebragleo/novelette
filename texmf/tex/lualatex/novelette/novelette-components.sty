@@ -22,7 +22,7 @@
 %% contain one or more components, but a component may not contain a subdoc.
 %%   All printable material must be contained within a component. That includes \null and
 %% \blankline, but not \clearpage, \frontmatter, \mainmatter, or \backmatter.
-%%   When a component begins, it creates a "display zone". In this zone, you may use a variety of
+%%   When a component begins, it creates a 'display zone'. In this zone, you may use a variety of
 %% styling commands that are unavailable elsewhere. You may use \image, but it cannot float.
 %% You may use \footnote, but it will not create a marker. You may not use some commands that
 %% are specific to main text.
@@ -120,7 +120,7 @@
     \def\maintext{}\setlength\parindent{0pt}%%
     \setlength\parskip{\nvt@bls}\nvt@aff{RawFeature={+ss19}}%%
     \hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax%%
-    {\char"0020}{\char"00A0}\par\vfil%% Some machine-readers like to know space advance width.
+    {\char"0020}{\char"00A0}\par\vfil%% Some machine-readers like to know advance width.
   \else%%
     \ifnvt@preview\def\tmpok{0}\else\def\tmpok{1}\fi%%
     \ifnvt@final\def\tmpok{0}\fi%%

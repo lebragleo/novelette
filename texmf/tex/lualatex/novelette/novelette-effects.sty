@@ -628,53 +628,47 @@
 %% paragraph is not indented.
 %%   The default \scene alignment is set in preamble by \scenestyle, or center if unset.
 %% Option [align=A] is for local over-ride (A = left right center).
-%%   You may use \image within \scene, subject to size limiations
+%%   You may use \image within \scene, subject to size limitations.
 %%   Scenes have no automatic numbering. Do it yourself. See the \todo command.
-%%\ifnvt@imageclass
-%%  \DeclareDocumentCommand\scene{O{}+m}{%%
-%%    \nvt@err{Cannot use \string\scene\space with [image] document class option.}%%
-%%    {#2}%%
-%%  }%%
-%%\else
-  \DeclareDocumentCommand\scene{O{}+m}{%% +m will be re-parsed as m.
-    \begingroup%%
-    \ifnvt@instyle\def\tmpok{0}\else\def\tmpok{1}\fi%%
-    \ifnvt@inblock\def\tmpok{0}\fi%%
-    \ifnvt@inscene\def\tmpok{0}\fi%%
-    \ifnvt@inheader\def\tmpok{0}\fi%%
-    \ifnvt@infootnote\def\tmpok{0}\fi%%
-    \nvt@inscenetrue%%
-    \def\par{\nvt@noparthere}\def\\{\nvt@noparthere}\def\linebreak{\nvt@noparthere}%%
-    \def\tmpsceneleft{\nvt@sceneleft}\def\tmpsceneright{\nvt@sceneright}%%
-    \directlua{nvt.scene('\luaescapestring{#1}')}%%
-    \ifnum\tmpreturn=-99\relax%%
-      \nvt@fatal{Cannot use \string\scene\space in preamble.^^J%%
-        Did you mean \string\scenestyle\space ?}%%
+\DeclareDocumentCommand\scene{O{}+m}{%% +m will be re-parsed as m.
+  \begingroup%%
+  \ifnvt@instyle\def\tmpok{0}\else\def\tmpok{1}\fi%%
+  \ifnvt@inblock\def\tmpok{0}\fi%%
+  \ifnvt@inscene\def\tmpok{0}\fi%%
+  \ifnvt@inheader\def\tmpok{0}\fi%%
+  \ifnvt@infootnote\def\tmpok{0}\fi%%
+  \nvt@inscenetrue%%
+  \def\par{\nvt@noparthere}\def\\{\nvt@noparthere}\def\linebreak{\nvt@noparthere}%%
+  \def\tmpsceneleft{\nvt@sceneleft}\def\tmpsceneright{\nvt@sceneright}%%
+  \directlua{nvt.scene('\luaescapestring{#1}')}%%
+  \ifnum\tmpreturn=-99\relax%%
+    \nvt@fatal{Cannot use \string\scene\space in preamble.^^J%%
+      Did you mean \string\scenestyle\space ?}%%
+  \fi%%
+  \ifnum\tmpreturn=0\relax%%
+    \nvt@warn{Did not understand \string\scene\space option.^^J%%
+      \spii Only option is [align=A] for local A -> left right center.}%%
+  \fi%%
+  \ifnum\tmpok=1\relax%%
+    \nvt@par\vspace*{-\nvt@bls}\strut\nvt@par%%
+    \def\tmpscale{1.08}%% Read by inline \image. %%%%%
+    \sbox0{\nvt@aff{RawFeature={+titl,+case},Scale=1.08,FakeStretch=.96,LetterSpace=4}%%
+      {\char"200D}{#2}{\char"200D}}%%
+    \edef\tmpwide{\fpeval{\wd0 > 3.5in}}%%
+    \ifnum\tmpwide=1\relax%%
+      \nvt@warn{\string\scene\space content width exceeds 3.5in. Too wide.}%%
+      \sbox0{{\char"FFFD}\space \string\scene\space content is too wide.}%%
     \fi%%
-    \ifnum\tmpreturn=0\relax%%
-      \nvt@warn{Did not understand \string\scene\space option.^^J%%
-        \spii Only option is [align=A] for local A -> left right center.}%%
-    \fi%%
-    \ifnum\tmpok=1\relax%%
-      \def\tmpscale{1.08}%% Read by inline \image. %%%%%
-      \sbox0{\nvt@aff{RawFeature={+titl,+case},Scale=1.08,FakeStretch=.96,LetterSpace=4}%%
-        {\char"200D}{#2}{\char"200D}}%%
-      \edef\tmpwide{\fpeval{\wd0 > 3.5in}}%%
-      \ifnum\tmpwide=1\relax%%
-        \nvt@warn{\string\scene\space content width exceeds 3.5in. Too wide.}%%
-        \sbox0{{\char"FFFD}\space \string\scene\space content is too wide.}%%
-      \fi%%
-      \strut\tmpsceneleft\smash{\raisebox{-.108\nvt@em}{\usebox0}}\tmpsceneright\strut\nvt@par%%
-    \else%%
-      \nvt@err{Command \string\scene\space cannot be nested in itself,^^J%%
-        \spii or used in \string\styleN (N=0-9), \string\image, or block environment.^^J%%
-        \spii or use in page headers or footnotes.}%%
-      {\char"FFFD}%%
-      \directlua{nvt.adderr('\\scene in disallowed location.')}%%
-    \fi%%
-    \endgroup\nopagebreak\blankline%%
-  }%%
-%%\fi
+    \strut\tmpsceneleft\smash{\raisebox{-.108\nvt@em}{\usebox0}}\tmpsceneright\strut\nvt@par%%
+  \else%%
+    \nvt@err{Command \string\scene\space cannot be nested in itself,^^J%%
+      \spii or used in \string\styleN (N=0-9), \string\image, or block environment.^^J%%
+      \spii or use in page headers or footnotes.}%%
+    {\char"FFFD}%%
+    \directlua{nvt.adderr('\\scene in disallowed location.')}%%
+  \fi%%
+  \endgroup\nopagebreak\blankline%%
+}%%
 %%
 
 

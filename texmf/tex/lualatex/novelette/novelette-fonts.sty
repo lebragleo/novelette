@@ -52,8 +52,8 @@
 %% They are all of 'tlig' except the " substitution. Also, characters " ' ` are copied to the
 %% equivalent full-width Unicode slots (not that they are full-width) so that the copied character
 %% can be used without failing subsequent Lua inspection.
-\directlua{nvt.copyglyphs() ; nvt.addfontsub() ; nvt.addfontliga()}
-\nvt@defaultfontfeatures{RawFeature={ccmp,nvts,nvtl,rlig,calt,kern}}
+\directlua{nvt.addfontsub() ; nvt.addfontliga()}
+\nvt@defaultfontfeatures{RawFeature={ccmp,cv09,nvts,nvtl,rlig,calt,kern}}
 \ifnvt@britq\def\tmpfeat{RawFeature={+cv13}}\else\def\tmpfeat{}\fi
 %%
 
@@ -302,12 +302,13 @@
 
 %% Detect if accent is allowed or disallowed:
 \let\nvt@addunicodeaccent\add@unicode@accent\relax
-\def\add@unicode@accent#1#2{%%
+\def\add@unicode@accent#1#2{%% accent, base character.
   \directlua{nvt.getcharaccent('\luaescapestring{#1}','\luaescapestring{#2}')}%%
   \ifnum\tmpreturn=3\relax\asciicircumflex\fi%%
   \ifnum\tmpreturn=2\relax\asciitilde\fi%%
   \ifnum\tmpreturn=1\relax\nvt@addunicodeaccent{#1}{#2}\fi%%
-  \ifnum\tmpreturn=0\relax{\char"FFFD}\nvt@warn{\tmpem}\fi%%
+%%  \ifnum\tmpreturn=0\relax{\char"FFFD}\nvt@warn{\tmpem}\fi%%
+\ifnum\tmpreturn=0\relax{#2}\typeout{! Warning: \tmpem}\fi%% %%%%%
 }%%
 %%
 
@@ -348,21 +349,38 @@
 %%
 
 
+\begingroup%%
+\catcode`\^=7 \catcode30=12 \catcode`\!=12%%
+\expandafter\endgroup%%
+\chardef\tmpcatcode=\catcode`\~%%
+\catcode`\~=\active%%
+  \catcode`¸=\active%%
+  \begingroup\lccode`\~=`¸%%
+  \lowercase{\endgroup\protected\def~}{{\normalfont"}}%%
+\catcode`\~=\tmpcatcode%%
+
+
+%%
+\DeclareDocumentCommand\real{+m}{%%
+  \begingroup\nvt@realtrue\nvt@aff{RawFeature={-nvts,-nvtl}}{#1}\endgroup%%
+}%%
+%%
+
+
 %% Novelette re-defines some spacing macros, so that the actual character is inserted.
 %% This allows fonts to internally kern against these characters. They are still glue,
 %% but only stretch as characters stretch, not as spaces stretch.
-\protected\def~{%%
-  \ifincsname%%
-    \expandafter~%%
-  \else%%
-    \ifnvt@real%%
-      \detokenize{~}%%
-    \else%%
-      \leavevmode\nobreak\hspace{.12em plus .06em minus .1em}%%
-    \fi%%
-  \fi%%
-}%%
+
+
+%% Re-define \, to be narrow nobreak space, and re-define ~ to be narrow nobreak space:
 \def\,{\leavevmode\nobreak\hspace{.12em plus .06em minus .1em}}
+\protected\edef~{%%
+  \noexpand\ifincsname\noexpand\expandafter\string~%%
+  \noexpand\else\noexpand\expandafter\noexpand\,\noexpand\fi%%
+}%%
+%%
+
+
 \def\:{\leavevmode\nobreak\hspace{.12em plus .06em minus .1em}}
 \def\;{\leavevmode\nobreak\hspace{.12em plus .06em minus .1em}}
 \def\numero{{\char"2116}}

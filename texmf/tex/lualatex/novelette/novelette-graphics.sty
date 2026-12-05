@@ -10,37 +10,41 @@
 %% create vector (TiKz) drawings, or include eps/pdf files.
 %%   The \image command places a raster png image. It must either be monochrome at 1-bit/pixel,
 %% or single-channel grayscale at 8-bits/pixel. It must state its resolution (density).
-%% In preview and final modes, it must also pass validation: no color profile, curves, or
+%%   In preview and final modes, it must also pass validation: no color profile, curves, or
 %% private metadata. Novelette provides shell scripts, using ImageMagick, to ensure validation:
 %% They are in the documentation utilities folder.
-%%   Within a \styleN or \scene command, \image is inline, and has no options. Its height
-%% is limited, to prevent adjacent lines from being pushed away. Its width is limited to
-%% the textwidth less the width of any other material contained in the \styleN or \scene.
-%% Its vertical middle aligns with half the scaled text uppercase Xheight.
-%%   Otherwise, \image sits in its own paragraph. It is never inline with running text or
-%% footnotes. An option controls how much space (number of lines) must be reserved for the image,
-%% whether it floats, how it aligns horizontally, and whether its vertical position is tweaked.
-%%   The command has unstarred \image and starred \image*. In preview and final modes, they are
-%% the same: The file must exist, fit, and pass conformance validation. In draft mode,
-%% starred \image* tests for existence and fit, but not validation; unstarred \image does
-%% not look for the file, but prints a gray placeholder rectangle.
-%%   If a file is too wide or tall for its area, it is not printed. Instead, a placeholder
-%% rectangle prints where the file would print, and the document is demoted to draft mode.
-%% Unlike standard LaTeX, an over-size image is not pushed to a later catch-all page.
+%%   An image may be its own paragraph, or inline with text (or other images). An inline image
+%% may only be used within a \styleN or \scene command. Anywhere else, must be paragraph.
+%% But you may never place an image in page headers. %%%%% block environment inline?
+%%   In preview and final modes, \image and \image* are the same: the image file must exist,
+%% be the correct format, fit the area reserved for it, and pass validation.
+%%   In draft mode, \image and \image* behave differently: The starred \image* prints the image
+%% if it exists, has correct format, and fits its reserved area; but it is not validated,
+%% because that is not yet necessary, and takes time. Unstarred \image does not look for the
+%% image file; you may use empty {} or a short label, instead of a file name. Thus, fit is
+%% unknown. A gray placeholder rectangle is printed at the size of the reserved area.
+%%   When an image is smaller than its reserved area, it is padded to fit, and the occupied
+%% space is the same as the reserved area. When an image is bigger than its reserved area,
+%% it is a problem: The image does not print, mode reverts to draft, and a gray rectangle
+%% prints at the size of its reserved area. The oversize image is not pushed to somewhere else.
 %%   Full-page float is not available. Instead, place one or more images, possibly with text,
-%% in their own component between chapters.
+%% in a component between chapters.
 \def\ftype@figure{1} %% Standard.
 \def\fps@figure{} %% No float unless requested and allowed.
 \DeclareDocumentCommand\image{sO{}m}{%%
   \begingroup\def\tmplabel{}\def\tmptweak{0}\def\tmplines{0}%%
-%%%%%  \ifnvt@imageclass\def\tmpscale{1}\fi%%
   \def\tmpimgalign{0}\def\tmpimgleft{}\def\tmpimgright{}%%
-  \def\tmpcheck{0}\def\tmpvalidate{0}\def\tmprealimage{0}\def\tmpimagefile{NONE}%%
+  \def\tmprealimage{0}\def\tmpimagefile{NONE}%%
   \ifnvt@dev\setlength\nvt@imagerulewd{2pt}\fi%%
-  \ifnvt@instyle\def\tmpwhere{1}\else\def\tmpwhere{2}\fi%% 1=inline, 2=own paragraph.
-  \ifnvt@inscene\def\tmpwhere{1}\fi%%
-  \ifnvt@infootnote\def\tmpwhere{0}\fi%% 0=forbidden
+  \ifnvt@instyle\def\tmpwhere{1}\else\def\tmpwhere{3}\fi%% 1=inline,style; 3=own paragraph.
+  \ifnvt@inscene\def\tmpwhere{2}\fi%% 2=inline,scene.
+  \ifnvt@infootnote\def\tmpwhere{0}\fi%% 0=forbidden.
   \ifnvt@inblock\def\tmpwhere{0}\fi%%
+  \ifnum\tmpwhere=0\relax%%
+    \nvt@err{Cannot place \string\image\space in footnote, or in block environment.}%%
+    {\upshape\nvt@mainfont{\char"2327}}%%
+    \directlua{nvt.adderr('Cannot place \\image in footnote or block environment.')}%%
+  \fi%%
   \ifnvt@inheader%%
     \ifnvt@headimagelecture\else%%
       \nvt@err{Cannot place \string\image\space in page headers.^^J%%
@@ -48,20 +52,37 @@
       \directlua{nvt.adderr('\\image in page header.')}%%
       \global\nvt@headimagelecturetrue{\upshape\nvt@mainfont{\char"2327}}%%
     \fi%%
+    \def\tmpwhere{0}%%
   \fi%%
-  \ifnum\tmpwhere=0\relax%%
-    \nvt@err{Cannot place \string\image\space in footnote, or in block environment.}%%
-    {\upshape\nvt@mainfont{\char"2327}}%%
-    \directlua{nvt.adderr('Cannot place \\image in footnote or block environment.')}%%
-  \fi%%
-  \IfBooleanTF{#1}{\def\tmpcheck{1}}{}%%
-  \ifnvt@preview\def\tmpcheck{1}\def\tmpvalidate{1}\fi%%
+  \IfBooleanTF{#1}{\def\tmpcheck{1}}{\def\tmpcheck{0}}%%
+  \ifnvt@preview\def\tmpcheck{1}\def\tmpvalidate{1}\else\def\tmpvalidate{0}\fi%%
   \ifnvt@final\def\tmpcheck{1}\def\tmpvalidate{1}\fi%%
   \ifnum\tmpcheck=1\relax%%
     \catcode`\~=12\relax\def\tmppath{#3}%% Otherwise, ~ in file path would be undetected here.
-    \directlua{nvt.imagepath('\luaescapestring{#3}')}%%
-    \ifnum\tmpimagepath=1\relax%%
+    \directlua{nvt.imagepath('\luaescapestring{#3}')}%% %%%%%
+    \ifnum\tmpimagereturn=2\relax%% Novelette built-in image.
       \IfFileExists{#3}{%%
+        \def\tmprealimage{1}\def\tmpimagefile{#3}%%
+        \@ifundefined{#3 image:I}{%%
+          \saveimageresource attr{/Interpolate true}{#3}%%
+          \sbox1{\useimageresource\lastsavedimageresourceindex}%%
+          \expandafter\xdef\csname #3 image:I\endcsname%%
+            {\useimageresource\the\lastsavedimageresourceindex}%%
+          \wlog{<#3, id=\the\lastsavedimageresourceindex, interpolate=true>}%%
+          \ifnum\tmpvalidate=1\relax\nvt@validateimage{#3}\fi%%
+        }{%%
+          \sbox1{\csname #3 image:I\endcsname}%%
+        }%%
+      }{%%
+        \nvt@err{Missing \string\image\space file #3.^^J%%
+          \spii This image comes with Novelette, in tex/lualatex/novelette folder.^^J%%
+          \spii But did not find it. Did you delete it?}%%
+        \directlua{nvt.adderr('Missing \\image file.')}%%
+        \def\tmprealimage{0}%%
+      }%%
+    \fi%%
+    \ifnum\tmpimagereturn=1\relax%% Your own image.
+      \IfFileExists{\nvt@pathprefix\nvt@thisdocpath#3}{%% %%%%%
         \def\tmprealimage{1}\def\tmpimagefile{#3}%%
         \@ifundefined{#3 image:I}{%%
           \saveimageresource attr{/Interpolate true}{#3}%%
@@ -80,7 +101,8 @@
         \directlua{nvt.adderr('Missing \\image file.')}%%
         \def\tmprealimage{0}%%
       }%%
-    \else%%
+    \fi%%
+    \ifnum\tmpimagereturn=0\relax%%
       \nvt@err{Bad \string\image\space path/file #3.^^J%%
         \spii There are several possibilities:^^J%%
         \spiv 1. Image filename does not have .png file extension.^^J%%
@@ -95,53 +117,64 @@
       \def\tmprealimage{0}%%
     \fi%%
   \fi%%
-  \ifnum\tmpwhere=1\relax%% Inline, within \styleN or \scene.
-    \edef\tmptwo{#2}%%
-    \ifx\tmptwo\@empty\else\typeout{Alert: Ignored [option] for inline \string\image.}\fi%%
-    \nvt@inlineimage{#3}%%
+  \catcode`\~=12\relax\def\tmpopt{#2}%% Otherwise, ~ in file path would be undetected here.
+  \ifnum\tmpwhere=3\relax%%
+    \ifnvt@indisplay\def\tmpfloat{0}\else\def\tmpfloat{1}\fi%%
+    \ifnvt@infrontmatter\def\tmpfloat{0}\fi%%
+    \ifnvt@inbackmatter\def\tmpfloat{0}\fi%%
+    \par\vspace*{-\nvt@bls}\null\setlength\parindent{0pt}%% Begin paragraph.
+    \directlua{nvt.imageoptionpar('\luaescapestring{\tmpopt}')}%%
+    \ifnum\tmpimgalign=0\relax\def\tmpimgleft{\hfill}\def\tmpimgright{\hfill}\fi%%
+    \ifnum\tmpimgalign=1\relax\def\tmpimgleft{}\def\tmpimgright{\hfill}\fi%%
+    \ifnum\tmpimgalign=2\relax\def\tmpimgleft{\hfill}\def\tmpimgright{}\fi%%
+    \ifnvt@imageclass\def\tmpfloat{0}\fi%%
+    \ifnum\tmpfloat=1\relax\def\fps@figure{!ht}\fi%%
+    \ifnum\tmpfloat=2\relax\def\fps@figure{!t}\fi%%
+    \ifnum\tmpfloat=3\relax\def\fps@figure{!b}\fi%%
+    \ifnum\tmprealimage=1\relax%%
+      \nvt@realimage{#2}%%
+    \else%%
+      \edef\tmpimagewd{\fpeval{0.6*\textwidth}pt}%%
+      \edef\tmpimageht{\fpeval{0.84*\nvt@em + (\tmplines-1)*\nvt@bls}pt}%%
+      \sbox1{{\nvt@gray{8}\rule{\tmpimagewd}{\tmpimageht}}}%%
+    \fi%%
+    \nvt@printimage{0}%%
+    \par\vspace*{-\nvt@bls}\null%%
+  \else%%
+    \def\tmpfloat{0}%%
+    \ifnvt@inscene%%
+      \directlua{nvt.imageoptioninscene('\luaescapestring{\tmpopt}')}%%
+      \ifnum\tmpignl=1\relax%%
+        \typeout{Alert: Within \string\scene, \string\image\space ignores option [lines=L].}
+      \fi%%
+    \else%%
+      \directlua{nvt.imageoptioninstyle('\luaescapestring{\tmpopt}')}%%
+    \fi%%
+    \ifnum\tmprealimage=1\relax%%
+      \nvt@realimage{#2}%%
+    \else%%
+      \ifnvt@inscene%% %%%%%
+        \edef\tmpimagewd{\fpeval{0.6*\textwidth}pt}%%
+        \edef\tmpimageht{\fpeval{0.84*\nvt@em + (\tmplines-1)*\nvt@bls}pt}%%
+      \else%% %%%%%
+        \edef\tmpimagewd{\fpeval{0.6*\textwidth}pt}%%
+        \edef\tmpimageht{\fpeval{0.84*\nvt@em + (\tmplines-1)*\nvt@bls}pt}%%
+      \fi%%
+      \sbox1{{\nvt@gray{8}\rule{\tmpimagewd}{\tmpimageht}}}%%
+    \fi%%
+    \nvt@printimage{1}%%
   \fi%%
-  \ifnum\tmpwhere=2\relax\nvt@imagepar{#2}{#3}\fi%%
   \endgroup%%
 }%%
 %%
 
 
-%% When the image is inline, inside \styleN or \scene:
-\DeclareDocumentCommand\nvt@inlineimage{m}{%%
-  \ifnvt@inscene%%
-    \def\tmpimagemaxht{.32in}%% Allowed because blank lines above/below.
-  \else%%
-    \edef\tmpimagemaxht{\fpeval{.16in * \tmpscale}pt}%% \tmpscale provided by \styleN.
-  \fi%%
-  \ifnum\tmprealimage=1\relax%% check height and width, maybe validate
-    \nvt@realimage{#1}%% Creates box1.
-  \else%%
-    \sbox1{{\nvt@gray{8}\rule{\tmpimagemaxht}{\tmpimagemaxht}}}%% Placeholder wd=ht.
-  \fi%%
-  \nvt@printimage{1}%%
-}%%
-%%%%%\ifnvt@imageclass%%
-%%%%%  \def\nvt@inlineimage#1{\nvt@realimage{#1}\nvt@printimage}
-%%%%%\fi
 %%
-
-
-%% When the image is in a paragraph by itself, it has [option]:
-\DeclareDocumentCommand\nvt@imagepar{mm}{%% option, path/file.
-  \ifnvt@indisplay\def\tmpfloat{0}\else\def\tmpfloat{1}\fi%%
-  \ifnvt@infrontmatter\def\tmpfloat{0}\fi%%
-  \ifnvt@inbackmatter\def\tmpfloat{0}\fi%%
-  \par\vspace*{-\nvt@bls}\null\setlength\parindent{0pt}%% Begin paragraph.
-  \catcode`\~=12\relax\def\tmpopt{#1}%% Otherwise, ~ in file path would be undetected here.
-  \directlua{nvt.imageoption('\luaescapestring{\tmpopt}')}%%
-  \ifnum\tmpreturn=-2\relax
-    \nvt@err{Bad setting for \string\image[option]. Odd number of double quote characters.}
-    \directlua{nvt.adderr('Bad \\image[option].')}%%
-  \fi
+\def\nvt@imageoptpar{%%
   \ifnum\tmpreturn=0\relax%%
-    \nvt@err{Bad \string\image\space option.^^J%%
+    \nvt@err{Bad \string\image\space option, for paragraph image.^^J%%
       \spii Format: [lines=L,align=A,float=F,tweak=T]^^J%%
-      \spiv L -> Integer 1<=L<=(lines per page). Must be set.^^J%%
+      \spiv L -> Integer 2<=L<=(lines per page). Must be set. No default.^^J%%
       \spiv A -> left right center. Default center.^^J%%
       \spiv F -> none here top bottom. Choose only one.^^J%%
       \spix If here, then top is automatic backup.^^J%%
@@ -154,39 +187,31 @@
       \spix mid -> Splits padding above/below image.}%%
     \directlua{nvt.adderr('Bad \\image option.')}%%
   \fi%%
-  \ifnum\tmpimgalign=0\relax\def\tmpimgleft{\hfill}\def\tmpimgright{\hfill}\fi%%
-  \ifnum\tmpimgalign=1\relax\def\tmpimgleft{}\def\tmpimgright{\hfill}\fi%%
-  \ifnum\tmpimgalign=2\relax\def\tmpimgleft{\hfill}\def\tmpimgright{}\fi%%
   \ifnum\tmplines=0\relax%%
-    \nvt@err{\string\image\space requires [lines=L] option, integer 1<=L<=(lines per page).}%%
+    \nvt@err{Paragraph \string\image\space requires [lines=L], integer 1<=L<=(lines per page).}%%
     \def\tmplines{3}%% Placeholder backup. Almost always an incorrect value.
-    \directlua{nvt.adderr('\\image requires option [lines=L].')}%%
+    \directlua{nvt.adderr(' Paragraph \\image requires option [lines=L].')}%%
   \fi%%
-  \ifnvt@imageclass\def\tmpfloat{0}\fi%%
-  \ifnum\tmpfloat=1\relax\def\fps@figure{!ht}\fi%%
-  \ifnum\tmpfloat=2\relax\def\fps@figure{!t}\fi%%
-  \ifnum\tmpfloat=3\relax\def\fps@figure{!b}\fi%%
-  \ifnvt@indisplay%%
-    \ifnum\tmpfloat>0\relax\nvt@warn{Ignored request for float in no-float location.}\fi%%
-    \def\fps@figure{}%%
+  \ifnvt@indisplay\def\tmpnfh{1}\else\def\tmpnfh{0}\fi%%
+  \ifnvt@infrontmatter\def\tmpnfh{1}\fi%%
+  \ifnvt@inbackmatter\def\tmpnfh{1}\fi%%
+  \ifnum\tmpfloat=0\relax\def\tmpnfh{0}\fi%%
+  \ifnum\tmpnfh=1\relax\nvt@warn{Ignored float in no-float location.}\def\fps@figure{}\fi%%
+}%%
+%%
+\def\nvt@imageoptinline{%%
+  \ifnum\tmpreturn=0\relax%%
+    \nvt@err{Bad \string\image\space option, for inline image.^^J%%
+      \spii Format: [lines=L,width=W,tweak=T]^^J%%
+      \spiv L -> Integer 2<=L<=(lines per page). Default 2. Ignored within \string\scene.^^J%%
+      \spiv T -> down up mid. Default mid.^^J%%
+      \spix down -> Image placed as low as it can go.^^J%%
+      \spix up -> Image placed as high as it can go.^^J%%
+      \spix mid -> Vertical mid image at mid uppercase Xheight for text.}%%
+    \directlua{nvt.adderr('Bad \\image option.')}%%
   \fi%%
-  \ifnvt@infrontmatter%%
-    \ifnum\tmpfloat>0\relax\nvt@warn{Ignored request for float in no-float location.}\fi%%
-    \def\fps@figure{}%%
-  \fi%%
-  \ifnvt@inbackmatter%%
-    \ifnum\tmpfloat>0\relax\nvt@warn{Ignored request for float in no-float location.}\fi%%
-    \def\fps@figure{}%%
-  \fi%%
-  \ifnum\tmprealimage=1\relax%%
-    \nvt@realimage{#2}%%
-  \else%%
-    \edef\tmpimagewd{\fpeval{0.6*\textwidth}pt}%%
-    \edef\tmpimageht{\fpeval{0.84*\nvt@em + (\tmplines-1)*\nvt@bls}pt}%%
-    \sbox1{{\nvt@gray{8}\rule{\tmpimagewd}{\tmpimageht}}}%%
-  \fi%%
-  \nvt@printimage{0}%%
-  \par\vspace*{-\nvt@bls}\null%%
+  \ifnvt@inscene\def\tmplines{2}\fi%%
+  \ifnum\tmplines=0\relax\def\tmplines{2}\fi%% Default.
 }%%
 %%
 
@@ -198,35 +223,35 @@
   \ifnum\tmpvalid=0\relax%%
     \nvt@warn{Image file failed validation. See Novelette docs for how to fix.^^J%%
       \spii File: #1}%%
-    \ifnum\tmpwhere=2\relax\def\tmplabel{failed validation}\fi%%
+    \ifnum\tmpwhere=3\relax\def\tmplabel{failed validation}\fi%%
     \edef\tmpimagewd{\fpeval{0.6*\textwidth}pt}%%
     \edef\tmpimageht{\fpeval{0.84*\nvt@em + (\tmplines-1)*\nvt@bls}pt}%%
     \sbox1{{\nvt@gray{8}\rule{\tmpimagewd}{\tmpimageht}}}%%
   \fi%%
   \ifnum\tmpwhere=1\relax%%
-    \ifnvt@inscene%%
-      \edef\tmpfit{\fpeval{(\ht0 > .324in) + (\wd0 > \textwidth)}}%% .004in fuzz h.
-      \ifnum\tmpfit>0\relax%%
-        \nvt@warn{\string\image\space is too large. Max height=0.3in, max width=textwidth.^^J%%
-          \spii File: #1}%%
-        {\upshape\nvt@mainfont{\char"2327}}%%
-      \fi%%
-    \else%%
-      \edef\tmpmaxfit{\fpeval{max(1.1em,0.164in)}pt}%%
-      \edef\tmpfit{\fpeval{(\ht0 > \tmpmaxfit) + (\wd0 > \textwidth)}}%%
-      \ifnum\tmpfit>0\relax%%
-        \nvt@warn{\string\image\space is too large. Max height=0.3in, max width=textwidth.^^J%%
-          \spii File: #1}%%
-        {\upshape\nvt@mainfont{\char"2327}}%%
-      \fi%%
+    \edef\tmpmaxfit{\fpeval{max(1.1em,0.164in)}pt}%%
+    \edef\tmpfit{\fpeval{(\ht0 > \tmpmaxfit) + (\wd0 > \textwidth)}}%%
+    \ifnum\tmpfit>0\relax%%
+      \nvt@warn{\string\image\space is too large. Max height=0.3in, max width=textwidth.^^J%%
+        \spii File: #1}%%
+      {\upshape\nvt@mainfont{\char"2327}}%%
     \fi%%
-  \else%%
+  \fi%%
+  \ifnum\tmpwhere=2\relax%%
+    \edef\tmpfit{\fpeval{(\ht0 > .324in) + (\wd0 > \textwidth)}}%% .004in fuzz h.
+    \ifnum\tmpfit>0\relax%%
+      \nvt@warn{\string\image\space is too large. Max height=0.3in, max width=textwidth.^^J%%
+        \spii File: #1}%%
+      {\upshape\nvt@mainfont{\char"2327}}%%
+    \fi%%
+  \fi%%
+  \ifnum\tmpwhere=3\relax%%
     \edef\tmpht{\fpeval{0.84*\nvt@em + (\tmplines-1)*\nvt@bls + .004in}pt}%% .004in fuzz
     \edef\tmpfit{\fpeval{(\ht0 > \tmpht) + (\wd0 > \textwidth)}}%% no width fuzz
     \ifnum\tmpfit>0\relax%%
       \nvt@warn{\string\image\space is too large.^^J%%
         \spii File: #1^^J%%
-        \spii Reduce image width and/or height, or increase [lines=L] option.}%%
+        \spii Reduce image width and/or height, or increase [lines=\tmplines] option.}%%
       \ifnum\tmpwhere=2\relax\def\tmplabel{oversize image}\fi%%
       \edef\tmpimagewd{\fpeval{0.6*\textwidth}pt}%%
       \edef\tmpimageht{\fpeval{0.84*\nvt@em + (\tmplines-1)*\nvt@bls}pt}%%
@@ -243,11 +268,18 @@
     \edef\imgruleht{\fpeval{\nvt@bls}pt}%%
     \edef\tmppad{\fpeval{(.325*\tmpscale*\nvt@em) - (.5*\ht1)}pt}%% Mid-image at mid-Xheight.
     \def\tmplabel{}%%
-  \else%%
+  \fi%%
+  \ifnum\tmpwhere=2\relax%% %%%%%
+    \edef\imgruleht{\fpeval{\nvt@bls}pt}%%
+    \edef\tmppad{\fpeval{(.325*\tmpscale*\nvt@em) - (.5*\ht1)}pt}%% Mid-image at mid-Xheight.
+    \def\tmplabel{}%%
+  \fi%%
+  \ifnum\tmpwhere=3\relax
     \edef\imgruleht{\fpeval{\tmplines*\nvt@bls}pt}%%
     \ifnum\tmptweak=0\relax\edef\tmppad{%%
       \fpeval{.5*(.84*\nvt@em+(\tmplines-1)*\nvt@bls-\ht1)}pt}%%
     \fi%%
+    \ifnum\tmprealimage=1\relax\def\tmplabel{}\fi%%
   \fi%%
   \ifnum\tmptweak=1\relax\edef\tmppad{\fpeval{.84*\nvt@em+(\tmplines-1)*\nvt@bls-\ht1}pt}\fi%%
   \ifnum\tmptweak=2\relax\def\tmppad{0pt}\fi%%

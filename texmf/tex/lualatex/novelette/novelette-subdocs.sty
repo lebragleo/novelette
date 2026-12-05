@@ -62,7 +62,7 @@
 %% correct syntax of the required \def\thisdoc and \input lines. Then it checks for the correct
 %% filenames and path relationships. Finally, it corrects the file path for calling images
 %% or other subdocs.
-\ifdefined\thisdoc %% At time when \documentclass loads.
+\ifdefined\thisdoc %% At time when \documentclass loads this file.
   \global\nvt@insubdoctrue
   \directlua{nvt.thisdoc('\luaescapestring{\thisdoc}')}
   \edef\thisdocdet{\nvt@expdet{\thisdoc}}
@@ -73,21 +73,16 @@
   \ifnum\tmpreturn=1\relax
     \xdef\nvt@thisdocfile{\tmpthisdocfile}
     \xdef\nvt@thisdocpath{\tmpthisdocpath}
-    \xdef\nvt@filepath{\tmpmaindocpath}
+    \xdef\nvt@pathprefix{\tmpmaindocpath}
     \xdef\nvt@submatter{\csname\tmpmatter\endcsname}
   \else
     \nvt@fatal{\tmpmsg}
   \fi
-\typeout{NVT@FILEPATH=\nvt@filepath}
-\typeout{NVT@THISDOCPATH=\nvt@thisdocpath}
-\typeout{NVT@THISDOCFILE=\nvt@thisdocfile}
-  \IfFileExists{\nvt@filepath/\nvt@thisdocpath/\nvt@thisdocfile}{}{%%
-%%  \IfFileExists{\nvt@filepath/\nvt@thisdocpath}{}{%%
-    \nvt@fatal{Cannot find \nvt@thisdocpath/\nvt@thisdocfile,^^J%%
+  \IfFileExists{\nvt@pathprefix\nvt@thisdocpath\nvt@thisdocfile}{}{%%
+    \nvt@fatal{Cannot find \nvt@thisdocpath\nvt@thisdocfile,^^J%%
       \spii with its path relative to main document.^^J%%
       \spii Be sure that \string\def\string\thisdoc\space has correct path and filename.tex.}%%
   }%%
-%%  \edef\tmptd{\nvt@thisdoc}\edef\tmpjn{\jobname.tex}%%
   \edef\tmptd{\nvt@expdet{\nvt@thisdocfile}}\edef\tmpjn{\nvt@expdet{\jobname.tex}}%%
   \ifx\tmptd\tmpjn\else%%
     \nvt@fatal{Filename in \string\def\string\thisdoc\space does not match%%
@@ -119,7 +114,7 @@
       \spii If you wish to repeat something, use a copy with different path/filename.}%%
   \fi%%
   \nvt@insubdoctrue\xdef\nvt@nowcompiling{#1}\def\thisdoc{}%%
-  \nvt@input{\nvt@filepath/#1}%%
+  \nvt@input{\nvt@pathprefix#1}%%
   \ifx\thisdoc\@empty%%
     \nvt@fatal{\string\def\string\thisdoc\space missing in file #1.}%%
   \else%%

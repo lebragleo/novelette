@@ -181,6 +181,7 @@
 \newif\ifnvt@setmatter %% True after any of front/main/backmatter is manually set.
 \newif\ifnvt@insubdoc %% True when compiling only subdocs.
 \newif\ifcolors@ %% Always false. Possible compatibility.
+\newif\ifnvt@real %% True within \real.
 \newif\ifnvt@inpreamble\nvt@inpreambletrue %% Becomes false later.
 \newif\ifnvt@indisplay %% Locally true at \begin{component}, until \maintext or \end{component}.
 \newif\ifnvt@honkingbigdev %% Developer over-ride for some macros. Don't do it!
@@ -246,7 +247,8 @@
 \catcode`\_=12\relax %% So that _ may be used as text anywhere.
 \RequirePackage{novelette-settings} %% Preamble settings.
 \nofiles %% *.aux not needed, since double-compile not used.
-\def\nvt@filepath{.} %% Re-defined when compiling subdoc.
+\def\nvt@pathprefix{./} %% Re-defined when compiling subdoc.
+\def\nvt@thisdocpath{} %% Re-defined when compiling subdoc.
 \def\nvt@nowcompiling{} %% Empty for main doc, nonempty for \subdoc.
 %% In Novelette, there are two counters for page numbering, {page} is pre-defined by LaTeX,
 %% and is never reset by Novelette. Counter {nvt@bookpage} resets at the transition from
@@ -413,7 +415,7 @@
   \directlua{nvt.preamble=false}
   \ifdefined\nvt@thisdocfile
     \typeout{Info: Now beginning the subdoc.^^J}
-    \nvt@input{\nvt@filepath/\nvt@thisdocpath/\nvt@thisdocfile}
+    \nvt@input{\nvt@pathprefix\nvt@thisdocpath\nvt@thisdocfile}
     \let\nvt@maybestopnow\enddocument%% Prints only subdoc and its own subdocs.
   \else
     \typeout{Info: Now beginning the document body.^^J}
