@@ -33,8 +33,7 @@
 \def\fps@figure{} %% No float unless requested and allowed.
 \DeclareDocumentCommand\image{sO{}m}{%%
   \begingroup\def\tmplabel{}\def\tmptweak{0}\def\tmplines{0}%%
-  \def\tmpimgalign{0}\def\tmpimgleft{}\def\tmpimgright{}%%
-  \def\tmprealimage{0}\def\tmpimagefile{NONE}%%
+  \def\tmpimgalign{0}\def\tmpimgleft{}\def\tmpimgright{}\def\tmprealimage{0}%%
   \ifnvt@dev\setlength\nvt@imagerulewd{2pt}\fi%%
   \ifnvt@instyle\def\tmpwhere{1}\else\def\tmpwhere{3}\fi%% 1=inline,style; 3=own paragraph.
   \ifnvt@inscene\def\tmpwhere{2}\fi%% 2=inline,scene.
@@ -54,56 +53,14 @@
     \fi%%
     \def\tmpwhere{0}%%
   \fi%%
+  \catcode`\~=12\relax\def\tmpopt{#2}\def\tmpimagename{#3}%% Otherwise, ~ would be undetected.
   \IfBooleanTF{#1}{\def\tmpcheck{1}}{\def\tmpcheck{0}}%%
   \ifnvt@preview\def\tmpcheck{1}\def\tmpvalidate{1}\else\def\tmpvalidate{0}\fi%%
   \ifnvt@final\def\tmpcheck{1}\def\tmpvalidate{1}\fi%%
   \ifnum\tmpcheck=1\relax%%
-    \catcode`\~=12\relax\def\tmppath{#3}%% Otherwise, ~ in file path would be undetected here.
-    \directlua{nvt.imagepath('\luaescapestring{#3}')}%% %%%%%
-    \ifnum\tmpimagereturn=2\relax%% Novelette built-in image.
-      \IfFileExists{#3}{%%
-        \def\tmprealimage{1}\def\tmpimagefile{#3}%%
-        \@ifundefined{#3 image:I}{%%
-          \saveimageresource attr{/Interpolate true}{#3}%%
-          \sbox1{\useimageresource\lastsavedimageresourceindex}%%
-          \expandafter\xdef\csname #3 image:I\endcsname%%
-            {\useimageresource\the\lastsavedimageresourceindex}%%
-          \wlog{<#3, id=\the\lastsavedimageresourceindex, interpolate=true>}%%
-          \ifnum\tmpvalidate=1\relax\nvt@validateimage{#3}\fi%%
-        }{%%
-          \sbox1{\csname #3 image:I\endcsname}%%
-        }%%
-      }{%%
-        \nvt@err{Missing \string\image\space file #3.^^J%%
-          \spii This image comes with Novelette, in tex/lualatex/novelette folder.^^J%%
-          \spii But did not find it. Did you delete it?}%%
-        \directlua{nvt.adderr('Missing \\image file.')}%%
-        \def\tmprealimage{0}%%
-      }%%
-    \fi%%
-    \ifnum\tmpimagereturn=1\relax%% Your own image.
-      \IfFileExists{\nvt@pathprefix\nvt@thisdocpath#3}{%% %%%%%
-        \def\tmprealimage{1}\def\tmpimagefile{#3}%%
-        \@ifundefined{#3 image:I}{%%
-          \saveimageresource attr{/Interpolate true}{#3}%%
-          \sbox1{\useimageresource\lastsavedimageresourceindex}%%
-          \expandafter\xdef\csname #3 image:I\endcsname%%
-            {\useimageresource\the\lastsavedimageresourceindex}%%
-          \wlog{<#3, id=\the\lastsavedimageresourceindex, interpolate=true>}%%
-          \ifnum\tmpvalidate=1\relax\nvt@validateimage{#3}\fi%%
-        }{%%
-          \sbox1{\csname #3 image:I\endcsname}%%
-        }%%
-      }{%%
-        \nvt@err{Missing \string\image\space file #3.^^J%%
-          \spii The path and filename have correct format, but the file is not there.^^J%%
-          \spii Either you mis-spelled the path or filename, or no such file.}%%
-        \directlua{nvt.adderr('Missing \\image file.')}%%
-        \def\tmprealimage{0}%%
-      }%%
-    \fi%%
+    \directlua{nvt.imagepath('\luaescapestring{\tmpimagename}')}%%
     \ifnum\tmpimagereturn=0\relax%%
-      \nvt@err{Bad \string\image\space path/file #3.^^J%%
+      \nvt@err{Bad \string\image\space path/file \tmpimagename.^^J%%
         \spii There are several possibilities:^^J%%
         \spiv 1. Image filename does not have .png file extension.^^J%%
         \spiv 2. Path to image file is not relative to main document.^^J%%
@@ -114,10 +71,37 @@
         \spiv 4. Path or filename has forbidden characters. Among them:^^J%%
         \spix You may use hyphen or underscore, but not space or tilde.}%%
       \directlua{nvt.adderr('Bad \\image path or filename.')}%%
-      \def\tmprealimage{0}%%
+      \def\tmprealimage{0}\def\tmpimagepath{}%%
     \fi%%
+    \ifnum\tmpimagereturn=1\relax\edef\tmpimagepath{\nvt@pathprefix\nvt@thisdocpath}\fi%%
+    \ifnum\tmpimagereturn=2\relax\def\tmpimagepath{}\fi%% Novelette built-in image.
+    \IfFileExists{\tmpimagepath\tmpimagename}{%%
+      \def\tmprealimage{1}%%
+      \@ifundefined{#3 image:I}{%%
+        \saveimageresource attr{/Interpolate true}{\tmpimagename}%%
+        \sbox1{\useimageresource\lastsavedimageresourceindex}%%
+        \expandafter\xdef\csname #3 image:I\endcsname%%
+          {\useimageresource\the\lastsavedimageresourceindex}%%
+        \wlog{<\tmpimagename, id=\the\lastsavedimageresourceindex, interpolate=true>}%%
+        \ifnum\tmpvalidate=1\relax\nvt@validateimage{\tmpimagepath\tmpimagename}\fi%%
+      }{%%
+        \sbox1{\csname #3 image:I\endcsname}%%
+      }%%
+    }{%%
+      \ifnum\tmpimagereturn=2\relax%%
+        \nvt@err{Missing \string\image\space file \tmpimagename.^^J%%
+          \spii This image comes with Novelette, in tex/lualatex/novelette folder.^^J%%
+          \spii But did not find it. Did you delete it?^^J%%
+          \spii Or did you precede its filename with a path? Don't do that.}%%
+      \else%%
+        \nvt@err{Missing \string\image\space file \tmpimagename.^^J%%
+          \spii The path and filename have correct format, but the file is not there.^^J%%
+          \spii Either you mis-spelled the path or filename, or no such file.}%%
+      \fi%%
+      \directlua{nvt.adderr('Missing \\image file.')}%%
+      \def\tmprealimage{0}%%
+    }%%
   \fi%%
-  \catcode`\~=12\relax\def\tmpopt{#2}%% Otherwise, ~ in file path would be undetected here.
   \ifnum\tmpwhere=3\relax%%
     \ifnvt@indisplay\def\tmpfloat{0}\else\def\tmpfloat{1}\fi%%
     \ifnvt@infrontmatter\def\tmpfloat{0}\fi%%
@@ -218,16 +202,6 @@
 
 %% Real image (if bad, defaults to placeholder):
 \def\nvt@realimage#1{%%
-  \def\tmpvalid{1}%%
-  \ifnum\tmpvalidate=1\relax\nvt@validateimage{#1}\fi%%
-  \ifnum\tmpvalid=0\relax%%
-    \nvt@warn{Image file failed validation. See Novelette docs for how to fix.^^J%%
-      \spii File: #1}%%
-    \ifnum\tmpwhere=3\relax\def\tmplabel{failed validation}\fi%%
-    \edef\tmpimagewd{\fpeval{0.6*\textwidth}pt}%%
-    \edef\tmpimageht{\fpeval{0.84*\nvt@em + (\tmplines-1)*\nvt@bls}pt}%%
-    \sbox1{{\nvt@gray{8}\rule{\tmpimagewd}{\tmpimageht}}}%%
-  \fi%%
   \ifnum\tmpwhere=1\relax%%
     \edef\tmpmaxfit{\fpeval{max(1.1em,0.164in)}pt}%%
     \edef\tmpfit{\fpeval{(\ht0 > \tmpmaxfit) + (\wd0 > \textwidth)}}%%
@@ -292,7 +266,7 @@
     \smash{\raisebox{\tmppad}{\usebox1}}%%
   \fi%%
   \ifx\tmplabel\@empty\else%%
-    \def\tmpimagelabel{{\nvt@gray{4}\nvt@aff{RawFeature={+titl},Scale=.75}\tmplabel}}%%
+    \def\tmpimagelabel{{\nvt@gray{4}\nvt@aff{Scale=.75}\tmplabel}}%%
     \llap{\smash{\raisebox{\tmppad}{\tmpimagelabel}}}%%
   \fi%%
   \ifnvt@instyle\else%%
@@ -308,6 +282,12 @@
 %% Image file validation:
 \def\nvt@validateimage#1{%%
   \directlua{nvt.validateimage('\luaescapestring{#1}')}%%
+  \ifnum\tmpvalid<1\relax%%
+    \nvt@warn{Image file failed validation. See Novelette docs for how to fix.^^J%%
+      \spii File: \tmpimagename}%%
+    \ifnum\tmpwhere=3\relax\def\tmplabel{failed validation}\fi%%
+    \sbox1{{\nvt@gray{8}\rule{\wd0}{\ht0}}}%%
+  \fi%%
 }%%
 %%
 

@@ -117,6 +117,11 @@
     nvt.now = '\luaescapestring{\nvt@now}'
     require 'novelette-luasupport'
     nvt.classopt('\luaescapestring{\@classoptionslist}')
+    tmpic = os.getenv('NVTIMAGECLASS') ; if not tmpic then tmpic = '' end
+    if tmpic == 'nvtimageclass' and nvt.imageclass == false then
+      tex.sprint("\\makeatletter\\nvt@fatal{Script 'nvtimageclass' requires
+        [image] document class option.}")
+    end
     nvt.getclassdir()
   }%%
   \IfFileExists{\jobname.typo}{%%

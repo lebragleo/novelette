@@ -448,8 +448,13 @@ nvt.imagepath = function (s)
   nn = tonumber(n) ; nn = nn / 2
   if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '') ----- utf8
-  if string.find(s, 'novelette-') and string.find(s, '%.png$') then
-    tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
+  if s == 'novelette-devtest.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
+  elseif s == 'novelette-osg.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
+  elseif s == 'novelette-osm.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
+  elseif s == 'novelette-scn.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
+  elseif s == 'novelette-scw.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
+  elseif s == 'novelette-specg.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
+  elseif s == 'novelette-specm.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
   else
     local a, n ; local r = 1 ; local label = ''
     if a ~= '' then
@@ -599,7 +604,7 @@ nvt.imageoptioninscene = function (s)
     tex.sprint('\\def\\tmpignl{0}')
   end
   s = string.gsub(s, ',', '')
-  if s == '' and n == 1 then
+  if s == '' then
     tex.sprint('\\def\\tmpreturn{1}')
   else
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
@@ -1322,7 +1327,7 @@ end, 'miss_chars')
 -- Validate image file:
 function nvt.validateimage (s)
 -----
-  local img = assert(io.open(s, 'rb'))
+  local img = io.open(s, 'rb')
   if img then
     local r = img:read(24) ; local ok = true
     local csb = '' -- comma-separated decimal codes for bytes
@@ -2322,7 +2327,9 @@ nvt.finalize = function (s)
   end
   --
   luatexbase.add_to_callback('wrapup_run', function ()
-  if nvt.currentmode == 'final' then table.insert(nvt.sumbuffer, 'Approved as final.') end
+  if nvt.currentmode == 'final' and nvt.imageclass == true then
+    table.insert(nvt.sumbuffer, 'CONTINUE_IMAGECLASS\n')
+  end
   table.insert(nvt.sumbuffer, 'File: ' .. tex.jobname .. '.tex. Compiled ' .. nvt.now .. '\n')
   table.insert(nvt.sumbuffer, 'Title: ' .. nvt.title .. '\n')
   table.insert(nvt.sumbuffer, 'Subtitle: ' .. nvt.subtitle .. '\n')
@@ -2417,8 +2424,9 @@ nvt.finalize = function (s)
     elseif nvt.startmode == 'draft' and nvt.thisissubdoc == false then
       msg = 'Draft mode result OK. Did not perform image inspection.\n'
     end
-    texio.write_nl(msg)
-    table.insert(nvt.sumbuffer, msg)
+    if msg and msg ~= '' then
+      texio.write_nl(msg) ; table.insert(nvt.sumbuffer, msg)
+    end
     texio.write_nl('This summary is saved in file ' .. tex.jobname .. '.sum.\n')
   end
   texio.write_nl('******************************** '

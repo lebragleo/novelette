@@ -650,7 +650,7 @@
       \spii Only option is [align=A] for local A -> left right center.}%%
   \fi%%
   \ifnum\tmpok=1\relax%%
-    \nvt@par\vspace*{-\nvt@bls}\strut\nvt@par%%
+    \nvt@par\vspace*{-\nvt@bls}\strut\nvt@par\vspace{\nvt@bls}%%
     \def\tmpscale{1.08}%% Read by inline \image. %%%%%
     \sbox0{\nvt@aff{RawFeature={+titl,+case},Scale=1.08,FakeStretch=.96,LetterSpace=4}%%
       {\char"200D}{#2}{\char"200D}}%%
@@ -835,6 +835,13 @@
   \fi%%
   \endgroup%%
 }%%
+%%
+
+
+%% NOTE to yourself:
+%%   \note{very little text} does not print anything. It is a way to leave a brief note
+%% to yourself. Example: Thronly took train\note{number?} to London.
+\DeclareDocumentCommand\note{+m}{}%%
 %%
 
 
