@@ -9,22 +9,13 @@
 <div id="master">
 
 
-<h4 class="pagepath"><a href="home.html">Home</a><span class="downtree">&nbsp;</span><!--
---><a href="tutorial.html">Tutorial</a><span class="downtree">&nbsp;</span><!--
---><a href="tutorial.html#maindoc">Main Document</a><span class="downtree">&nbsp;</span></h4>
-<h1 class="pagename">Preamble</h1>
-
-
 <h4 class="pagepath">Novelette Documentation<br/>
 <img src="images/home.svg" width="16" height="16" alt="home"/><!--
 --><a href="home.html">Home</a><span class="downtree">&nbsp;</span><!--
 --><a href="tutorial.html">Tutorial</a><span class="downtree">&nbsp;</span><!--
---><a href="tutorial-html#maindoc.html">Main Document</a><span class="downtree">&nbsp;</span></h4>
-<h4 class="index"><img src="images/index.svg" height="16" width="16" alt=""/><!--
+--><h4 class="index"><img src="images/index.svg" height="16" width="16" alt=""/><!--
 --><a href="index.html">Index</a></h4>
 <h2 class="pagename">Preamble</h2>
-
-
 
 
 <div id="navbar">
@@ -38,9 +29,10 @@
    <code>\author{Author Name}</code>. In draft mode (default), you do not even need those!
    Novelette will use defaults for a book in English, with trim width
    5.5in and trim height 8.5in.</p>
-<p>If your language is English, better results will be obtained if you choose either
-   <code>en&#8209;US</code> or <code>en&#8209;UK</code>.
-   If not English, then you must set the language, or hyphenation will be wrong.</p>
+<p>If your language is English, better results will be obtained if you set either
+   <code>\lang{en&#8209;US}</code> or <code>\lang{en&#8209;UK}</code>.
+   If not English, then you must set <code>\lang{<i>code</i>}</code>,
+   or hyphenation will be wrong.</p>
 
 
 <p><a id="all"></a>&nbsp;</p>
@@ -49,7 +41,7 @@
    possible settings:</p>
 
 <p class="noindent code" style="margin-left:2rem">
-<a href="#documentclass">\documentclass{novelette}</a><br/>
+<a href="#documentclass">\documentclass[<i>option</i>]{novelette}</a><br/>
 <a href="#mode">\mode{<i>choice</i>}</a><br/>
 <a href="#metadatatsa">\title{<i>Book Title</i>}</a><br/>
 <a href="#metadatatsa">\subtitle{<i>Optional Subtitle</i>}</a><br/>
@@ -81,11 +73,27 @@
 
 
 <p><a id="documentclass"></a>&nbsp;</p>
-<h4 class="section">\documentclass{novelette}</h4>
+<h4 class="section">\documentclass[<i>option</i>]{novelette}</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p>There are no class options! All configuration is performed by commands in Preamble.</p>
-<p>At some future time, there may be an option that invokes experimental or reversion code.</p>
+<p>Unlike other LaTeX document classes, Novelette does not set sizes, fonts, or anything else,
+by means of a document class option. All settings are performed in Preamble. Most of the time,
+no class option is used.</p>
+<p>Two comma-separate class options exist:</p>
+<ul><li>
+  <p><code>[image]</code> is for use only with the <code>nvtimageclass</code> shell script.
+     Any other use is an error. Do not use this option unless you need it, and understand its
+     purpose and special syntax. Instructions are <a href="imageclass.html">here</a>.</p>
+  <p>This option is a graphic design tool. It creates one or more <code>png</code> images,
+     each being a single line of styled text. The text may use fonts that are not
+     included with Novelette, and may use grayscale. Then, you would place the images in
+     your actual document, by the usual Novelette methods.</p>
+</li><li>
+  <p><code>[variant=<i>value</i>]</code> is for use by developers. It sets an internal LaTeX
+     variable that can be used for code forks. If you are a developer, <a href="">look here</a>.
+     If you are an ordinary user, this option might be useful if you are following instructions
+     provided by a developer. Useless values will be quietly ignored.</p>
+</li></ul>
 
 
 <p><a id="mode"></a>&nbsp;</p>
