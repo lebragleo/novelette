@@ -78,8 +78,8 @@
   \else
     \nvt@fatal{\tmpmsg}
   \fi
-  \IfFileExists{\nvt@pathprefix\nvt@thisdocpath\nvt@thisdocfile}{}{%%
-    \nvt@fatal{Cannot find \nvt@thisdocpath\nvt@thisdocfile,^^J%%
+  \IfFileExists{\nvt@pathprefix\nvt@thisdocpath/\nvt@thisdocfile}{}{%%
+    \nvt@fatal{Cannot find \nvt@thisdocpath/\nvt@thisdocfile,^^J%%
       \spii with its path relative to main document.^^J%%
       \spii Be sure that \string\def\string\thisdoc\space has correct path and filename.tex.}%%
   }%%
@@ -139,6 +139,7 @@
   \gdef\nvt@nowcompiling{}\nvt@insubdocfalse%%
   \clearpage
 }%%
+%%
 \def\subfile{\nvt@fatal{Novelette has no \string\subfile. Did you mean \string\subdoc\space?}}
 %%
 

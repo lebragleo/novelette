@@ -25,9 +25,10 @@ It comes with its own fonts, optimized for close agreement with the LuaLaTeX cod
 Be patient... The developer has much more material (mostly documentation) that
 has not yet been uploaded.
 
-UPDATE November 19, 2026: At this point, the LaTeX and Lua codes are functional,
-and the fonts are defined. Some of the documentation is there, but it is not finished.
-Fonts do not yet have kerning tables. Lua support needs a few lines changed to
-use its utf8 library. Thanks to alpha-user feedback, the commands for images
-have been re-defined. The utilities support scripts (not used by *tex) will be
-improved.
+
+UPDATE December 8, 2026: Moving right along! Some deep bugs have been removed,
+and an unnecessary feature (rarely needed, hard to use) has been removed.
+At this point: Graphics vaidation needs finishing, fonts need better kerning
+and protrusion codes, Lua support needs some lines changed for utf8,
+and (of course) documentation needs work. Looks like this will be ready for
+beta before the end of 2026. We'll see.

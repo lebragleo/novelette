@@ -54,32 +54,32 @@ to be in hierarchical order, because every path is relative to the main document
 or in a subfolder beneath the main document. This restriction ensures that when you copy
 or archive the folder containing the main document, you will have all content.</p></li>
 <li><p>A typical folder structure looks like this:</p>
-<pre>
-MurderAtWhereville (main folder)
-|- murder-at-whereville.tex (main document)
-|- subdocs (folder)
-   |- frontmatter (folder}
-      |- title-copyright.tex (subdoc)
-      |- epigraph.tex (subdoc)
-   |- early-material (folder)
-      |- history.tex (subdoc, chapter 1)
-      |- family.tex (subdoc, chapter 2)
-   |- crime-scene (folder)
-      |- discovery.tex (subdoc, subdoc, chapter 3)
-      |- investigation.tex (subdoc, chapter 4)
-   |- suspects (folder)
-      |- tom.tex (subdoc, chapter 5)
-      |- dick.tex (subdoc, chapter 6)
-      |- harry.tex (subdoc, chapter 7)
-   |- solution (folder)
-      |- evidence.tex (subdoc, chapter 8)
-      |- accusation.tex (subdoc, chapter 9)
-|- images (folder)
-   |- map-of-whereville.png (image)
-   |- title-page-artwork.png (image)
+<p class="code">
+MurderAtWhereville (main folder)<br>
+|- murder-at-whereville.tex (main document)<br>
+|- subdocs (folder)<br>
+   |- frontmatter (folder}<br>
+      |- title-copyright.tex (subdoc)<br>
+      |- epigraph.tex (subdoc)<br>
+   |- early-material (folder)<br>
+      |- history.tex (subdoc, chapter 1)<br>
+      |- family.tex (subdoc, chapter 2)<br>
+   |- crime-scene (folder)<br>
+      |- discovery.tex (subdoc, subdoc, chapter 3)<br>
+      |- investigation.tex (subdoc, chapter 4)<br>
+   |- suspects (folder)<br>
+      |- tom.tex (subdoc, chapter 5)<br>
+      |- dick.tex (subdoc, chapter 6)<br>
+      |- harry.tex (subdoc, chapter 7)<br>
+   |- solution (folder)<br>
+      |- evidence.tex (subdoc, chapter 8)<br>
+      |- accusation.tex (subdoc, chapter 9)<br>
+|- images (folder)<br>
+   |- map-of-whereville.png (image)<br>
+   |- title-page-artwork.png (image)<br>
 |- storage (optional folder: backup files, etc.)
-</pre></li>
-</ul>
+</p>
+</li></ul>
 
 
 <p><a id="maindoc"></a>&nbsp;</p>
@@ -90,25 +90,25 @@ MurderAtWhereville (main folder)
 pages describe this in detail.</p>
 <ul>
 <li><p>A typical main document looks like this, with any number of sub-documents:</p>
-<pre class="code">
-%!TeX program = lualatex
-%!TeX encoding = UTF-8
-\documentclass{novelette} % Preamble follows:
-\title{Book Title}
-\author{The Author}
-% other preamble settings
-\begin{document} % Document body follows:
-\frontmatter
-\subdoc{path/filexname.tex}
-\subdoc{path/filename.tex}
-\mainmatter
-\subdoc{path/filename.tex}
-\subdoc{path/filename.tex}
-\backmatter
-\subdoc{path/filename.tex}
+<p class="code"><code>
+%!TeX program = lualatex<br>
+%!TeX encoding = UTF-8<br>
+\documentclass{novelette} % Preamble follows:<br>
+\title{Book Title}<br>
+\author{The Author}<br>
+% other preamble settings<br>
+\begin{document} % Document body follows:<br>
+\frontmatter<br>
+\subdoc{path/filexname.tex}<br>
+\subdoc{path/filename.tex}<br>
+\mainmatter<br>
+\subdoc{path/filename.tex}<br>
+\subdoc{path/filename.tex}<br>
+\backmatter<br>
+\subdoc{path/filename.tex}<br>
 \end{document} % Closes document body.
-</pre></li>
-</ul>
+</code></p>
+</li></ul>
 
 
 <p><a id="subdocs"></a>&nbsp;</p>
@@ -118,19 +118,19 @@ pages describe this in detail.</p>
 <p>Full discussion: <a href="sub-documents.html">sub-documents</a>.</p>
 <ul>
 <li><p>A typical sub-document looks like this:</p>
-<pre class="code">
-%!TeX program = lualatex
-%!TeX encoding = UTF-8
-\def\thisdoc{M:PathFromMainDoc/ThisSubdoc.tex}
-\input{PathFromSubdocTo/MainDocument.tex}
-\begin{component}[option]
-Content goes here.
-\end{component}
-\begin{component}[option]
-More content.
-\end{component}
+<p class="code"><code>
+%!TeX program = lualatex<br>
+%!TeX encoding = UTF-8<br>
+\def\thisdoc{M:PathFromMainDoc/ThisSubdoc.tex}<br>
+\input{PathFromSubdocTo/MainDocument.tex}<br>
+\begin{component}[option]<br>
+<i>Content goes here.</i><br>
+\end{component}<br>
+\begin{component}[option]<br>
+<i>More content.</i><br>
+\end{component}<br>
 \subdoc{path/filename.tex} % Path from main document.
-</pre>
+</code></p>
 </ul>
 
 

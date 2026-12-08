@@ -64,8 +64,6 @@
 %% it was provided by developer JaneK. Then, where the variant is used, it could be tested,
 %% with code forked according to its value, like this:
 %%         \def\tmpvar{JaneK32}\ifx\nvt@clsvar\tmpvar\DoThis\else\DoThat\fi
-%%   Class option [image] serves a special purpose. It converts one or more one-line strings
-%% into png images, for use as decorative text in such places as chapter titles.
 %%
 
 \NeedsTeXFormat{LaTeX2e}[2025/01/01] %% Requires TeX 2025 or later.
@@ -86,7 +84,7 @@
 %% the likelihood of issues caused by writer/editor text exchange. But it also means that some
 %% standard LaTeX features, such as automatic Table of Contents, do not exist; if you need them,
 %% you must create them manually.
-%%   Other than [image] and the [variant=value] for developers, Novelette has no class options.
+%%   Other than the [variant=value] for developers, Novelette has no class options.
 %% All settings are performed in Preamble, using commands for that purpose.
 %%   In Preamble, most LaTeX special characters retain their special meaning, and must be escaped
 %% if they are used. But in the document body, # $ ^ _ & are ordinary, printing characters.
@@ -110,18 +108,12 @@
 \def\nvt@expdet#1{\expandafter\detokenize\expandafter{#1}} %% Those characters become catcode 12.
 \edef\nvt@now{\nvt@expdet{\pdffeedback creationdate}} %% Date and time at compile. Format D:---
 \def\nvt@clsvar{} %% Becomes nonempty if [variant=value] class option (developer use).
-\newif\ifnvt@imageclass %% True with [image] class option.
 \ifdefined\directlua
   \directlua{%%
     nvt = nvt or { }
     nvt.now = '\luaescapestring{\nvt@now}'
     require 'novelette-luasupport'
     nvt.classopt('\luaescapestring{\@classoptionslist}')
-    tmpic = os.getenv('NVTIMAGECLASS') ; if not tmpic then tmpic = '' end
-    if tmpic == 'nvtimageclass' and nvt.imageclass == false then
-      tex.sprint("\\makeatletter\\nvt@fatal{Script 'nvtimageclass' requires
-        [image] document class option.}")
-    end
     nvt.getclassdir()
   }%%
   \IfFileExists{\jobname.typo}{%%
@@ -284,7 +276,6 @@
 %%   Some packages must know those settings, before they load. This is why loading most
 %% Novelette files is deferred.
 \AddToHook{begindocument/before}{%%
-  \ifnvt@imageclass\edef\tmpglue{\fpeval{.5*\nvt@glue}pt}\setlength\nvt@glue{\tmpglue}\fi
   \let\language\orig@language\relax
   \typeout{Info: Completed Preamble. Now processing its settings.}
   \setlength\hoffset{-1in}\setlength\voffset{-1in} %% Removes built-in LaTeX offsets.
@@ -350,15 +341,10 @@
   \AddToHook{shipout/before}{\stepcounter{nvt@bookpage}}
   \nvt@defineindent%% Set normal paragraph indent.
   \def\fakepar{\ifhmode\\\fi\hspace*{\nvt@parindent}}%% Useful for \dcap, or when parindent=0pt.
-  \ifnvt@imageclass
-    \def\nvt@parindent{0pt}\setlength\parindent{0pt}
-    \@nameuse{ps@empty}
-  \else
-    \ifnvt@dev\nvt@devshade\fi%% Developer-mode shading.
-    \nvt@definepagestyles%% In novelette-layout.sty.
-    \@nameuse{ps@\nvt@pagestyle}%% Chooses the page style.
-    \nvt@checkversohead{\nvt@versohead}\nvt@checkrectohead{\nvt@rectohead}%% Ensure they fit.
-  \fi
+  \ifnvt@dev\nvt@devshade\fi%% Developer-mode shading.
+  \nvt@definepagestyles%% In novelette-layout.sty.
+  \@nameuse{ps@\nvt@pagestyle}%% Chooses the page style.
+  \nvt@checkversohead{\nvt@versohead}\nvt@checkrectohead{\nvt@rectohead}%% Ensure they fit.
   \nvt@inmainmattertrue%% For special cases such as usl mode.
   \catcode`\$=12\relax%% A nickel is a nickel, a dime is a dime, a $ is a dollar. No math mode.
   \def\({{\char"0028}}
@@ -403,9 +389,9 @@
     \fi
     \endgroup
   \fi
-    Line breaks within the first typeset paragraph may depend on whether anything was previously
-    typeset. Surprising. No known reason. Can make a difference when compiling only subdocs.
-    This typesets a dummy paragraph, then discards the page and resets the page counter.\par%%
+  Line breaks within the first typeset paragraph may depend on whether anything was previously
+  typeset. Surprising. No known reason. Can make a difference when compiling only subdocs.
+  This typesets a dummy paragraph, then discards the page and resets the page counter.\par%%
   \clearpage
   \setcounter{nvt@expectpage}{1}\setcounter{page}{1}\setcounter{nvt@bookpage}{1}
   \ifdefined\nvt@submatter\nvt@submatter\else\clearpage\fi %% Set by subdoc.
@@ -420,7 +406,7 @@
   \directlua{nvt.preamble=false}
   \ifdefined\nvt@thisdocfile
     \typeout{Info: Now beginning the subdoc.^^J}
-    \nvt@input{\nvt@pathprefix\nvt@thisdocpath\nvt@thisdocfile}
+    \nvt@input{\nvt@pathprefix\nvt@thisdocpath/\nvt@thisdocfile}
     \let\nvt@maybestopnow\enddocument%% Prints only subdoc and its own subdocs.
   \else
     \typeout{Info: Now beginning the document body.^^J}
@@ -444,39 +430,29 @@
     \typeout{Info: Reached end of the document body.}
   \fi
   \edef\tmppg{\arabic{page}}\def\tmpblank{0}%% Note that this is actual + 1 here.
-  \ifnvt@imageclass
-    \nvt@pdfxfalse\def\nvt@oi{none}\nvt@xmpfalse\def\nvt@titleprefix{}
+  \directlua{nvt.finalize('\luaescapestring{\tmppg}')}
+  \def\tmptest{final}\ifx\tmpmode\tmptest\else\nvt@pdfxfalse\def\nvt@oi{none}\nvt@xmpfalse\fi
+  \def\tmptest{bad}\ifx\tmpmode\tmptest\def\nvt@titleprefix{BAD: }\fi
+  \ifnum\tmpblank=1\relax\blankpage\fi
+  \ifnum\tmpblank=2\relax\blankpage\blankpage\fi
+  \ifnum\tmpblank=3\relax\blankpage\blankpage\blankpage\fi
+  \ifnum\tmpblank=4\relax\blankpage\blankpage\blankpage\blankpage\fi
+  \typeout{Info: \string\endpdf\space added \tmpblank\space blank page(s) at end.}
+  \ifnvt@examine
     \directlua{%%
-      luatexbase.add_to_callback('wrapup_run', function ()
-        texio.write_nl('Processed for [image] document class option.')
-        texio.write_nl('')
-      end, 'nvt_wrapup')
+      local fileout = './' .. tex.jobname .. '.typo'
+      local out = io.open(fileout,"w+")
+      if nvt.pagelist == '' then
+        out:write(nvt.noflaws)
+      else
+        out:write(nvt.typobuffer)
+      end
+      io.close(out)
     }%%
-  \else
-    \directlua{nvt.finalize('\luaescapestring{\tmppg}')}
-    \def\tmptest{final}\ifx\tmpmode\tmptest\else\nvt@pdfxfalse\def\nvt@oi{none}\nvt@xmpfalse\fi
-    \def\tmptest{bad}\ifx\tmpmode\tmptest\def\nvt@titleprefix{BAD: }\fi
-    \ifnum\tmpblank=1\relax\blankpage\fi
-    \ifnum\tmpblank=2\relax\blankpage\blankpage\fi
-    \ifnum\tmpblank=3\relax\blankpage\blankpage\blankpage\fi
-    \ifnum\tmpblank=4\relax\blankpage\blankpage\blankpage\blankpage\fi
-    \typeout{Info: \string\endpdf\space added \tmpblank\space blank page(s) at end.}
-    \ifnvt@examine
-      \directlua{%%
-        local fileout = './' .. tex.jobname .. '.typo'
-        local out = io.open(fileout,"w+")
-        if nvt.pagelist == '' then
-          out:write(nvt.noflaws)
-        else
-          out:write(nvt.typobuffer)
-        end
-        io.close(out)
-      }%%
-    \fi
-    \nvt@writepdfinfo
-    \ifnvt@pdfx\nvt@declareoutputintent\fi
-    \ifnvt@xmp\nvt@addxmp\fi
   \fi
+  \nvt@writepdfinfo
+  \ifnvt@pdfx\nvt@declareoutputintent\fi
+  \ifnvt@xmp\nvt@addxmp\fi
   \def\tmptest{BAD: }\ifx\nvt@titleprefix\tmptest
     \def\nvt@hastalavistababy{\nonstopmode}
   \else

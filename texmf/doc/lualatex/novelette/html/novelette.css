@@ -1,3 +1,4 @@
+/* File novelette.css */
 
 html {font-size:100%}
 
@@ -5,18 +6,21 @@ body {font-family:serif; background:#cccccc url(images/cbkg.png); line-height:1.
 
 div.showme {width:80%; margin:.5rem auto .5rem auto; text-align:center;}
 div.showme img {width:100%}
+
 div.layout {
   width:100%; font-size:.88rem; background:#ffffff none; font-family: sans-serif;
-  margin-top:.5rem; margin-bottom:1rem;}
+  margin-top:.5rem; margin-bottom:1rem;
+}
 div.layout p {font-family:serif; font-size:1rem;}
 
 img {vertical-align:middle;}
-img.warning {vertical-align:baseline; hiehgt:1rem;}
+img.warning {vertical-align:baseline; height:1rem;}
 
-
-#master {max-width:40em; position: relative;
-         margin-left:auto; margin-right:auto; margin-top:2rem; margin-bottom:2rem;
-         background:#f0f0f0 none; border: 1px solid black; padding:0px 1rem 2rem 1rem;}
+#master {
+  max-width:40em; position: relative;
+  margin-left:auto; margin-right:auto; margin-top:2rem; margin-bottom:2rem;
+  background:#f0f0f0 none; border: 1px solid black; padding:0px 1rem 2rem 1rem;
+}
 
 #navbar {
   font-size:88%; border:1px solid black; background:#dddddd none;
@@ -31,18 +35,9 @@ p img {height:1rem; width:auto;}
 
 i {font-size:.94rem}
 
-div.code {text-indent:0px; margin-left:2rem; margin-top:.5rem; margin-bottom:.5rem;}
+*.code {text-indent:0px; margin-left:2rem; margin-top:.5rem; margin-bottom:.5rem;}
 code {color:#660000; font-size:.94rem;}
 code a {color: default;}
-pre.code {color:#660000;}
-pre.code a {text-decoration:none}
-
-div.tree p {text-indent:0px; margin-top:.5rem;}
-div.tree p.one {margin-left:1rem;}
-div.tree p.two {margin-left:2rem; margin-top:0px;}
-div.tree p.three {margin-left:3rem; margin-top:0px;}
-div.tree p.four {margin-left:4rem;}
-div.tree p.five {margin-left:5rem;}
 
 ul {margin:0px; padding-left:2rem;}
 li p {padding-left:0px;}
@@ -96,6 +91,13 @@ i.wrap {white-space: normal}
 *.okglyph {background-color:#56B4E9}
 *.mayglyph {background-color:#F0E442}
 *.noglyph {background-color:#D55E00}
+
+div.tree p {text-indent:0px; margin-top:.5rem;}
+div.tree p.one {margin-left:1rem;}
+div.tree p.two {margin-left:2rem; margin-top:0px;}
+div.tree p.three {margin-left:3rem; margin-top:0px;}
+div.tree p.four {margin-left:4rem;}
+div.tree p.five {margin-left:5rem;}
 *.downtree {
   content:""; display:inline-block; height:1rem; width:1rem; vertical-align:middle;
   background-image:url('images/next.svg'); background-size:contain; background-repeat:no-repeat;
@@ -104,3 +106,5 @@ i.wrap {white-space: normal}
   content:""; display:inline-block; height:1rem; width:1rem; vertical-align:middle;
   background-image:url('images/prev.svg'); background-size:contain; background-repeat:no-repeat;
 }
+
+/* EOF */

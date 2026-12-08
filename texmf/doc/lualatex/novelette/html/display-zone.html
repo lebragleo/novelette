@@ -181,26 +181,27 @@ surrounding lines were set to that value. The <code>\vfill</code> is one way to 
 space (it is standard LaTeX, not specific to Novelette).</p>
 <p>Since this page is recto, its left margin is slightly wider than its right margin,
 due to the glue strip (area resered for binding).</p>
-<pre class="code">\documentclass{novelette}
-\setstyle1{font=dark,align=center,scale=6,track=0}
-\setstyle2{font=dark,align=center,scale=1.6,track=2}
-\setstyle3{font=main,align=center,scale=4.5,track=0}
-\begin{document}
-\frontmatter
-% Other pages here.
-\begin{component} % Starts with display zone.
-\vfill
-\style1[above=5,below=5]{DORKUS}
-\blankline
-\style2{A Novel}
-\vfill
-\style3{Fay Cawthor}
-\vfill
-\style6{Firble \emblem{images/fp-logo.png} Press}
-\style7{Moosonee • Paris • Tuktuyaktuk • New York}
-\end{component} % Did not use \mainmatter.
-% Other pages here.
-\end{document}</pre>
+<p class="code"><code>
+\documentclass{novelette}<br>
+\setstyle1{font=dark,align=center,scale=6,track=0}<br>
+\setstyle2{font=dark,align=center,scale=1.6,track=2}<br>
+\setstyle3{font=main,align=center,scale=4.5,track=0}<br>
+\begin{document}<br>
+\frontmatter<br>
+% Other pages here.<br>
+\begin{component} % Starts with display zone.<br>
+\vfill<br>
+\style1[above=5,below=5]{DORKUS}<br>
+\blankline<br>
+\style2{A Novel}<br>
+\vfill<br>
+\style3{Fay Cawthor}<br>
+\vfill<br>
+\style6{Firble \image{images/fp-logo.png} Press}<br>
+\style7{Moosonee • Paris • Tuktuyaktuk • New York}<br>
+\end{component} % Did not use \mainmatter.<br>
+% Other pages here.<br>
+\end{document}</code></p>
 <div style="width:80%; margin:.5rem auto .5rem auto; text-align:center;">
 <img src="images/dorkus-titlepage.png" style="width:50%" alt="result of above code"/>
 </div>

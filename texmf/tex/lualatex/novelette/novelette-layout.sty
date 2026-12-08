@@ -74,7 +74,6 @@
   \setlength\textheight{\tmptextht}
   \edef\nvt@textheight{\tmptextht}
   \edef\nvt@blh{\fpeval{.7*\nvt@bls}pt}\edef\nvt@bld{\fpeval{.3*\nvt@bls}pt} %% ht, dp of \nvt@bls.
-  \ifnvt@imageclass\nvt@hasheaderfalse\nvt@hasfooterfalse\fi
   \ifnvt@hasheader
     \setlength\headheight{.84\nvt@em}\setlength\headsep{\nvt@bls}
   \else
@@ -191,12 +190,6 @@
     \fi%%
   \fi%%
 }%%
-\ifnvt@imageclass
-  \global\nvt@setmattertrue
-  \DeclareDocumentCommand\frontmatter{s}{}
-  \DeclareDocumentCommand\frontmatter{s}{}
-  \DeclareDocumentCommand\backmatter{s}{}
-\fi
 %%
 
 
@@ -426,11 +419,6 @@
   \ifnum\c@footnote=8\relax\setcounter{footnote}{0}\fi%%
   \nvt@infootnotefalse%%
 }%%
-\ifnvt@imageclass
-  \DeclareDocumentCommand\footnote{O{}+m}{%%
-    \nvt@err{Cannot use \string\footnote\space with [image] class option.}%%
-  }%%
-\fi
 %%
 
 

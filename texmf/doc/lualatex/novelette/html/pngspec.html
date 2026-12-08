@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<link rel="stylesheet" type="text/css" href="novelette.css">
+<title>Novelette Documentation - Shell Script: nvtpngspec</title>
+</head>
+<body>
+<div id="master">
+
+
+<h4 class="pagepath">Novelette Documentation<br/>
+<img src="images/home.svg" width="16" height="16" alt="home"/><!--
+--><a href="home.html">Home</a><span class="downtree">&nbsp;</span><!--
+--><a href="tutorial.html">Tutorial</a><span class="downtree">&nbsp;</span><!--
+--><a href="document-body.html">Document Body</a><span class="downtree">&nbsp;</span><!--
+--><a href="components.html">Components</a><span class="downtree">&nbsp;</span><!--
+--><a href="graphics.html">Graphics</a><span class="downtree">&nbsp;</span></h4>
+<h4 class="index"><img src="images/index.svg" height="16" width="16" alt=""/><!--
+--><a href="index.html">Index</a></h4>
+<h2 class="pagename">Shell Script: nvtpngspec</h2>
+
+
+<div id="navbar">
+<a href="#top">Overview</a> &nbsp;
+<a href="#requirements">Requirements</a> &nbsp;
+<a href="#usage">Usage</a> &nbsp;
+<a href="#adjust">Automatic Adjustment</a>
+</div>
+
+
+<h3>Overview</h3>
+<p>In preview and final modes, Novelette inspects images for PDF/X&#8209;1a:2001 conformance.
+Although that is not always necessary (your home and office printers do not care),
+some print-on-demand services expect it.</p>
+<p>The images must be <code>png</code> format, monochrome or single-channel grayscale
+without alpha. They must state their resolution (density). They must <i>not</i> contain
+any transforms, gamma curves, color profile, or extraneous metadata.</p>
+<p>Shell script <code>nvtpngspec</code> accepts a <code>png</code> or <code>jpg</code>
+input file, which may be monochrome, grayscale, or RGB color. If the input is monochrome
+<code>png</code>, then so is the output. Otherwise, the output is grayscale <code>png</code>.</p>
+<p>Technical note: PDF does not actually embed <code>png</code> format. Instead, it disassembles
+then re&#8209;assembles images to its own internal format. But this is invisible to you.</p>
+
+
+<p><a id="requirements"></a>&nbsp;</p>
+<h4 class="section">Requirements</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
+<p>To use <code>nvtpngspec</code> you need:</p>
+<ul><li>
+  <p>A Terminal with POSIX-compatible shell. That includes bash, dash, zsh, and ksh.
+     It does not include Windows shell; if you have Windows, use WSL (Linux subsystem).</p>
+</li><li>
+  <p>Script <code>nvtpngspec</code> copied to the working directory, which must be writeable.
+     The script is stored in the Novelette documentation <i>utilities</i> folder, but do not
+     use it in&#8209;place. Use a copy.</p>
+</li><li>
+  <p>ImageMagick, with command-line <code>magick</code>. This program is available via your
+     (Linux) operating system package installer. The package name is likely to be
+     <code>imagemagick</code>. For Mac, you might need port or brew.</p>
+</li><li>
+  <p>Although the script is intended as support for Novelette document class, you do not need
+     Novelette or a *TeX installation.</p>
+</li></ul>
+
+
+<p><a id="usage"></a>&nbsp;</p>
+<h4 class="section">Usage</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
+<p>With <code>nvtpngspec</code> and your input image in a writeable directory, open a Terminal
+and navigate to that directory. Then command:</p>
+<p class="code"><code>sh nvtpngspec <i>filename.ext</i></code></p>
+<p class="noindent">The input file extension (<code>ext</code>) may be <code>png</code> or
+  <code>jpg</code>.</p>
+<p>If success, the output file will be named <code>filename-nvt.png</code>. You may
+   re&#8209;name it.</p>
+<p>If fail, the script will tell you why. In a few cases, the script may be unsure or something,
+and will ask for your decision.</p>
+
+
+<p><a id="adjust"></a>&nbsp;</p>
+<h4 class="section">Automatic Adjustment</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
+<p>Many print-on-demand services say that grayscale values that are very close to white,
+or very close to black, do not print well.</p>
+<p>When you process a grayscale image (or RGB converted to grayscale), the script forces
+nearly-white to white, and forces nearly-black to black. Midrange tones are unaffected.</p>
+
+
+
+<p>&nbsp;</p>
+<h4 class="section"><a href="home.html">Home</a><span class="uptree">&nbsp;</span></h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>&nbsp;</p>
+
+
+</div><!-- end master -->
+</body>
+</html>

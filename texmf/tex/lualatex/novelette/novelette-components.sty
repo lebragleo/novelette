@@ -60,12 +60,7 @@
   \ifnvt@inbackmatter\@nameuse{ps@empty}\nvt@thispagestyle{empty}\fi%%
   \nvt@getbookpage\edef\tmpbp{\nvt@thispage}%%
   \def\tmplegal{0}\def\tmpsingle{0}\def\tmprecto{0}%%
-  \ifnvt@imageclass%%
-    \def\tmpsingle{1}\directlua{nvt.component('class=single','\luaescapestring{\tmpbp}')}%%
-    \def\tmpfps{empty}\def\tmprps{empty}%%
-  \else%%
-    \directlua{nvt.component('\luaescapestring{#1}','\luaescapestring{\tmpbp}')}%%
-  \fi%%
+  \directlua{nvt.component('\luaescapestring{#1}','\luaescapestring{\tmpbp}')}%%
   \ifnum\tmpreturn=-2\relax
     \nvt@err{Bad [option] for component. Odd number of double quote characters.}
     \directlua{nvt.adderr('Bad component [option].')}%%
@@ -160,11 +155,6 @@
   \fi%%
   \endgroup%%
 }%%
-%%\ifnvt@imageclass
-%%  \DeclareDocumentEnvironment{component}{O{}}{%%
-%%    \nvt@err{Components are not used with [image] class option.}%%
-%%  }{}%%
-%%\fi
 %%
 
 
@@ -221,11 +211,6 @@
   \fi%%
   \global\nvt@indisplayfalse\nvt@didmaintexttrue%%
 }%%
-\ifnvt@imageclass
-  \DeclareDocumentCommand\maintext{}{%%
-    \typeout{Info: \string\maintext\space is ignored with class option [image].}%%
-  }%%
-\fi
 %%
 
 
@@ -258,7 +243,6 @@
    \put(\tmphw,-\tmpva){\smash{\usebox0}}%%
   }%%
 }%%
-\ifnvt@imageclass\def\nvt@fakefooter{}\fi
 %%
 
 

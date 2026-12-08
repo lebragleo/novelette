@@ -45,10 +45,11 @@
 main document, or (better) in a subfolder relative to the main document.</p>
 <ul><li>
   <p>The top four lines of a sub-document must follow a specific format:</p>
-  <pre class="code">%!TeX program = lualatex
-                    %!TeX encoding = UTF-8
-                    \def\thisdoc{X&gt;PathFromMainDocumentTo/SubdocFilename.tex}
-                    \input{PathFromSubdocTo/MainDocument.tex}</pre>
+  <div class="code"><code>%!TeX program = lualatex<br>
+     %!TeX encoding = UTF-8<br>
+     \def\thisdoc{X&gt;PathFromMainDocTo/Subdoc.tex}<br>
+     \input{PathFromSubdocTo/MainDoc.tex}
+  </code></div>
   <ul><li>
     <p><code>X</code> is one of <code>F M B</code>.
        Letter <code>F</code> means frontmatter, <code>M</code> means mainmatter,
@@ -91,7 +92,7 @@ main document, or (better) in a subfolder relative to the main document.</p>
 <img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
 <p>A sub-document is included in the main document, or in another sub-document, by a simple
 command:</p>
-<pre class="code">\subdoc{PathFromMainDocumentTo/SubdocFilename.tex}</pre>
+<div class="code"><code>\subdoc{PathFromMainDocTo/Subdoc.tex}</code></div>
 <p>You cannot use the same sub-document more than once. This prevents recursion.
 If some content is repeated in your book, use multiple files, with different path/filename.</p>
 
@@ -103,7 +104,7 @@ If some content is repeated in your book, use multiple files, with different pat
 <p>To compile a sub-document, do the same thing that you would do for the main document.
 For example, if the subdocument is <i>subdocs/chapters/chapter-1.tex</i> relative to the
 main document, you would navigate to the <i>subdocs/chapters</i> folder, then command:</p>
-<pre class="code">lualatex chapter-1</pre>
+<div class="code"><code>lualatex chapter-1</code></div>
 <p class="noindent">When you compile a sub-document:</p>
 <ul><li>
   <p>The compiler reads the preamble of the main document, and executes routines

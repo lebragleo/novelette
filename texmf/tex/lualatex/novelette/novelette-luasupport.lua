@@ -44,7 +44,6 @@ nvt.subtitle = '<not provided>'
 nvt.docdate = '<not provided>'
 nvt.now = nvt.now or '' -- Set in novelette.cls as nvt@now, then sent here. Format D:---
 nvt.version = '<not provided>'
-nvt.imageclass = false -- Becomes true when class option [image].
 nvt.lang = 'en'
 nvt.nohyphens = false -- Becomes true if lang requests no hyphenation.
 nvt.pagestyle = 'marcen'
@@ -764,10 +763,6 @@ nvt.classopt = function (s)
   nn = tonumber(n) ; nn = nn / 2
   if math.floor(nn) ~= nn then ok = false ; uneven = true end
   s = string.gsub(s, ' ', '') ; s = s .. ',' ; local v, n
-  if string.find(s, 'image') or string.find(s, 'images') then
-    nvt.imageclass = true ; s = string.gsub(s, 'images', '') ; s = string.gsub(s, 'image', '')
-    tex.sprint('\\begingroup\\makeatletter\\global\\nvt@imageclasstrue\\endgroup')
-  end
   if string.find(s, 'variant=') then
     v, n = string.gsub(s, '.*variant=', '') ; v = string.gsub(v, ',.*', '')
     if n == 1 then
@@ -994,51 +989,38 @@ nvt.setstyle = function (N, s) -- style number, setting
     end
   end
   if ok == true and string.find(s, 'font=') then
---    if nvt.imageclass == true then
------
---    else
-      f, n = string.gsub(s, '.*font=', '') ; f = string.gsub(f, ',.*', '')
-      f = string.gsub(f, ',', '') ; f = string.gsub(f, '"', '')
-      if n == 1 then
-        if string.find(nvt.allfonts, f) then
-          s = string.gsub(s, 'font=' .. f, '') ; s = string.gsub(s, 'font="' .. f .. '"', '')
-          tex.sprint('\\begingroup\\makeatletter\\global\\nvt@use' .. f .. 'true\\endgroup')
-          nvt.stylefont[N] = f ; nvt.usefont[f] = true ; nvt.stylespace[N] = nvt.space[f]
-        end
+    f, n = string.gsub(s, '.*font=', '') ; f = string.gsub(f, ',.*', '')
+    f = string.gsub(f, ',', '') ; f = string.gsub(f, '"', '')
+    if n == 1 then
+      if string.find(nvt.allfonts, f) then
+        s = string.gsub(s, 'font=' .. f, '') ; s = string.gsub(s, 'font="' .. f .. '"', '')
+        tex.sprint('\\begingroup\\makeatletter\\global\\nvt@use' .. f .. 'true\\endgroup')
+        nvt.stylefont[N] = f ; nvt.usefont[f] = true ; nvt.stylespace[N] = nvt.space[f]
       end
     end
---  end
---
-  if ok == true and nvt.imageclass == true and string.find(s, 'gray=') then
------
   end
---
   if ok == true and string.find(s, 'feat=') then -----
     c, n = string.gsub(s, '.*feat="?', '') ; c = string.gsub(c, '"?,.*', '') -----
     c = string.gsub(c, 'title', 'titl')
     if n == 1 then
---      if nvt.imageclass == true then
-      -----
---      else ----- matbe re-do this so same syntax
-        if c == ''  or c == 'none' then
-          nvt.stylecn[N] = 'none' ; s = string.gsub(s, 'feat=none', '')
-          otf = ''
-        elseif c == 'smcp' then
-          nvt.stylecn[N] = 'smcp' ; s = string.gsub(s, 'feat=smcp', '')
-          otf = '+smcp'
-        elseif c == 'onum' then
-          nvt.stylecn[N] = 'onum' ; s = string.gsub(s, 'feat=onum', '')
-          otf = '+onum'
-        elseif c == 'smon' then
-          nvt.stylecn[N] = 'smon' ; s = string.gsub(s, 'feat=smon', '')
-          otf = '+smcp,+onum'
-        elseif c == 'titl' then
-          nvt.stylecn[N] = 'titl' ; s = string.gsub(s, 'feat=titl', '')
-          otf = '+titl'
-        end
-        nvt.styleraw[N] = 'RawFeature={' .. otf .. '}'
+      if c == ''  or c == 'none' then
+        nvt.stylecn[N] = 'none' ; s = string.gsub(s, 'feat=none', '')
+        otf = ''
+      elseif c == 'smcp' then
+        nvt.stylecn[N] = 'smcp' ; s = string.gsub(s, 'feat=smcp', '')
+        otf = '+smcp'
+      elseif c == 'onum' then
+        nvt.stylecn[N] = 'onum' ; s = string.gsub(s, 'feat=onum', '')
+        otf = '+onum'
+      elseif c == 'smon' then
+        nvt.stylecn[N] = 'smon' ; s = string.gsub(s, 'feat=smon', '')
+        otf = '+smcp,+onum'
+      elseif c == 'titl' then
+        nvt.stylecn[N] = 'titl' ; s = string.gsub(s, 'feat=titl', '')
+        otf = '+titl'
       end
---    end
+      nvt.styleraw[N] = 'RawFeature={' .. otf .. '}'
+    end
   end
   s = string.gsub(s, ',', '') ; s = string.gsub(s, '"', '')
   if uneven == true then tex.sprint('\\def\\tmpreturn{-2}')
@@ -1327,12 +1309,12 @@ end, 'miss_chars')
 -- Validate image file:
 function nvt.validateimage (s)
 -----
-  local img = io.open(s, 'rb')
+  local img = pcall(io.open(s, 'rb')) -----
   if img then
     local r = img:read(24) ; local ok = true
     local csb = '' -- comma-separated decimal codes for bytes
     local sep = ''
-    for decbyte,_ in string.bytes(r) do ----- what is the _ is it index number?
+    for decbyte, _ in string.bytes(r) do ----- what is the _ is it index number?
       csb = csb .. sep .. decbyte
       sep = ","
     end
@@ -1909,13 +1891,7 @@ function nvt.trimsize (s)
     nvt.trimtext = s
     s = s .. ',' ; s = string.gsub(s, ' ' ,'')
     local n, m, w, h, wd, ht ; local ok = true
-    if s == '' then
-      if nvt.imageclass == true then
-        s = 'width=3.5in,height=5.75in,'
-      else
-        s = 'width=5.5in,height=8.5in,'
-      end
-    end
+    if s == '' then s = 'width=5.5in,height=8.5in,' end
     w, n = string.gsub(s, '.*width=', '') ; w = string.gsub(w, ',.*', '')
     h, m = string.gsub(s, '.*height=', '') ; h = string.gsub(h, ',.*', '')
     if n ~= 1 or m ~= 1 then ok = false end
@@ -1926,13 +1902,7 @@ function nvt.trimsize (s)
         if not wd or not ht then
           ok = false
         else
-          if wd < 5 or wd > 6 or ht < 7.7 or ht > 9.3 or wd > (ht - 2) then
-            if nvt.imageclass == true then
-              if wd < 3.5 or ht < 5.75 then ok = false end
-            else
-              ok = false
-            end
-          end
+          if wd < 5 or wd > 6 or ht < 7.7 or ht > 9.3 or wd > (ht - 2) then ok = false end
           tex.sprint('\\def\\tmpmetric{0}')
           s = string.gsub(s, 'width=' .. wd .. 'in', '')
           nvt.trimwidth = nvt.inch * wd ; nvt.trimheight = nvt.inch * ht
@@ -1947,13 +1917,7 @@ function nvt.trimsize (s)
           if not wd or not ht then
             ok = false
           else
-            if wd < 126 or wd > 157 or ht < 197 or ht > 235 or wd > (ht - 68) then
-              if nvt.imageclass == true then
-                if wd < 88 or ht < 146 then ok = false end
-              else
-                ok = false
-              end
-            end
+            if wd < 126 or wd > 157 or ht < 197 or ht > 235 or wd > (ht - 68) then ok = false end
           end
           tex.sprint('\\def\\tmpmetric{1}')
           s = string.gsub(s, 'width=' .. wd .. 'mm', '')
@@ -2190,19 +2154,14 @@ end
 
 -- Main font size and side margins are not settings. They are calculated from other settings:
 function nvt.calculatehorizontal ()
-  if nvt.imageclass == true then
-    nvt.minmargin = 0 ; nvt.glue = 0 ; nvt.moreglue = false
-    nvt.header = false ; nvt.footer = false
+  if nvt.metric == 1 then
+    nvt.minmargin = 13*nvt.mm
+    if nvt.trimwidth < 139.7*nvt.mm then nvt.minmargin = 10*nvt.mm end
+    nvt.glue = 3.2*nvt.mm ; if nvt.moreglue == true then nvt.glue = 6.4*nvt.mm end
   else
-    if nvt.metric == 1 then
-      nvt.minmargin = 13*nvt.mm
-      if nvt.trimwidth < 139.7*nvt.mm then nvt.minmargin = 10*nvt.mm end
-      nvt.glue = 3.2*nvt.mm ; if nvt.moreglue == true then nvt.glue = 6.4*nvt.mm end
-    else
-      nvt.minmargin = 0.5*nvt.inch
-      if nvt.trimwidth < 5.5*nvt.inch then nvt.minmargin = 0.375*nvt.inch end
-      nvt.glue = 0.125*nvt.inch ; if nvt.moreglue == true then nvt.glue = 0.25*nvt.inch end
-    end
+    nvt.minmargin = 0.5*nvt.inch
+    if nvt.trimwidth < 5.5*nvt.inch then nvt.minmargin = 0.375*nvt.inch end
+    nvt.glue = 0.125*nvt.inch ; if nvt.moreglue == true then nvt.glue = 0.25*nvt.inch end
   end
   local maxtextwidth = nvt.trimwidth - (2*nvt.minmargin) - nvt.glue
   nvt.textwidth = maxtextwidth
@@ -2211,9 +2170,6 @@ function nvt.calculatehorizontal ()
     nvt.em = 12.05 ; nvt.textwidth = nvt.em*nvt.charperline*0.386
   end
   if nvt.currentmode == 'draft' and nvt.nopageflip == true then -- Split glue strip.
-    nvt.evensidemargin = 0.5*(nvt.trimwidth-nvt.textwidth)
-    nvt.oddsidemargin = 0.5*(nvt.trimwidth-nvt.textwidth)
-  elseif nvt.imageclass == true then -- Split glue strip.
     nvt.evensidemargin = 0.5*(nvt.trimwidth-nvt.textwidth)
     nvt.oddsidemargin = 0.5*(nvt.trimwidth-nvt.textwidth)
   else -- Glue strip alternates, as in print.
@@ -2327,9 +2283,6 @@ nvt.finalize = function (s)
   end
   --
   luatexbase.add_to_callback('wrapup_run', function ()
-  if nvt.currentmode == 'final' and nvt.imageclass == true then
-    table.insert(nvt.sumbuffer, 'CONTINUE_IMAGECLASS\n')
-  end
   table.insert(nvt.sumbuffer, 'File: ' .. tex.jobname .. '.tex. Compiled ' .. nvt.now .. '\n')
   table.insert(nvt.sumbuffer, 'Title: ' .. nvt.title .. '\n')
   table.insert(nvt.sumbuffer, 'Subtitle: ' .. nvt.subtitle .. '\n')

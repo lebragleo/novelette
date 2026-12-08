@@ -33,16 +33,18 @@ one or more small components.</p>
 <h4>Structure of Document Body</h4>
 <p>Between <code>\begin{document}</code> and <code>\end{document</code>, the document body
 will have this general structure:</p>
-<pre class="code">\frontmatter
+<p class="code"><code>
+\frontmatter<br>
+\subdoc{<i>path/filename.tex</i>}<br>
+\subdoc{<i>path/filename.tex</i>}<br>
+\mainmatter<br>
+\subdoc{<i>path/filename.tex</i>}<br>
+\subdoc{<i>path/filename.tex</i>}<br>
+\subdoc{<i>path/filename.tex</i>}<br>
+\subdoc{<i>path/filename.tex</i>}<br>
+\backmatter<br>
 \subdoc{<i>path/filename.tex</i>}
-\subdoc{<i>path/filename.tex</i>}
-\mainmatter
-\subdoc{<i>path/filename.tex</i>}
-\subdoc{<i>path/filename.tex</i>}
-\subdoc{<i>path/filename.tex</i>}
-\subdoc{<i>path/filename.tex</i>}
-\backmatter
-\subdoc{<i>path/filename.tex</i>}</pre>
+</code></p>
 
 
 <h4>Front, Main, and Back Matter</h4>

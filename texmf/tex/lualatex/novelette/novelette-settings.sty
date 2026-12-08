@@ -159,11 +159,6 @@
     \batchmode \read-1 to \sorry
   \fi
 }%%
-\ifnvt@imageclass
-  \DeclareDocumentCommand\mode{m}{%%
-    \typeout{Info: \string\mode\space is ignored with class option [image].}
-  }%%
-\fi
 \@onlypreamble\mode
 %%
 
@@ -201,11 +196,7 @@
       \spix H must exceed W by a certain amount. See Novelette docs for info.}%%
   \fi
 }%%
-\ifnvt@imageclass
-  \trimsize{width=3.5in,height=5.75in} %% Default: page size = smallest textblock.
-\else
-  \trimsize{width=5.5in,height=8.5in} %% Default for book text.
-\fi
+\trimsize{width=5.5in,height=8.5in} %% Default for book text.
 \directlua{nvt.didtrimsize=0}
 \@onlypreamble\trimsize
 %%
@@ -233,11 +224,7 @@
       \spix Range 62-70. Automatically adjusts em size or textwidth.}%%
   \fi
 }%%
-\ifnvt@imageclass
-  \layout{lines=35,pagestyle=split,glue=wide,cpl=62} %% Default, smallest textblock.
-\else
-  \layout{lines=35,pagestyle=margin,glue=normal,cpl=66} %% Default for book text.
-\fi
+\layout{lines=35,pagestyle=margin,glue=normal,cpl=66} %% Default for book text.
 \directlua{nvt.didlayout=0}
 \@onlypreamble\layout
 %%
@@ -273,12 +260,6 @@
     \directlua{nvt.adderr('Bad \\pdfx.')}
   \fi
 }%%
-\ifnvt@imageclass
-  \def\nvt@oi{off}\nvt@pdfxfalse
-  \DeclareDocumentCommand\pdfx{m}{%%
-    \typeout{Info: \string\pdfx\space is ignored with class option [image].}
-  }%%
-\fi
 \@onlypreamble\pdfx
 %%
 
@@ -345,12 +326,6 @@
   \fi%%
   \nvt@didvrheadtexttrue%%
 }%%
-\ifnvt@imageclass
-  \vrheadtext{}{}
-  \DeclareDocumentCommand\vrheadtext{O{}mm}{%%
-    \typeout{Info: \string\vrheadtext\space is ignored with class option [image].}
-  }%%
-\fi
 %%
 
 
@@ -460,11 +435,6 @@
   \fi
 }%%
 \footnotestyle{indent=near} %% Default.
-\ifnvt@imageclass
-  \DeclareDocumentCommand\footnotestyle{m}{%%
-    \typeout{Info: \string\footnotestyle\space is ignored with class option  [image].}
-  }%%
-\fi
 \directlua{nvt.didfootnotestyle=0}
 %%
 \@onlypreamble\headstyle
@@ -537,15 +507,9 @@
       \spix If you \string\disable{guide}, it over-rides this value.}%%
     \directlua{nvt.adderr('Bad \\enable.)}
   \fi
-  \ifnvt@imageclass
-    \DeclareDocumentCommand\enable{m}{%%
-      \typeout{Info: \string\enable\space is ignored with class option [image].}
-    }%%
-  \else
-    \ifnum\tmpbritq=1\relax\global\nvt@britqtrue\fi
-    \ifnum\tmpxmp=1\relax\global\nvt@xmptrue\fi
-    \ifnum\tmphasguide=1\relax\global\nvt@hasguidetrue\xdef\nvt@guideline{\tmpguideline}\fi
-  \fi
+  \ifnum\tmpbritq=1\relax\global\nvt@britqtrue\fi
+  \ifnum\tmpxmp=1\relax\global\nvt@xmptrue\fi
+  \ifnum\tmphasguide=1\relax\global\nvt@hasguidetrue\xdef\nvt@guideline{\tmpguideline}\fi
   \endgroup
 }%%
 \@onlypreamble\enable
@@ -588,12 +552,6 @@
   \ifnum\tmpnometasub=1\relax\global\nvt@nometasubtrue\fi
   \ifnum\tmpnoguide=1\relax\global\nvt@noguidetrue\fi
 }%%
-\ifnvt@imageclass
-  \disable{renumber,pageflip,autodeco,metasub,guide}
-  \DeclareDocumentCommand\disable{m}{%%
-    \typeout{Info: \string\disable\space is ignored with class option [image].}
-  }%%
-\fi
 \@onlypreamble\disable
 %%
 
@@ -621,11 +579,6 @@
   \endgroup
   \global\nvt@didexaminetrue
 }%%
-\ifnvt@imageclass
-  \DeclareDocumentCommand\examine{m}{%%
-    \typeout{Info: \string\examine\space is ignored with class option [image].}
-  }%%
-\fi
 \@onlypreamble\examine
 %%
 
@@ -650,12 +603,6 @@
       \spii 4 -> Adds 1-4 blank. Final page is blank verso (divisible by 4).}%%
   \fi
 }%%
-\ifnvt@imageclass
-  \endpdf{0}
-  \DeclareDocumentCommand\endpdf{m}{%%
-    \typeout{Info: \string\endpdf\space is ignored with class option [image].}
-  }%%
-\fi
 \@onlypreamble\endpdf
 %%
 

@@ -35,6 +35,37 @@
 These notes are for future maintainers and developers, who know what they are doing.</p>
 
 
+
+
+<p>Lua: <code>sprint('\\def\\tmpreturn{' .. <i>integer</i> .. '}')</code></p>
+<p>When Novelette requests something from one of its Lua functions, the function will
+tell LaTeX whether or not the request succeeded. Then LaTeX decides what to do about that.</p>
+<p>The information is transferred by Lua <code>sprint</code>, defining a LaTeX variable
+<code>\tmpreturn</code>, which is always an integer. Values 1 or greater indicate success.
+Values 0 or negative indicate failure, and will result in an error or warning.</p>
+<p>Values other than 0 and 1 are used for special cases, where the code is branched depending
+on the kind of success, or the kind of failure.</p>
+
+
+
+<p>Class option: <code>[variant=<i>value</i>]</code></p>
+<p>Variable <code>\nvt@clsvar</code> is empty by default. When you use this class option,
+it becomes the <i>value</i> you provide.</p>
+<p>The <code><i>value</i></code> may be an ASCII alphanumeric string, without spaces.
+It should be something distinctive, identifying the variant as <i>your</i> variant,
+to avoid clashes with variants created by other developers.</p>
+<p>Novelette's original repository code does not test the variant. You may fork your developer
+code like this:</p>
+<p><code>\def\tmptest{Dorf28k}\ifx\nvt@clsvar\tmptest<br>
+<i>your code</i><br>
+\else
+<i>not your code</i><br>
+\fi</code></p>
+
+
+
+
+
 <p><a id="noexpl3"></a>&nbsp;</p>
 <h4 class="section">No Expl3 Syntax ?</h4>
 <h4 class="link"><a href="#top">
@@ -111,7 +142,7 @@ But he did not write murder mysteries. He did read them, so if I were you, I'd s
    Glyph decomposition.
    This converts some multi-character glyphs (such as <code>IJ</code>) into their individual
    characters. That provides better tracking.</p>
-<li></li>
+</li><li>
 smcp
 c2sc
 rlig Resolves triple quotes
@@ -125,7 +156,6 @@ unic bad meta characters
 cv01 footnote markers
 cv02 ???
 
-</li></ul>
 </li><li>
 
   <p><code>cvNN</code> is used for <code>\init</code> characters, if the glyph needs a short
