@@ -1,7 +1,7 @@
 -- This is file 'novelette-luasupport.lua', part of Novelette document class.
 
 -- For Copyright and License, see accompanying file 'novelette.cls'.
--- File version: 2026-08-20.
+-- File version: 2026-12-08.
 -- Namespace: nvt prefix.
 
 -- Instead of using elaborate LaTeX macros to parse settings, Novelette takes each setting,
@@ -91,15 +91,15 @@ nvt.thisissubdoc = false -- Becomes true when compiling only subdoc files.
 nvt.preamble = true -- Becomes false AtBeginDocument.
 nvt.didyada = false -- Becomes true if \yada used.
 nvt.guide = 0 -- Becomes nonzero if guide enabled.
-nvt.allfonts = 'main,dark,heavy,black,thick,thin,light,gero,plas,icel'
+nvt.allfonts = 'main,dark,heavy,black,thick,thin,light,strong,gero,plas,icel'
 nvt.usefont = {}
 nvt.usefont['main'] = true ; nvt.usefont['dark'] = false ; nvt.usefont['heavy'] = false
-nvt.usefont['black'] = false ; nvt.usefont['thick'] = false
+nvt.usefont['black'] = false ; nvt.usefont['thick'] = false ; nvt.usefont['strong'] = false
 nvt.usefont['thin'] = false ; nvt.usefont['gero'] = false
 nvt.usefont['plas'] = false ; nvt.usefont['light'] = false ; nvt.usefont['icel'] = false
 nvt.space = {} -- em width of space character in font
-nvt.space['main'] = 0.21 ; nvt.space['dark'] = 0.21 ; nvt.space['heavy'] = 0.24
-nvt.space['black'] = 0.3 ; nvt.space['thick'] = 0.24
+nvt.space['main'] = 0.21 ; nvt.space['dark'] = 0.24 ; nvt.space['heavy'] = 0.24
+nvt.space['black'] = 0.3 ; nvt.space['thick'] = 0.24 ; nvt.space['strong'] = 0.21
 nvt.space['thin'] = 0.24 ; nvt.space['gero'] = 0.238
 nvt.space['plas'] = 0.426 ; nvt.space['light'] = 0.21 ; nvt.space['icel'] = 0.26
 nvt.headfont = 'main'
@@ -196,7 +196,7 @@ nvt.addfontsub = function ()
   fonts.handlers.otf.addfeature{
     name = "nvts", type = "substitution", features = everywhere,
     data = {
-      [0x0022] = 0x00B8, [0x0027] = 0x2019, [0x0060] = 0x2018,
+      [0x007E] = 0x202F, [0x0022] = 0xEE22, [0x0027] = 0x2019, [0x0060] = 0x2018,
     },
     flags = noflags, prepend = true,
   }
@@ -799,10 +799,10 @@ nvt.get_page_glyphs = function (h,n)
     if t.id == HLIST or t.id == VLIST then nvt.get_page_glyphs(t.list,n+1) end
     if t.id == GLYPH then
       if t.char == 43981 or t.char == 983040 or t.char == 65533 then
-        nvt.notdef = nvt.notdef + 1
-      elseif t.char == 184 then -- cedilla is stand-in for "
-        texio.write_nl('! Warning: quotedbl or stand-alone cedilla' .. p .. '\n')
-        nvt.qq = nvt.qq + 1
+        nvt.notdef = nvt.notdef + 1 ; nvt.good = false
+      elseif t.char == 60962 then -- Private use U+EE22 stand-in for "
+        texio.write_nl('! Warning: ambiguous quotedbl' .. p .. '\n')
+        nvt.qq = nvt.qq + 1 ; nvt.good = false
       elseif t.char ==  65532 then
         texio.write_nl('! Warning: \\todo symbol' .. p .. '\n')
         nvt.todo = nvt.todo + 1 ; nvt.good = false

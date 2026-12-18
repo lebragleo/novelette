@@ -67,7 +67,7 @@
 %%
 
 \NeedsTeXFormat{LaTeX2e}[2025/01/01] %% Requires TeX 2025 or later.
-\ProvidesClass{novelette}[2026/08/20 v0.1.3^^JLuaLaTeX document class, original popular fiction.]
+\ProvidesClass{novelette}[2026/12/08 v0.1.4^^JLuaLaTeX document class, original popular fiction.]
 
 %% OVERVIEW:
 %%   Novelette is intended for one thing only: original popular fiction, printed. What that means:
@@ -188,17 +188,19 @@
 \newif\ifnvt@didmaintext %% True when \maintext appears, until next component.
 \newif\ifnvt@allowinit %% \init is ineffective, unless this is true.
 \newif\ifnvt@incomponent %% True within component environment.
-\newif\ifnvt@usemain\nvt@usemaintrue %% Always true.
-\newif\ifnvt@usedark %% Refers to font; also following lines:
-%% Become true if \setstyleN uses the Novelette font:
-\newif\ifnvt@usethick
-\newif\ifnvt@useheavy
-\newif\ifnvt@useblack
-\newif\ifnvt@usethin
-\newif\ifnvt@usegero
-\newif\ifnvt@useplas
-\newif\ifnvt@uselight
-\newif\ifnvt@useicel
+%% True when font is loaded in Preamble by \setstyleN, \headstyle, or \scenestyle:
+\newif\ifnvt@usemain\nvt@usemaintrue %% Serif12 and Serif10, Reagular and Italic. Always true.
+\newif\ifnvt@uselight\nvt@uselighttrue %% Serif Light. Always true.
+\newif\ifnvt@usemedium\nvt@usemediumtrue %% Serif Medium. Always true.
+\newif\ifnvt@usedark %% Sans Dark.
+\newif\ifnvt@usethick %% Sans Thick.
+\newif\ifnvt@useheavy %% Sans Heavy.
+\newif\ifnvt@useblack %% Sans Black.
+\newif\ifnvt@usewide %% Sans Wide.
+\newif\ifnvt@usethin %% Deco Thin.
+\newif\ifnvt@usegero %% Deco Gero.
+\newif\ifnvt@useplas %% Deco Plas.
+\newif\ifnvt@useicel %% Deco Icel.
 %% Become true by \enable:
 \newif\ifnvt@britq
 \newif\ifnvt@xmp
@@ -362,6 +364,24 @@
   }%%
   %% catcodes for \ { } % are unchanged. The ~ is redefined in novelette-fonts.sty.
   \catcode`\#=12\relax%% No longer a macro argument number.
+
+
+%% Re-define \, to be narrow nobreak space, and re-define ~ to be narrow nobreak space:
+\protected\edef~{%%
+%%  \ifnvt@real%%
+    \textasciitilde%%
+%%  \else%%
+%%    \noexpand%%
+%%    \ifincsname%%
+%%      \noexpand\expandafter\string~%%
+%%      \noexpand\else\noexpand\expandafter\noexpand\,\noexpand%%
+%%    \fi%%
+%%  \fi%%
+}%%
+%%
+
+
+
   %% NoveletteSerif12-Regular font feature 'unic' substitutes an over-sized character for any
   %% that is not in the allowed metadata set. The metadata is boxed, and the box is measured:
   \typeout{Info: Now creating test page (will be discarded).}%% Checks your metadata text.
@@ -411,6 +431,8 @@
   \else
     \typeout{Info: Now beginning the document body.^^J}
   \fi
+  \let~\undefined
+  \catcode`\~=12
   \nvt@maybestopnow
 }%%
 %%

@@ -2,7 +2,7 @@
 %% For Copyright and License, see accompaning file 'novelette.cls'.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{novelette-effects}[2026-08-20 Text Effects]
+\ProvidesPackage{novelette-effects}[2026-12-08 Text Effects]
 
 
 %% OVERVIEW:
@@ -799,14 +799,15 @@
 %%   This format (or one like it) is actually used in some well-known popular nonfiction.
 %% Each endnote writes its page number (italic or arabic) at left margin, then block-indents
 %% the excerpt and note. The excerpt is a few words of main text, so the reader can locate it
-%% on its page. Novelette places the excerpt in angle brackets. followed by colon. After that,
-%% you write the note. If multi-paragraph, indented as usual.
+%% on its page. Novelette places the excerpt in medium font, followed by colon. After that,
+%% you write the note. If multi-paragraph, indented as usual. Exceprt and note are small size.
 \DeclareDocumentCommand\endnote{mm+m}{%% {bookpage}{excerpt}{note}
   \begingroup\nvt@inendnotetrue%%
   \ifnvt@inbackmatter%%
     \begin{block}[2/0,size=small]%%
-    \strut\hspace{-2\nvt@parindent}\makebox[2\nvt@parindent][r]{#1\space\space}%%
-    {\char"2329}#2{\char"232A}\,:\space\,{#3}%%
+    \strut\hspace{-2\nvt@parindent}%%
+    \makebox[2\nvt@parindent][r]{\nvt@aff{RawFeature=+cv10}#1\space\space}%%
+    {\nvt@medium\nvt@aff{Scale=.875,FakeStretch=1.06}{#2\,:}}\space{#3}%%
     \end{block}%%
   \else%%
     \nvt@err{Command \string\endnote\space may only be used after \string\backmatter.}%%

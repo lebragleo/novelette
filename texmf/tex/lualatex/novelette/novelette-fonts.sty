@@ -2,7 +2,7 @@
 %% For Copyright and License, see accompaning file 'novelette.cls'.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{novelette-fonts}[2026-08-20 Novelette Font Loader]
+\ProvidesPackage{novelette-fonts}[2026-12-08 Novelette Font Definitions]
 
 %% This file is not loaded until AtBeginDocument, after Preamble has been processed.
 
@@ -151,8 +151,8 @@
 
 %% Small text, for footnotes and some block environments:
 %%   Novelette does not honor standard LaTeX font size commands, such as \small.
-%% Reduced-size text may only be used in footnotes (required there), and in the block environment
-%% when the block is in a display zone, and the [small] option is set.
+%% Reduced-size text may only be used in footnotes and endnotes (required there), and in the
+%% block environment when the block is in a display zone, and the [small] option is set.
 %%   The NoveletteSerif10 fonts are designed to be stylistically compatible with NoveletteSerif12,
 %% at Scale=.875. They are loaded that way. This method ensures that variations in main font size,
 %% due to different layouts, are proportionately followed at small size.
@@ -171,33 +171,32 @@
 
 
 %% These fonts are only used in certain locations.
-%% They do not need expansion or protrusion. The macros that use them, kern the text with uni200D.
+\nvt@newfontface\nvt@light{NoveletteSerif-Light}
+\def\nvt@lightprot{}%% Local protrusion when using \nvt@light.
+\nvt@newfontface\nvt@medium{NoveletteSerif-Medium}
+\def\nvt@mediumprot{}%% Local protrusion when using \nvt@medium.
 \ifnvt@usedark\nvt@newfontface\nvt@dark{NoveletteSans-Dark}\fi
-\def\nvt@darkprot{} %% Does not need protrusion.
+\def\nvt@darkprot{}
 \ifnvt@usethick\nvt@newfontface\nvt@thick{NoveletteSans-Thick}\fi
 \def\nvt@thickprot{}
 \ifnvt@useheavy\nvt@newfontface\nvt@heavy{NoveletteSans-Heavy}\fi
 \def\nvt@heavyprot{}
 \ifnvt@useblack\nvt@newfontface\nvt@black{NoveletteSans-Black}\fi
 \def\nvt@blackprot{}
+\ifnvt@usewide\nvt@newfontface\nvt@wide{NoveletteSans-Wide}\fi
+\def\nvt@wideprot{}
 \ifnvt@usethin\nvt@newfontface\nvt@thin{NoveletteDeco-Thin}\fi
 \def\nvt@thinprot{}
 \ifnvt@useplas\nvt@newfontface\nvt@plas{NoveletteDeco-Plas}\fi
 \def\nvt@plasprot{}
 \ifnvt@useicel\nvt@newfontface\nvt@icel{NoveletteDeco-Icel}\fi
 \def\nvt@icelprot{}
-%%
 \ifnvt@usegero\nvt@newfontface\nvt@gero{NoveletteDeco-Gero}\fi
 \def\nvt@geroprot{%% Local protrusion when using \nvt@gero.
   \rpcode\the\font 102=-17\relax%% f
   \lpcode\the\font 106=-101\relax%% j
   \rpcode\the\font 383=-17\relax%% longs
   \lpcode\the\font 567=-101\relax%% dotlessj
-}%%
-\ifnvt@uselight\nvt@newfontface\nvt@light{NoveletteDeco-Light}\fi
-%%
-\def\nvt@lightprot{%% Local protrusion when using \nvt@light.
-  %%\rpcode\the\font 102=-40\relax%%
 }%%
 %%
 \def\setmathfont{\nvt@fatal{EEEK! You cannot \string\setmathfont. Novelette cannot do math.}}
@@ -315,9 +314,6 @@
 
 %% Other corrections:
 \def\@enc@info#1{} %% Silence unnecessary info.
-\DeclareUnicodeCommand\textquotesingle{{\char"FF07}}
-\DeclareUnicodeCommand\textasciigrave{{\char"FF40}}
-\DeclareUnicodeCommand\textquotedbl{{\char"FF02}}
 \DeclareUnicodeCommand{\textnonbreakinghyphen}{{\char"2011}}
 \DeclareUnicodeCommand{\textfiguredash}{{\char"2012}}
 \DeclareUnicodeCommand{\texthorizontalbar}{{\char"2015}}
@@ -349,17 +345,6 @@
 %%
 
 
-\begingroup%%
-\catcode`\^=7 \catcode30=12 \catcode`\!=12%%
-\expandafter\endgroup%%
-\chardef\tmpcatcode=\catcode`\~%%
-\catcode`\~=\active%%
-  \catcode`¸=\active%%
-  \begingroup\lccode`\~=`¸%%
-  \lowercase{\endgroup\protected\def~}{{\normalfont"}}%%
-\catcode`\~=\tmpcatcode%%
-
-
 %%
 \DeclareDocumentCommand\real{+m}{%%
   \begingroup\nvt@realtrue\nvt@aff{RawFeature={-nvts,-nvtl}}{#1}\endgroup%%
@@ -367,22 +352,10 @@
 %%
 
 
-%% Novelette re-defines some spacing macros, so that the actual character is inserted.
-%% This allows fonts to internally kern against these characters. They are still glue,
-%% but only stretch as characters stretch, not as spaces stretch.
-
-
-%% Re-define \, to be narrow nobreak space, and re-define ~ to be narrow nobreak space:
-\def\,{\leavevmode\nobreak\hspace{.12em plus .06em minus .1em}}
-\protected\edef~{%%
-  \noexpand\ifincsname\noexpand\expandafter\string~%%
-  \noexpand\else\noexpand\expandafter\noexpand\,\noexpand\fi%%
-}%%
 %%
-
-
-\def\:{\leavevmode\nobreak\hspace{.12em plus .06em minus .1em}}
-\def\;{\leavevmode\nobreak\hspace{.12em plus .06em minus .1em}}
+\def\,{\leavevmode\nobreak\hspace{.12em plus .04em minus .02em}} %% Nonbreaking narrow space.
+\def\:{\leavevmode\nobreak\hspace{.18em plus .06em minus .02em}} %% Nonbreaking medium space.
+\def\;{\leavevmode\nobreak\hspace{.24em plus .06em minus .02em}} %% Nonbreaking full space.
 \def\numero{{\char"2116}}
 \def\agus{{\char"204A}} %% Tironian et
 \def\onequarter{{\char"00BC}}
@@ -394,6 +367,7 @@
 \def\deg{{\char"00B0}}\let\degree\deg
 \def\min{{\char"2032}}\let\minute\min\let\prime\min
 \def\sec{{\char"2033}}\let\second\sec
+%% Novelette does not do math, so simplify some macro names:
 \let\bracketleft\textbracketleft
 \let\leftbracket\textbracketleft
 \let\bracketright\textbracketright
@@ -403,7 +377,8 @@
 \let\braceright\textbraceright
 \let\rightbrace\textbraceright
 \let\tilde\textasciitilde
-\let\circumflex\textasciicircumflex
+\let\backslash\textbackslash
+\let\circumflex\textasciicircum
 \let\grave\textasciigrave
 \let\acute\textasciiacute
 \let\quotedbl\textquotedbl
