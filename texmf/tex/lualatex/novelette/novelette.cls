@@ -67,7 +67,7 @@
 %%
 
 \NeedsTeXFormat{LaTeX2e}[2025/01/01] %% Requires TeX 2025 or later.
-\ProvidesClass{novelette}[2026/12/08 v0.1.4^^JLuaLaTeX document class, original popular fiction.]
+\ProvidesClass{novelette}[2026/12/21 v0.1.6^^JLuaLaTeX document class, original popular fiction.]
 
 %% OVERVIEW:
 %%   Novelette is intended for one thing only: original popular fiction, printed. What that means:
@@ -157,10 +157,9 @@
 \newif\ifnvt@moreglue %% Becomes true if \layout{glue=wide}.
 \newif\ifnvt@pdfx\nvt@pdfxtrue %% Default true, means PDF/X-1a:2001 with FOGRA39 Output Intent.
 \newif\ifnvt@didvrheadtext %% Becomes true when \vrheadtext set.
-\newif\ifnvt@allowvrchange %% True if local changes to header text allowed.
 \newif\ifnvt@nohyphenate %% True when \lang is a no-hyphen choice. Default en, but ignores it.
 \newif\ifnvt@genericen\nvt@genericentrue %% Becomes false if valid \lang other than {en}.
-\newif\ifnvt@examine\newif\ifnvt@didexamine %% For \examine.
+\newif\ifnvt@examine %% For \examine.
 \newif\ifnvt@didprint %% Becomes true when all printable material has been printed.
 \newif\ifnvt@headimagelecture %% Prevents repeated messages when \image in page header.
 \newif\ifnvt@didyada %% True if \yada used.
@@ -329,7 +328,8 @@
     \def\pagecolor{\nvt@nocolorcmd{\string\pagecolor}}
     \def\definecolor{\nvt@nocolorcmd{\string\definecolor}}
   \fi
-  \ifnvt@didvrheadtext\else\gdef\nvt@versohead{\theauthor}\gdef\nvt@rectohead{\thetitle}\fi
+  \ifnvt@didvrheadtext\def\tmpok{1}\else\def\tmpok{0}\fi
+  \ifnum\tmpok=0\relax\vrheadtext{\thetitle}{\theauthor}\fi
   \def\input#1{} %% Disabled.
 }%%
 %%
@@ -353,7 +353,10 @@
   \def\){{\char"0029}}
   \def\[{{\char"005B}}
   \def\]{{\char"005D}}
-  \def\ensuremath#1{\nvt@warn{\string\ensuremath\space undefined in Novelette.}#1}%%
+  \def\ensuremath#1{%%
+    \nvt@warn{\string\ensuremath\space undefined in Novelette.}#1%%
+    \directlua{nvt.addwarn('Cannot use \\ensuremath in Novelette.')}%%
+  }%%
   \catcode`\&=12\relax%% The purpose of a table is to wine & dine & have a good time.
   \catcode`\^=12\relax%% No superscripts. Another method is used for footnote markers.
   \def\nvt{%% Note: LaTeX automatically sets @ to catcode 12, immediately after \documentclass.
@@ -362,26 +365,8 @@
       \spii in a location where the @ character has the wrong catcode.^^J%%
       \spii Or, you attempted to define \string\nvt\space in your own code.}%%
   }%%
-  %% catcodes for \ { } % are unchanged. The ~ is redefined in novelette-fonts.sty.
+  %% catcodes for \ { } % are unchanged.
   \catcode`\#=12\relax%% No longer a macro argument number.
-
-
-%% Re-define \, to be narrow nobreak space, and re-define ~ to be narrow nobreak space:
-\protected\edef~{%%
-%%  \ifnvt@real%%
-    \textasciitilde%%
-%%  \else%%
-%%    \noexpand%%
-%%    \ifincsname%%
-%%      \noexpand\expandafter\string~%%
-%%      \noexpand\else\noexpand\expandafter\noexpand\,\noexpand%%
-%%    \fi%%
-%%  \fi%%
-}%%
-%%
-
-
-
   %% NoveletteSerif12-Regular font feature 'unic' substitutes an over-sized character for any
   %% that is not in the allowed metadata set. The metadata is boxed, and the box is measured:
   \typeout{Info: Now creating test page (will be discarded).}%% Checks your metadata text.
@@ -431,6 +416,10 @@
   \else
     \typeout{Info: Now beginning the document body.^^J}
   \fi
+  %% In novelette-fonts.sty, a custom font feature (using Lua) substitutes the nonbreaking
+  %% narrow space (U+202F) for asciitilde. This character is in all Novelette fonts.
+  %% \real{~} produces asciitilde. So, ~ is not an active character, except perhaps
+  %% locally in a group, for the lowercase trick.
   \let~\undefined
   \catcode`\~=12
   \nvt@maybestopnow

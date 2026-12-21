@@ -1,18 +1,15 @@
 
 
 
-
-
-
 How Do I ... ?
 
 Create Chapters. Novelette has no command that is specifically intended for chapters.
 Intead, each chapter is just a component like any other.
 
-Insert Lorem Ipsum Text. Novelette command \yada{n} does it. If \yada{0} and \yada{}
+Insert Lorem Ipsum Text. Novelette command \yada{n} does it. \yada{0} and \yada{}
 create a very short dummy sentence, which will always fit on one line. \yada{1} through
-\yada{9} (max 9) create increasingly larger paragraphs. The dummy text is not genuine
-Lorem Ipsum, it is random Latin-like gibberish that changes each time.
+\yada{9} (integer, max 9) create increasingly larger paragraphs. The dummy text is not genuine
+Lorem Ipsum; it is random Latin-like gibberish that changes each time.
 
 Underline text. Novelette has no \underline command. If you use \styleN[option]{text}
 with appropriate option, the you may print lines under and/or over that text. The effect
@@ -33,8 +30,8 @@ where you might flip pages back and forth. Although images may (usually) float, 
 "float pages" that accumulate them, and no full-page floats. If you need an image to stand
 by itself on a page, put it in a single-page component between other components.
 
-Automated Chapter and Scene Numbers. Since some writers use Roman numerals, and other
-speel out the numbers, that would require extensive multilingual support. Bah!
+Automated Chapter and Scene Numbers. Since some writers use Roman numerals, and others
+spell out the numbers, that would require extensive multilingual support. Bah!
 Do it yourself.
 
 Automated Table of Contents. That would require multi-pass compiling, which is likely to
@@ -42,7 +39,7 @@ cause confusion if you work with a separate human editor. You do have an editor,
 
 Convert to Ebook. Since Novelette's structure and commands are non-standard, that would require
 writing software specifically designed to parse your material. Not impossible, but easier
-to do manually, since you would need to redit the results in any case.
+to do manually, since you would need to re-edit the results in any case.
 
 Create Cover Artwork. Any well-designed, attractive cover requires graphics software.
 

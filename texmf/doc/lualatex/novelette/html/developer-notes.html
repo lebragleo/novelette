@@ -26,7 +26,8 @@
 <a href="#pdfx">About PDF/X</a> &nbsp;
 <a href="#lua">So Much Lua</a> &nbsp;
 <a href="#chapters">No Auto TOC</a> &nbsp;
-<a href="#graphics">Only png Images</a>
+<a href="#graphics">Only png Images</a> &nbsp;
+<a href="#honking">Honking Big Dev</a>
 </div>
 
 
@@ -277,6 +278,19 @@ would involve a lot more code and processing time (although it would be necessar
 Novelette did color).</p>
 
 
+<p><a id="honking"></a>&nbsp;</p>
+<h4 class="section">Are You a Honking Big Dev ?</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>If you have developer-level skills, and wish to hack the code (at your own risk!),
+Novelette has a built&#8209;in method for that.</p>
+<p>You may add this line, immediately beneath <code>\documentclass{novelette}</code>:</p>
+<p class="code"><code>\begingroup\makeatletter\global\nvt@honkingbigdevtrue\endgroup</code></p>
+<p class="noindent">Then, anywhere in the various Novelette files, you may branch the code:</p>
+<p class="code"<code>\ifnvt@honkingbigdev<i>\DoThis</i>\else<i>\DoThat</i>\fi</code></p>
+<p class="noindent">Be sure to pay attention regarding whether nayhting needs to be global
+or local.</p>
+<p>If you are unsure of this, then <i>don't do it.</i></p>
 
 
 <h4 class="section">&nbsp;</h4>

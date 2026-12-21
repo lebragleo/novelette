@@ -2,7 +2,7 @@
 %% For Copyright and License, see accompaning file 'novelette.cls'.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{novelette-components}[2026-12-08 Component Environment]
+\ProvidesPackage{novelette-components}[2026-12-21 Component Environment]
 
 
 %% OVERVIEW:
@@ -46,11 +46,13 @@
   \edef\tmppp{\fpeval{\nvt@compstart=\tmpexpect}}%% Sometimes we expect too much!
   \ifnum\tmppp=1\relax\else%%
     \nvt@warn{No printable material may be placed outside of a component environment.}%%
+    \directlua{nvt.addwarn('Cannot print anything outside component environment.')}%%
   \fi%%
   \global\nvt@didcomponenttrue%%
   \suppressfloats[t]%%
+  \global\nvt@didvrheadtextfalse\directlua{nvt.didvrheadtext=false}%%
+  \gdef\nvt@versohead{\nvt@stdversohead}\gdef\nvt@rectohead{\nvt@stdrectohead}%%
   \begingroup%%
-  \ifnvt@allowvrchange\nvt@didvrheadtextfalse\fi%%
   \nvt@indisplaytrue\nvt@didmaintextfalse\setcounter{footnote}{0}%%
   \ifnvt@inmainmatter%%
     \@nameuse{ps@normal}%%
@@ -61,10 +63,6 @@
   \nvt@getbookpage\edef\tmpbp{\nvt@thispage}%%
   \def\tmplegal{0}\def\tmpsingle{0}\def\tmprecto{0}%%
   \directlua{nvt.component('\luaescapestring{#1}','\luaescapestring{\tmpbp}')}%%
-  \ifnum\tmpreturn=-2\relax
-    \nvt@err{Bad [option] for component. Odd number of double quote characters.}
-    \directlua{nvt.adderr('Bad component [option].')}%%
-  \fi
   \def\tmptest{force}%%
     \ifx\tmpfps\tmptest\nvt@thispagestyle{normal}\fi%%
     \ifx\tmprps\tmptest\@nameuse{ps@normal}\fi%%
@@ -111,6 +109,7 @@
     \spix legal -> Special formats for copyright page. See Novelette docs.}%%
     \directlua{nvt.adderr('Bad component [option].')}%%
   \fi%%
+  \ifnum\tmpreturn>0\relax\directlua{nvt.display=true}\fi%%
   \ifnum\tmplegal=1\relax%%
     \def\maintext{}\setlength\parindent{0pt}%%
     \setlength\parskip{\nvt@bls}\nvt@aff{RawFeature={+ss19}}%%
@@ -151,6 +150,7 @@
     \edef\tmpn{\fpeval{\tmppg = (\nvt@compstart+1)}}%%
     \ifnum\tmpn=0\relax%%
       \nvt@warn{Content of component [single] or [legal] exceeds one page.}%%
+      \directlua{nvt.addwarn('Component [sngle] or [legal] exceeds one page.')}%%
     \fi%%
   \fi%%
   \endgroup%%
@@ -171,9 +171,10 @@
 \ifnvt@honkingbigdev\nvt@allowinittrue\fi %% Developer over-ride. Don't do it.
 \DeclareDocumentCommand\maintext{}{%%
   \par%%
-  \global\nvt@didvrheadtexttrue%%
+  \global\nvt@didvrheadtexttrue\directlua{nvt.didvrheadtext=true}%%
   \ifnvt@didmaintext%%
     \nvt@warn{Duplicate \string\maintext\space in same component. Ignored.}%%
+    \directlua{nvt.addwarn('Duplicate \\maintext in same component.')}%%
   \else%%
     \ifnvt@instyle\def\tmpok{0}\else\def\tmpok{1}\fi%%
     \ifnvt@inscene\def\tmpok{0}\fi%%
@@ -209,7 +210,7 @@
       \directlua{nvt.adderr('\\maintext in wrong location.')}%%
     \fi%%
   \fi%%
-  \global\nvt@indisplayfalse\nvt@didmaintexttrue%%
+  \global\nvt@indisplayfalse\nvt@didmaintexttrue\directlua{nvt.display=false}%%
 }%%
 %%
 

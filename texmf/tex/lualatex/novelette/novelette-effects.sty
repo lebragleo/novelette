@@ -2,7 +2,7 @@
 %% For Copyright and License, see accompaning file 'novelette.cls'.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{novelette-effects}[2026-12-08 Text Effects]
+\ProvidesPackage{novelette-effects}[2026-12-21 Text Effects]
 
 
 %% OVERVIEW:
@@ -15,6 +15,7 @@
 \DeclareDocumentCommand\lipsum{sO{}O{}}{%%
   \nvt@warn{Novelette does not use \string\lipsum. Use \string\yada{} instead.}%%
   \par{\char"FFFD} (no lipsum) {\char"FFFD}\par%%
+  \directlua{nvt.addwarn('Cannot use \\lipsum. Use \\yada instead.')}%%
 }%%
 %% Command \yada{integer} for integer 0-9 provides a paragraph of lipsum-like dummy text.
 %% Value 0 prints just three words, so it will always fit on one line, even in a narrow block.
@@ -25,10 +26,6 @@
   \ifnvt@inheader\def\tmpok{0}\fi%%
   \ifnum\tmpok=1\relax%%
     \def\nvt@yada{\directlua{nvt.dummytext('\luaescapestring{#1}')}}%%
-    \ifnum\tmpreturn=-2\relax
-      \nvt@err{Bad \string\yada. Odd number of double quote characters.}
-      \directlua{nvt.adderr('Bad \\yada.')}%%
-    \fi
     \ifnum\tmpreturn=1\relax%%
       \nvt@yada%%
     \else%%
@@ -176,6 +173,7 @@
     \ifnum\tmpblocksize=-2\relax%%
       \nvt@warn{Block option [size=small] ignored outside display zone or backmatter.}%%
       \def\tmpblocksize{0}%% normal size
+      \directlua{nvt.addwarn('Block option [small] in disallowed location.')}%%
     \fi%%
     \ifnum\tmpreturn=0\relax%%
       \nvt@err{Bad option for block. Unknown settings or bad side margins.^^J%%
@@ -208,11 +206,13 @@
           \edef\tmpbad{\fpeval{(\wd0 < 4*\nvt@parindent) + (\wd0 > \textwidth)}}%%
           \ifnum\tmpbad=1\relax%%
             \nvt@warn{\string\key\space text is too narrow or too wide. Ignored.}%%
+            \directlua{nvt.addwarn('\\key text is too narrow or too wide.')}%%
           \else%%
             \edef\tmphalfkeydiff{\fpeval{(\textwidth-\wd0)/2}pt}%%
           \fi%%
         \else%%
           \nvt@warn{Did not set good \string\key\space before block option [k,R].}%%
+          \directlua{nvt.addwarn('Block option [k,R] not preceded by good \\key text.')}%%
         \fi%%
       \fi%%
       \ifnum\tmpkeyleft=1\relax%% [k/N] or [k/k]
@@ -284,6 +284,7 @@
       \ifnum\tmpbadwidth=1\relax%%
         \nvt@warn{\string\attrib{text} is too wide to fit in block.}%%
         {{\char"FFFD} too wide}%%
+        \directlua{nvt.addwarn('\\attrib text is too wide for its block.')}%%
       \else%%
         \makebox[\nvt@keywidth][r]{#2}%%
       \fi%%
@@ -292,6 +293,7 @@
       \ifnum\tmpbadwidth=1\relax%%
         \nvt@warn{\string\attrib{text} is too wide to fit in block.}%%
         \hfill{{\char"FFFD} too wide}%%
+        \directlua{nvt.addwarn('\\attrib text is too wide for its block.')}%%
       \else%%
         \hfill{#2}%%
       \fi%%
@@ -299,6 +301,7 @@
   \else%%
     \nvt@warn{\string\attrib\space can only be used within block environment.}%%
     {{\char"FFFD}{#2}}%%
+    \directlua{nvt.addwarn('\\attrib can only be used within block.')}%%
   \fi%%
   \par\endgroup%%
 }%%
@@ -393,6 +396,7 @@
       \ifnum\tmpl=1\relax%%
         \nvt@warn{\string\entry\space name is too wide for one line.}%%
         \strut{\char"FFFD}\space\string\entry is too wide.\par%%
+        \directlua{nvt.addwarn('\\entry name is too wide.')}%%
       \else%%
         \ifnum\tmplead=-1\relax\def\tmpleadbox{}\fi%%
         \ifnum\tmplead=0\relax\def\tmpleadbox{\makebox[1.5\nvt@em]{}}\fi%% Digit width = 0.5em.
@@ -435,6 +439,7 @@
   \else%%
     \nvt@warn{Cannot use \string\entry\space outside toc environment.}%%
     \par{\char"FFFD}\space\string\entry\space cannot be used here.\par%%
+    \directlua{nvt.addwarn('\\entry can only be used within toc.')}%%
   \fi%%
 }%%
 %%
@@ -465,6 +470,7 @@
   \else%%
     \nvt@warn{Cannot use \string\subentry\space outside toc environment.}%%
     \par{\char"FFFD}\space\string\subentry\space cannot be used here.\par%%
+    \directlua{nvt.addwarn('\\subentry can only be used within toc.')}%%
   \fi%%
 }%%
 %%
@@ -491,7 +497,7 @@
   \nvt@err{Do not write \string\style{N}[option]{text}.^^J%%
     \spii Write \string\styleN[option]{text} with N=0-9.}%%
   \strut{\char"FFFD} Bad \textbackslash styleN.%%
-  \directlua{nvt.adderr('\\style{N} should be \\styleN.')}%%
+  \directlua{nvt.adderr('\\style{N} should be \\styleN, N=0-9.')}%%
 }%%
 \def\style{\@ifnextchar\bgroup\nvt@badstyle\nvt@stylecmd}
 \DeclareDocumentCommand\nvt@stylecmd{mO{}+m}{%% +m will be re-parsed as m.
@@ -502,25 +508,26 @@
   \def\tmpaspbelow{0pt}\def\tmpbspbelow{0pt}%%
   \directlua{nvt.style('\luaescapestring{#1}','\luaescapestring{#2}')}%%
   \ifnum\tmpreturn=-99\relax%%
-    \nvt@fatal{Cannot use \string\styleN\space in preamble.^^J%%
+    \nvt@err{Cannot use \string\styleN\space in Preamble.^^J%%
       Did you mean \string\setstyleN\space instead (N=0-9) ?}%%
+    \directlua{nvt.adderr('Cannot use \\styleN in Preamble, N=0-9.')}%%
   \fi%%
   \ifnum\tmpreturn=-3\relax%%
     \nvt@err{Bad option for \string\styleN[option]{text}.^^J%%
-      \spii Choices for font, scale, track, align, and case are global,^^J%%
-      \spiv set by \string\setstyleN\space in preamble. No local over-ride.^^J%%
-      \spii Option syntax: [above=A,below=B]^^J%%
-      \spiv A and B begin with integers 0-9. Default 0.^^J%%
+      \spii Choices for font, scale, track, and align are global,^^J%%
+      \spiv set by \string\setstyleN\space in Preamble. No local over-ride.^^J%%
+      \spii Option syntax: [above=A,below=B] for decorative lines.^^J%%
+      \spiv A and B contain integers 0-9. Default 0.^^J%%
       \spvi Value 0 does not draw a line there.^^J%%
       \spvi Values 1-9 draw a line, at increasing width. Range 0.76pt to 6pt.^^J%%
-      \spiv If integer is followed by w then line is full textwidth.^^J%%
-      \spvi Without w the line width and alignment are same as styled text.^^J%%
-      \spiv If integer is followed by u then line prints^^J%%
+      \spiv If A or B contains letter w, then line is full textwidth.^^J%%
+      \spvi Without w the line width and alignment are same as the styled text.^^J%%
+      \spiv If A or B contains letter u, then line prints^^J%%
       \spvi close to the styled text, like underline and/or overline.^^J%%
       \spvi Without u the line is farther away from the styled text.^^J%%
       \spiv You may combine the integer, w, and u, in any order.}%%
     \strut{\char"FFFD} Bad \textbackslash styleN.\nvt@par%%
-    \directlua{nvt.adderr('Bad \\styleN syntax.')}%%
+    \directlua{nvt.adderr('Bad \\styleN option.')}%%
   \fi%%
   \ifnum\tmpreturn=-1\relax%%
     \nvt@err{Commands \string\styleN\space (N=0-9) may only be used within display zones.^^J%%
@@ -532,14 +539,14 @@
     \nvt@err{Bad \string\styleN{text}.^^J%%
       \spii N must be integer 0-9. Not the letter N or n.}%%
     \strut{\char"FFFD} Bad \textbackslash styleN.\par%%
-    \directlua{nvt.adderr('Bad \\styleN syntax.')}%%
+    \directlua{nvt.adderr('Bad \\styleN syntax. N must be integer 0-9.')}%%
   \fi%%
   \ifnum\tmpreturn=1\relax%%
     \par\vspace*{-\nvt@bls}\strut\par%%
     \setlength\parindent{0pt}%%
     \def\tmpstrut{\rule[-\tmpd]{0pt}{\tmph}}%%
     \edef\tmpsp{\fpeval{(\tmpscale*\tmpspace + .02*\tmptrack)*\nvt@em}pt}%%
-    \def\tmpfeat{\nvt@aff{\tmpraw,Scale=\tmpscale,LetterSpace=\tmptrack}}%%
+    \def\tmpfeat{\nvt@aff{Scale=\tmpscale,LetterSpace=\tmptrack}}%%
     \def\par{\nvt@noparthere}\def\\{\nvt@noparthere}\def\linebreak{\nvt@noparthere}%%
     \sbox0{{\tmpfont\tmpfeat\spaceskip=\tmpsp{\char"200D}{#3}{\char"200D}}}%%
     \edef\tmpboxwd{\fpeval{\wd0 > \textwidth}}%%
@@ -584,8 +591,8 @@
 %% \scene command may be useful. This creates a three-line gap between paragraphs. You may
 %% increase the gap by using \blankline above and/or below. After the scene break, the first
 %% paragraph is not indented.
-%%   The default \scene alignment is set in preamble by \scenestyle, or center if unset.
-%% Option [align=A] is for local over-ride (A = left right center).
+%%   The default \scene style is set in Preamble by \scenestyle or its defaults.
+%% The [option] is for local, per-instance over-ride.
 %%   You may use \image within \scene, subject to size limitations.
 %%   Scenes have no automatic numbering. Do it yourself. See the \todo command.
 \DeclareDocumentCommand\scene{O{}+m}{%% +m will be re-parsed as m.
@@ -600,24 +607,28 @@
   \def\tmpsceneleft{\nvt@sceneleft}\def\tmpsceneright{\nvt@sceneright}%%
   \directlua{nvt.scene('\luaescapestring{#1}')}%%
   \ifnum\tmpreturn=-99\relax%%
-    \nvt@fatal{Cannot use \string\scene\space in preamble.^^J%%
+    \nvt@err{Cannot use \string\scene\space in Preamble.^^J%%
       Did you mean \string\scenestyle\space ?}%%
+    \directlua{nvt.adderr('Cannot use \\scene in Preamble.')}%%
   \fi%%
   \ifnum\tmpreturn=0\relax%%
     \nvt@warn{Did not understand \string\scene\space option.^^J%%
-      \spii Only option is [align=A] for local A -> left right center.}%%
+      \spii It uses same syntax as \string\scenestyle.}%%
+    \directlua{nvt.addwarn('Bad \\scene option.')}%%
   \fi%%
   \ifnum\tmpok=1\relax%%
     \nvt@par\vspace*{-\nvt@bls}\strut\nvt@par\vspace{\nvt@bls}%%
-    \def\tmpscale{1.08}%% Read by inline \image. %%%%%
-    \sbox0{\nvt@aff{RawFeature={+titl,+case},Scale=1.08,FakeStretch=.96,LetterSpace=4}%%
+    \edef\tmpscale{\nvt@scenescale}%% Read by inline \image.
+    \nvt@scenefont%%
+    \sbox0{\nvt@aff{Scale=\nvt@scenescale,LetterSpace=\nvt@scenetrack}%%
       {\char"200D}{#2}{\char"200D}}%%
     \edef\tmpwide{\fpeval{\wd0 > 3.5in}}%%
     \ifnum\tmpwide=1\relax%%
       \nvt@warn{\string\scene\space content width exceeds 3.5in. Too wide.}%%
       \sbox0{{\char"FFFD}\space \string\scene\space content is too wide.}%%
+      \directlua{nvt.addwarn('\\scene content is too wide.')}%%
     \fi%%
-    \strut\tmpsceneleft\smash{\raisebox{-.108\nvt@em}{\usebox0}}\tmpsceneright\strut\nvt@par%%
+    \strut\tmpsceneleft\smash{\raisebox{-.28\nvt@em}{\usebox0}}\tmpsceneright\strut\nvt@par%%
   \else%%
     \nvt@err{Command \string\scene\space cannot be nested in itself,^^J%%
       \spii or used in \string\styleN (N=0-9), \string\image, or block environment.^^J%%
@@ -668,7 +679,6 @@
   \ifnvt@instyle\def\tmpok{0}\fi%%
   \ifnvt@inscene\def\tmpok{0}\fi%%
   \begingroup\let\itshape\relax%%
-  \def~{\hspace{.08em}}%%
   \ifnum\tmpok=1\relax%%
     \sbox1{\nvt@aff{RawFeature={-smcp,-c2sc,+cv48},Scale=2.19,FakeStretch=.94}#2}%%
     {\strut\smash{\usebox1}}%%
@@ -678,6 +688,7 @@
     \nvt@warn{\string\init\space only allowed at start of paragraph following ^^J%%
       \spii \string\maintext. Do not use \string\indent, or \string\noindent\space there.}%%
     {#2}{#3}%%
+    \directlua{nvt.addwarn('\\init in disallowed location.')}%%
   \fi%%
   \endgroup%%
   \ifnvt@honkingbigdev\else\global\nvt@allowinitfalse\fi%% Developer over-ride. Don't do it.
@@ -737,6 +748,7 @@
     \nvt@warn{\string\init, or \string\dcap, only allowed at start of paragraph.^^J%%
       \spii Do not use \string\indent, or \string\noindent\space there.}%%
     {#2}%%
+    \directlua{nvt.addwarn('Something precedes \\init or \\dcap at start of paragraph.')}%%
   \fi%%
   {\char"200D}%%
 }%%
@@ -839,8 +851,9 @@
 \DeclareDocumentCommand\textls{O{}+m}{\nvt@nocommand{\string\textls}#2}
 \long\def\underline#1{%%
   \nvt@warn{Novelette has no \string\underline. %%
-    Try \string\style\space or \string\line\space instead.}%%
+    Try \string\styleN[option]\space or \string\line\space instead.}%%
   {#1}%%
+  \directlua{nvt.addwarn('No \\underline. Try \\styleN[option] or \\line instead.')}%%
 }%%
 %%
 

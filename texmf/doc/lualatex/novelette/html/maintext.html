@@ -54,7 +54,7 @@ back mattr.</p>
   <p>Except in <a href="frontmatter.html">front matter</a> and
      <a href="backmatter.html">back matter</a>, images may float.</p>
 </li><li>
-  <p>The <code>\init</code>, <code>\dcap</code>, <code>\scene</code>, and <code>\sceneimage</code>
+  <p>The <code>\init</code>, <code>\dcap</code>, and <code>\scene</code>
      commands are available.</p>
 </li></ul>
 
@@ -225,28 +225,27 @@ with good-looking drop caps. Prefer <code>\init</code>.</p>
 </li><li>
   <p>You may also use <code>\dinkus</code> as the standard scene separator.</p>
 </li><li>
-  <p><code>\scene{<i>text</i>}</code> prints its text with slightly different style than
-     normal main text. The difference is enough to notice, but not enough to be distracting.</p>
+  <p><code>\scene[<i>option</i>]{<i>text</i>}</code> prints its text with different style than
+     normal main text. In most fiction, the difference should be barely noticeable (default).
+     Nonfiction, and some fiction, may prefer more prominent scene text.</p>
   <p>Blank lines are inserted above and below the scene text, to occupy a total of 3 lines.
      However, if the scene break occurs at the top of a page, the upper blank is omitted.</p>
-  <p>The width of the scene text is limited, to less than one full line.</p>
-</li><li>
-  <p><code>\sceneimage{<i>PathTo/filename.png</i>}</code> places a specially-formatted image.
-     See the <a href="graphics.html#scene">graphics page</a> for details.</p>
-  <p>This method is especially well-suited for chapters (or long stories) that consist of
-     distinct episodes.</p>
-  <p>Or, you may use an ordinary <code>\image</code>.</p> 
-</li><li>
+  <p>You may use <code>\image</code> wihin <code>\scene</code>, with or without
+     additional text. See the <a href="graphics.html#dimslinline">graphics page</a>
+     for limitations.</p>
+  <p>The total typeset width of <code>\code</code>, text and/or image, cannot exceeed 3.5in.
+     This is slightly less than full textwidth.</p>
   <p>The <a href="preamble.html#scenestyle"><code>\scenestyle</code></a> setting (in preamble)
-     determines how <code>\scene</code> and <code>\sceneimage</code> are horizontally aligned.
-     Default center. There are no local options.</p>
+     determines how <code>\scene</code> is typeset.</p>
+  <p>The <code>[<i>option</i>]</code> follows the same rules as <code>\scenestyle</code>.
+     It provides a loca, per&#8209;instance over&#8209;ride of the global setting.</p>
 </li><li>
   <p>For larger scene gaps, add <code>\blankine</code> above and/or below.</p>
 </li><li>
-  <p>When you use <code>\blankline</code>, <code>\dinkus</code>, or <code>\sceneimage</code>,
+  <p>When you use <code>\blankline</code>, <code>\dinkus</code>, or <code>\scene</code>,
      the following paragraph is not indented. This is automatic.</p>
-  <p>If you use an ordinary <code>\image</code>, then you must write <code>\noindent</code>
-     at the start of the next paragraph.</p>
+  <p>If you use an ordinary <code>\image</code>, then you may need <code>\noindent</code>
+     at the start of the next paragraph, if it is a new scene.</p>
 </li><li>
   <p><img src="images/warning.svg" style="vertical-align:baseline" height="16" alt="warning"/>
   Scenes are not numbered automatically. If your scenes need numbers, use the placeholder

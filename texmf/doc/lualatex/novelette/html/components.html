@@ -277,23 +277,21 @@ PDF metadata. It is your responsibility to ensure that the information matches.<
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
 <p>Print-on-demand usually insists that the title and author of your book be the same,
-wherever they appear. That includes page headers. They headers will not print on some pages,
+wherever they appear. That includes page headers. They headers will not print on some pages;
 but wherever they print, they will not change from place to place.</p>
 <p>On the other hand, traditional book design, using production-run commercial printing,
-does change page headers. This is especitally true in frontmatter and backmatter. If you need
+does change page headers. This is especially true in frontmatter and backmatter. If you need
 this capability, and you know what you are doing, and your print service allows you to
 change page headers, it is possible:</p>
 <ul><li>
-  <p>The preamble must use the option <code>[local]</code> for its <code>\vrheadtext</code>
-     setting.</p>
+  <p>The <code>\vrheadtext</code> setting, in Preamble, is the global default.</p>
 </li><li>
-  <p>Just after <code>\begin{component}</code>, write:</p>
-  <div class="code"><code>\vrheadtext[local]{<i>new verso</i>}{<i>new recto</i>}</code></div>
+  <p>Just after <code>\begin{component}</code>, you may write:</p>
+  <div class="code"><code>\vrheadtext{<i>new verso</i>}{<i>new recto</i>}</code></div>
   <p>The change is effective only for that component. It reverts to the preamble setting
-     at the next component. Note that default in frontmatter and backmatter is empty header,
-     regardless of the preamble setting.</p>
+     at the next component.</p>
 </li><li>
-  <p>This does not affect whether or not the first page of a component prints the header.</p>
+  <p>This only changes the header texts, it does not change whether or not the texts print.</p>
 </li></ul>
 
 

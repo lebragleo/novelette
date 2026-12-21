@@ -2,7 +2,7 @@
 %% For Copyright and License, see accompaning file 'novelette.cls'.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{novelette-graphics}[2026-12-08 Graphics]
+\ProvidesPackage{novelette-graphics}[2026-12-21 Graphics]
 
 
 %% GRAPHICS:
@@ -48,7 +48,7 @@
     \ifnvt@headimagelecture\else%%
       \nvt@err{Cannot place \string\image\space in page headers.^^J%%
         \spii This message is only sent once, even though it applies to many pages.}%%
-      \directlua{nvt.adderr('\\image in page header.')}%%
+      \directlua{nvt.adderr('Cannot use \\image in page header.')}%%
       \global\nvt@headimagelecturetrue{\upshape\nvt@mainfont{\char"2327}}%%
     \fi%%
     \def\tmpwhere{0}%%
@@ -173,13 +173,16 @@
   \ifnum\tmplines=0\relax%%
     \nvt@err{Paragraph \string\image\space requires [lines=L], integer 1<=L<=(lines per page).}%%
     \def\tmplines{3}%% Placeholder backup. Almost always an incorrect value.
-    \directlua{nvt.adderr(' Paragraph \\image requires option [lines=L].')}%%
+    \directlua{nvt.adderr('Paragraph \\image requires option [lines=L].')}%%
   \fi%%
   \ifnvt@indisplay\def\tmpnfh{1}\else\def\tmpnfh{0}\fi%%
   \ifnvt@infrontmatter\def\tmpnfh{1}\fi%%
   \ifnvt@inbackmatter\def\tmpnfh{1}\fi%%
   \ifnum\tmpfloat=0\relax\def\tmpnfh{0}\fi%%
-  \ifnum\tmpnfh=1\relax\nvt@warn{Ignored float in no-float location.}\def\fps@figure{}\fi%%
+  \ifnum\tmpnfh=1\relax%%
+    \nvt@warn{Ignored float in no-float location.}\def\fps@figure{}%%
+    \directlua{nvt.addwarn('Ignored float in no-float location.')}%%
+  \fi%%
 }%%
 %%
 \def\nvt@imageoptinline{%%
@@ -208,6 +211,7 @@
       \nvt@warn{\string\image\space is too large. Max height=0.3in, max width=textwidth.^^J%%
         \spii File: #1}%%
       {\upshape\nvt@mainfont{\char"2327}}%%
+      \directlua{nvt.addwarn('\\image is too large.')}%%
     \fi%%
   \fi%%
   \ifnum\tmpwhere=2\relax%%
@@ -216,6 +220,7 @@
       \nvt@warn{\string\image\space is too large. Max height=0.3in, max width=textwidth.^^J%%
         \spii File: #1}%%
       {\upshape\nvt@mainfont{\char"2327}}%%
+      \directlua{nvt.warn('\\image is too large.')}%%
     \fi%%
   \fi%%
   \ifnum\tmpwhere=3\relax%%
@@ -225,6 +230,7 @@
       \nvt@warn{\string\image\space is too large.^^J%%
         \spii File: #1^^J%%
         \spii Reduce image width and/or height, or increase [lines=\tmplines] option.}%%
+      \directlua{nvt.warn('\\image is too large.')}%%
       \ifnum\tmpwhere=2\relax\def\tmplabel{oversize image}\fi%%
       \edef\tmpimagewd{\fpeval{0.6*\textwidth}pt}%%
       \edef\tmpimageht{\fpeval{0.84*\nvt@em + (\tmplines-1)*\nvt@bls}pt}%%
@@ -242,7 +248,7 @@
     \edef\tmppad{\fpeval{(.325*\tmpscale*\nvt@em) - (.5*\ht1)}pt}%% Mid-image at mid-Xheight.
     \def\tmplabel{}%%
   \fi%%
-  \ifnum\tmpwhere=2\relax%% %%%%%
+  \ifnum\tmpwhere=2\relax%% \scene. %%%%%
     \edef\imgruleht{\fpeval{\nvt@bls}pt}%%
     \edef\tmppad{\fpeval{(.325*\tmpscale*\nvt@em) - (.5*\ht1)}pt}%% Mid-image at mid-Xheight.
     \def\tmplabel{}%%
@@ -284,6 +290,7 @@
   \ifnum\tmpvalid<1\relax%%
     \nvt@warn{Image file failed validation. See Novelette docs for how to fix.^^J%%
       \spii File: \tmpimagename}%%
+    \directlua{nvt.warn('\\image failed validation.')}%%
     \ifnum\tmpwhere=3\relax\def\tmplabel{failed validation}\fi%%
     \sbox1{{\nvt@gray{8}\rule{\wd0}{\ht0}}}%%
   \fi%%

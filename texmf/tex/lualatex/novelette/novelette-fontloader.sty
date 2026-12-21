@@ -21,7 +21,7 @@
 %% Note that The LaTeX Project is not the maintainer for this file, or its code.
 %%
 
-\ProvidesExplPackage{novelette-fontloader}{2026/12/08}{0.1.4}{Font loader for Novelette}
+\ProvidesExplPackage{novelette-fontloader}{2026/12/21}{0.1.6}{Font loader for Novelette}
 
 \bool_new:N \l__nvt_firsttime_bool
 \bool_new:N \l__nvt_noit_bool %% NoveletteSerif has Italic, but none have Bold or BoldItalic.
@@ -226,6 +226,7 @@
 \long\def\oldstylenums#1{%%
   \nvt@warn{\string\oldstylenums\space undefined~ in~ Novelette.~ Try~ \string\onum{number}.}%%
   {#1}%%
+  \directlua{nvt.warn('No \\oldstylenums. Try \\onum instead.')}
 }%%
 \AddToHook{rmfamily}{ \fontencoding {TU} }
 \AddToHook{sffamily}{ \fontencoding {TU} }

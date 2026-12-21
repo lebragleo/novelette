@@ -52,12 +52,12 @@
 <a href="#trimsize">\trimsize{width=<i>W</i>,height=<i>H</i>}</a><br/>
 <a href="#layout">\layout{lines=<i>L</i>,pagestyle=<i>P</i>,glue=<i>G</i>,cpl=<i>C</i>}</a></br>
 <a href="#styles">\headstyle{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
-   -->deco=<i>D</i>,case=<i>C</i>}</a><br/>
-<a href="#vrhead">\vrheadtext[<i>option</i>]{<i>verso</i>}{<i>recto</i>}</a><br/>
+   -->deco=<i>D</i>}</a><br/>
+<a href="#vrhead">\vrheadtext{<i>verso</i>}{<i>recto</i>}</a><br/>
 % For <i>N</i> = 0 to 9 :<br/>
 <a href="#styles">\setstyle<i>N</i>{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
-   -->align=<i>A</i>,case=<i>C</i>}</a><br/>
-<a href="#styles">\scenestyle{align=<i>A</i>}</a><br/>
+   -->align=<i>A</i>}</a><br/>
+<a href="#styles">\scenestyle{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,align=<i>A</i>}</a><br/>
 <a href="#styles">\footnotestyle{indent=<i>I</i>}</a><br/>
 <a href="#pdfx">\pdfx{<i>choice</i>}</a><br/>
 <a href="#endpdf">\endpdf{<i>choice</i>}</a><br/>
@@ -300,10 +300,11 @@ no class option is used.</p>
 <p>The <code>\layout</code> setting determines whether or not there are page headers
    and/or footers. The <code>\headstyle</code> command determines how they appear. This is
    a global setting with no local over-ride.</p>
-<p><code>\headstyle{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
-   -->deco=<i>D</i>,case=<i>C</i>}</code></p>
+<p><code>\headstyle{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,deco=<i>D</i>}</code></p>
 <ul><li>
-  <p><i>F</i> is a <a href="">font code</a>. Default <code>main</code>.</p>
+  <p><i>F</i> is a <a href="">font code</a>. Default <code>special</code>.</p>
+  <p>Choice <code>special</code> uses the main font, with features carefully selected for this
+     purpose. Many books do it this way. If in doubt, leave it as <code>special</code>.</p>
 </li><li>
   <p><i>S</i> is a decimal number 0.88 - 1. Default <code>0.94</code>.</p>
 </li><li>
@@ -311,35 +312,12 @@ no class option is used.</p>
      Default <code>2</code>.</p>
 </li><li>
   <p><i>D</i> is one of <code>none bar square bullet lozenge</code>.
-     Default varies with font and layout.</p>
-  <p>If layout pagestyle is <code>center</code>,
-     then <code>none</code> is actually a slash.</p>
-</li><li>
-  <p><i>C</i> is one of <code>dflt none titl smcp onum smon</code>.</p>
-  <ul><li>
-    <p>dflt <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       Uppercase and lowercase become titling caps. This is a very popular general-purpose
-       style. Default when font=main, otherwise ignored.</p>
-</li><li>
-    <p>none <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       Does not change letters or numerals. Default when font is not main.</p>
-  </li><li>
-    <p>titl <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       Lowercase letters become titling caps. Ignored unless font=main.</p>
-  </li><li>
-    <p>smcp <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       Lowercase letters become small caps. Ignored unless font=main.</p>
-  </li><li>
-    <p>onum <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       Numerals become oldstyle. Ignored unless font=main.</p>
-   </li><li>
-    <p>smon <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       Combines smcp and onum. Ignored unless font=main.</p>
-  </li></ul>
+     Default varies with font and layout. If layout pagestyle is <code>center</code>,
+     then <code>none</code> is converted to a slash.</p>
 </li></ul>
 <p class="noindent">Although it is not popular nowadays, some books use page headers with
-   the author's name Italic, and the book title Regular. This is only possible if you choose
-   font=main, and <i>do not</i> choose case=dflt or case=titl.</p>
+   the book title Regular, and the author's name Italic. This is only possible if you choose
+   <code>font=main</code>.</p>
 
 
 <p><a id="vrhead"></a>&nbsp;</p>
@@ -347,43 +325,52 @@ no class option is used.</p>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
 <p>If your layout uses page headers, this command sets the text that appears in the
-   verso and recto page headers:</p>
-<p><code>\vrheadtext[<i>option</i>]{<i>verso</i>}{<i>recto</i>}</code></p>
+   verso and recto page headers, wherever the headers print:</p>
+<div class="code"><code>\vrheadtext{<i>verso text</i>}{<i>recto text</i>}</code></div>
 <ul><li>
+  <p>When set in Preamble, <code>\vrheadtext</code> provides the global default. This is
+     recommended.</p>
+</li><li>
+  <p>When set in a component display zone (just after <code>\begin{component}</code>)
+     The <code>\vrheadtext</code> only applies within that component.</p>
+  <p>Print-on-demand strongly discourages (or prohibits) page headers that vary from
+     place to place within the book. This is because the book interior is printed
+     per&#8209;copy, by machines and workers who have not seen your book before, and do not know
+     what it contains. If page headers vary, it creates the impression that different books
+     have been accidentally mingled.</p>
+  <p>On the other hand, a traditional production&#8209;run produces many copies at once,
+     and the expected result is known. In particular, nonfiction and collections often have
+     locally varied page headers.</p>
+  <p>Bottom line: Do not change page headers unless you know what you are doing, and your
+     print service allows it, at your risk.</p>
+</li><li>
   <p>The texts do not include page numbers; those are placed automatically.</p>
 </li><li>
-  <p>Default <code>\vrheadtext{Untitled Document}{Anonymous Author}</code>.</p>
-     <p>If your layout uses page headers, and you do not set these texts to something else,
-     then you cannot proceed to preview or final mode.</p>
+  <p>Global default sets the book title verso, the author recto.</p>
+</li><li>
+  <p>You may use commands such as diacritical codes, <code>\textit</code>, and <code>\smcp</code>.
+     All fonts recognize the same diacritical codes, but only the main font has Italics and
+     oldstyle numerals, and only the non-Italic main font has small caps.</p>
 </li><li>
   <p>The texts are limited to the same characters set used by metadata. If you use any
-     of @ # &amp; they must be escaped by backslash.</p>
-</li><li>
-  <p>If you wish to print either page header in Italics, Use <code>\textit</code> as usual,
-     within <code>\vrheadtext</code>. However, Italics are ignored
-     unless the header font is main, and the header case <i>is not</i> <code>dflt</code>
-     or <code>titl</code>.</p>
+     of <code>@ # &amp;</code> they must be escaped by backslash:
+     <code>\@ \# \&amp;</code>.</p>
 </li></ul>
-<p class="noindent">Print-on-demand normally requires that the book title and author be the same
-   wherever they appear. That includes page headers (except on pages where no header prints).</p>
-<p>Without option, the <code>\vrheadtext</code> is global, and cannot be changed. This is best
-   for most users.</p>
-<p>With option <code>[local]</code>, the verso and/or recto text can be locally changed.
-   See the <a href="components.html">components page</a> for details. That may be useful,
-   but many print-on-demand services will not allow it.</p>
 
 
 <p><a id="styles"></a>&nbsp;</p>
-<h4 class="section">Default \styleN Styles (N=0-9)</h4>
+<h4 class="section">Default \style<i>N</i> Styles (<i>N</i>=0-9)</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p>The <code>\styleN</code> commands (N=0-9) are one way to style text,
-   in <a href="components.html#display">display zones</a>.
-   This sets the default appearance. You may locally over-ride any of these, by
-   per-instance option of the related <code>\styleN</code> command.</p>
-<p><code>\setstyleN{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
-   -->align=<i>A</i>,case=<i>C</i>}</code></p>
+<p>The <a href=""><code>\style<i>N</i></code></a> commands (<i>N</i>=0-9) print text
+   with your choice of font, size, tracking, and alignment. They may only be used in
+   <a href="components.html#display">display zones</a>.</p>
+<p>In Preamble, you may set the global values for each style:</p>
+<div class="code"><code>\setstyle<i>N</i>{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
+   -->align=<i>A</i>}</code></div>
 <ul><li>
+  <p><code><i>N</i></code> is an integer 0-9.</p>
+</li><li>
   <p><code><i>F</i></code> is a <a href="">font code</a>. Default <code>main</code>.</p>
 </li><li>
   <p><code><i>S</i></code> is a decimal number 1-4. Default <code>2</code>.</p>
@@ -393,53 +380,45 @@ no class option is used.</p>
 </li><li>
   <p><code><i>A</i></code> is one of <code>center left right</code>.
      Default <code>center</code>.</p>
-</li><li>
-  <p><code><i>L</i></code> is one of <code>none above below both</code>.
-     Default <code>none</code>.</p>
-  <p>Prints decorative line(s) above/below text, at its width.</p>
-</li><li>
-  <p><code><i>C</i></code> is one of <code>none titl smcp onum smon</code>.
-     Default <code>none</code>.</p>
-  <p>Ignored unless font is <code>main</code>.</p>
-  <ul><li>
-    <p><code>none</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       No changes. Default.</p>
-  </li><li>
-    <p><code>titl</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       Lowercase letters become titling caps.</p>
-  </li><li>
-    <p><code>smcp</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       Lowercase letters become small caps.</p>
-  </li><li>
-    <p><code>onum</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       Numerals become oldstyle.</p>
-  </li><li>
-    <p><code>smon</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
-       Combines smcp and onum.</p>
-  </li></ul>
 </li></ul>
+<p class="noindent">The <code>\style<i>M</i></code> commands cannot locally over&#8209;ride
+their global settings, so plan ahead, and choose them careully.</p>
 
 
 <p><a id="scenestyle"></a>&nbsp;</p>
 <h4 class="section">Default \scene Style</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p>This sets the global alignment of the <code>\scene</code> command. There is no
-   local over-ride.</p>
-<p><code>\scenestyle{align=<i>A</i>}</code>.</p>
+<p>In Preamble, this sets the global default style for the <code>\scene</code> command:</p>
+<div class="code"><code>\scenestyle{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
+   -->align=<i>A</i>}</code>.</div>
 <ul><li>
-  <p><code><i>A</i></code> is one of <code>left right center</code>.
-      Default <code>left</code>.</p>
+  <p><code><i>F</i></code> is a <a href="">font code</a>. Default <code>special</code>.</p>
+  <p>Font <code>special</code> is the main font, with features that (in the developer's opinion)
+     differ enough from normal text, so that the scene text is noticeable but not prominent.
+     This is a good choice for many kinds of fiction.</p>
+  <p>If your story needs prominent scene names (typical of nonfiction, and sometimes fiction),
+     then choose a different font, or use images.</p>
+</li><li>
+  <p><code><i>S</i></code> is a decimal number 1-1.3. Default <code>1.08</code>.</p>
+</li><li>
+  <p><code><i>T</i></code> is an integer 0-9. Tracking, tight-loose.
+     Default <code>2</code>.</p>
+</li><li>
+  <p><code><i>A</i></code> is one of <code>center left right</code>.
+     Default <code>left</code>.</p>
 </li></ul>
+<p class="noindent">Although the <code>\scene</code> command allows local over&#8209;ride
+of the global setting, it is better to plan ahead, and use one style that works everywhere.</p>
 
 
 <p><a id="footnotestyle"></a>&nbsp;</p>
 <h4 class="section">Default \footnote Style</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p>This sets the appearance at the start of each footnote. If a footnote has more than
-   one paragraph, the additional paragraphs are indented normally.</p>
-<p><code>\footnotestyle{indent=<i>I</i>}</code></p>
+<p>In Preamble, this sets the appearance at the start of each footnote. If a footnote has more
+   than one paragraph, the additional paragraphs are indented normally:</p>
+<div class="code"><code>\footnotestyle{indent=<i>I</i>}</code></div>
 <ul><li>
   <p><code><i>I</i></code> is one of <code>near away both none.</code>
      Default <code>near</code>.</p>
@@ -457,13 +436,14 @@ no class option is used.</p>
        Label at margin, space, text.</p>
   </li></ul>
 </li></ul>
+<p class="noindent">There is no local over&#8209;ride for the global setting.</p>
 
 
 <p><a id="pdfx"></a>&nbsp;</p>
 <h4 class="section">PDF/X-1a:2001 Format: \pdfx{<i>choice</i>}</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p>Novelette has built-in capability for PDF/X-1a:2001 format. This is preferred by many
+<p>Novelette has built-in capability for PDF/X&#8209;1a:2001 format. This is preferred by many
    print-on-demand services. It is the closest to "digital paper" that PDF can provide.</p>
 <ul><li>
   <p>The <i>choice</i> is one of <code>fogra swop off</code>, known as
@@ -484,30 +464,28 @@ no class option is used.</p>
   <p>The PDF/X-1a:2001 specification was created for use in color offset printing.
      Its Output intent (swop or fogra) is irrelevant for your purposes, and will be ignored by the
      print service. But since it is part of the spec, it must be provided, unless you do not
-     want PDF/X-1a:2001.</p>
+     want PDF/X&#8209;1a:2001.</p>
 </li><li>
   <p>Novelette does not name or attach an <i>icc</i> color profile.
-     Ink is 100K (black) only. Grayscale images are rasterized by the printer, using methods
+     Text ink is 100K (black) only. Grayscale images are rasterized by the printer, using methods
      that are beyond your control.</p>
 </li></ul>
 
 
 <p><a id="endpdf"></a>&nbsp;</p>
-<h4 class="section">\endpdf{<i>choice</i>}</h4>
+<h4 class="section">Total PDFpage Count</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p>The <code>choice</code> is one of <code>0 1 2 3 4</code>. Default <code>0</code>.</p>
 <p>Each <i>leaf</i> of your printed book has two <i>pages</i>, recto and verso. Thus, the number
 of printed pages is always even. In some cases, for manufacturing reasons, the number of printed
-pages is a multiple of 4. In all cases, the final (verso) page will not contain any of your
-content, but contains a code added by the manufacturer at time of printing. In other words,
-what is printed, will be a little bit more than the contents of your PDF.</p>
-<p>Some services request that your PDF end at its last content; they will add at least one
-blank page. Other services request that your PDF end with a blank verso page, so that they
-can use it for the code, without adding more pages. Yet other services request that your PDF
-end on a page (blank or not) that is one less than divisible by 4. And finally, some services
-request that your PDF end with a blank page divisible by 4.</p>
-<p>Yikes! What to do? <code>\endpdf{<i>choice</i></code> to the rescue. Choices:</p>
+pages is a multiple of 4.</p>
+<p>Some print services require that your PDF end at its final content, whether verso or recto.
+Then, they will add as many pages (at least one blank verso) as necessary for manufacturing.</p>
+<p>Other print services require that your PDF end with a blank verso, or possibly with a blank
+verso <i>and</i> PDFpage count divisible by 4. In other words, they expect <i>you</i> to provide
+a page count suited to their process.</p>
+<p>In Preamble, then command allows you to set how the PDF will end:</p>
+<div class="code"><code>\endpdf{<i>integer</i>}</code></div>
 <ul><li>
   <p><code>0</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
      Default. Does not add any pages to your PDF. It will not end with a blank page unless
@@ -530,8 +508,13 @@ request that your PDF end with a blank page divisible by 4.</p>
      Adds 1 to 4 blank pages, as needed.</p>
 </li></ul>
 <p class="noindent">Those are all the situations known to the Novelette developer. If you need
-something else, do it yourself using <code>\blankpage</code> as needed.</p>
-
+   something else, do it yourself using <code>\blankpage</code> as needed.</p>
+<p>Manufacturing note: Most nations require that each book bear a notice such as
+   an <i>impressum</i>, which states who printed it and where. Volume commercial publishers
+   can usually control those details, so they may put it on the copyright page. But with
+   print-on-demand, you have no knowledge or control over who prints a copy, and where they are.
+   Often, at time of printing, that information is added (possibly using a code) on the
+   otherwise-blank final verso page.</p>
 
 
 <p><a id="enable"></a>&nbsp;</p>
@@ -581,7 +564,7 @@ something else, do it yourself using <code>\blankpage</code> as needed.</p>
   <p><code>renumber</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
      Normally, Novelette begins frontmatter with lowercase roman numeral
      <code>i</code>, then resets to arabic <code>1</code> at mainmatter. This is standard
-     book design. The PDF page numbers (seen in the menu bar of a PDF viewer) will not be
+     book design. The PDFpage numbers (seen in the menu bar of a PDF viewer) will not be
      the same as the printed page numbers. If you disable renumber, then arabic numerals
      will be used throughout, from <code>1</code> at frontmatter, without reset at mainmatter.
      Then, the PDF viewer shows page numbers the same as they will print.</p>
@@ -590,8 +573,8 @@ something else, do it yourself using <code>\blankpage</code> as needed.</p>
      Only obeyed in draft mode. Normally, the side margins shift from left to right, due to the
      spine glue strip width. That causes the textblock to shift back and forth, which is
      distracting when you edit. If you disable <code>pageflip</code>, the glue
-     width is split, so the textblock does not shift. Typesetting is unaffected:
-     same line and page breaks.</p>
+     width is split, so the textblock does not shift. That makes it easier to see the effect
+     of centering something. Typesetting is unaffected: same line and page breaks.</p>
 </li><li>
   <p><code>autodeco</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
      The transition frontmatter/mainmatter requires that the final

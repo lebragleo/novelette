@@ -23,6 +23,7 @@
 <a href="#size">Size and Skip</a> &nbsp;
 <a href="#mainfont">Main Font</a> &nbsp;
 <a href="#smallfont">Small Font</a> &nbsp;
+<a href="#special">Special Font</a> &nbsp;
 <a href="#otherfonts">Other Fonts</a> &nbsp;
 </div>
 
@@ -39,8 +40,8 @@ they are unrelated, and may have a different license.</p>
 that is not a good idea, because you will not have the benefit of font-Novelette interaction.</p>
 <p>Fonts are always subset-embedded in your PDF. This is a LaTeX standard, and is required for
 commercial publishing.</p>
-<p><img src="images/tech-info.svg" width="16" height="16" alt="gear"/> If you are a developer
-or maintainer who needs to know internal details of the fonts,
+<p><img src="images/tech-info.svg" width="16" height="16" alt="gear"/> If you are a developer,
+maintainer, or hacker who needs to know internal details of the fonts,
 <a href="developer-notes.html#fonts">look here</a>. Not for ordinary users!</p>
 
 
@@ -85,50 +86,57 @@ when your trimsize is large, or there are few lines per page.</p></li>
 <a id="smallfont"></a>
 <h4>NoveletteSerif10</h4>
 <ul>
-<li><p>NoveletteSerif10 is automatically substituted for NoveletteSerif12, in footnotes and in
-<a href="block-env.html">block environments</a> with small text.
-You cannot select it manually.</p></li>
+<li><p>NoveletteSerif10 is automatically substituted for NoveletteSerif12, in footnotes,
+    endnotes, and <a href="block-env.html">block environments</a> with small text.
+    You cannot select it manually.</p></li>
 <li><p>Except for some special characters, the character set and features are identical to
-NoveletteSerif12, for the Regular and Italic shapes.</p></li>
+    NoveletteSerif12, for the Regular and Italic shapes.</p></li>
 <li><p>This font is very slightly heavier than NoveletteSerif12, but it looks correct at its
-smaller size, which is 87.5% main font size. That is comparable to using 10.5pt for small text,
-when main text is 12pt.</p></li>
-<li><p>When your choice of trimsize and layout results in reduced font sizes, this font is set
-to 9.1pt. Its readability should be comparable to fonts such as Aptos, Calibri, or Times New Roman
-at 8.1pt, or Adobe Garamond Pro at 9.5pt.</p></li>
+    smaller size, which is 87.5% main font size. That is comparable to using 10.5pt for small text,
+    when main text is 12pt.</p></li>
 </ul>
 
 
+<a id="special"></a>
+<h4>Special Font</h4>
+<p>Some settings allow a "special" font. This is NoveletteSerif12, the main font, with
+additional pre-configured features, chosen by the developer for best default appearance.</p>
+<p>The specific features depend on whether the "special" font is used in page headers,
+<code>\scene</code>, or <code>\style<i>N</i></code>.</p>
+
+
 <a id="otherfonts"></a>
-<h4>NoveletteSans and NoveletteDeco Fonts</h4>
-<ul>
-<li><p>These are several fonts, which may be used for decorative purposes,
-only in certain locations. Novelette does not load any of these fonts unless
-they are requested by \headstyle or \setstyleN in preamble.</p></li>
-<li><p>Font samples:</p>
+<h4>Other Fonts</h4>
+<p>These are several fonts, which may be used for decorative purposes,
+   only in certain locations.</p>
+<ul><li>
+<p>Font samples, with main font for comparison:</p>
 <p class="center"><img width="50%" src="images/serif-main.png" alt=""/></p>
-<p class="center"><img width="50%" src="images/deco-light.png" alt=""/></p>
-<p class="center"><img width="50%" src="images/sans-thin.png" alt=""/></p>
+<p class="center"><img width="50%" src="images/serif-light.png" alt=""/></p>
+<p class="center"><img width="50%" src="images/serif-medium.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/sans-dark.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/sans-heavy.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/sans-thick.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/sans-black.png" alt=""/></p>
+<p class="center"><img width="50%" src="images/sans-wide.png" alt=""/></p>
+<p class="center"><img width="50%" src="images/deco-thin.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/deco-gero.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/deco-plas.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/deco-icel.png" alt=""/></p>
 </li>
-<li><p>The Sans and Deco fonts do not have Italics or small caps.  Numerals are always lining.
-    Most of them have only uppercase letters (if you type lowercase, you see uppercase).</p></li>
+<li><p>These fonts do not have Italics or small caps. Numerals are always lining.
+    Some of them have only uppercase letters (if you type lowercase,
+    you see uppercase).</p></li>
+<li><p>These fonts do not contain characters, even in Latin-1, that would not
+    normally be used in places such as chapter titles and page headers.</p></li>
 <li><p>These fonts may be used in page header/footer, and the <code>\styleN</code> (N=0-9)
-    commands. They may not be used anywhere else.</p></li>
+    and <code>\scene</code> commands. They may not be used in main text.</p></li>
 <li><p>If you need different decorative fonts, you cannot use them in Novelette.
     But you can create <i>png</i> raster images, using any fonts that are licensed for
     your purpose.</p></li>
-<li><p>The Sans fonts, and some of the Deco fonts, are original designs. Some Deco fonts
-    are modified from fonts designed by others, using the Open Font License; attribution is
-    within the font metadata.</p></li>
-<li><p>These fonts do not contain characters, even in Latin-1, that would not
-    normally be used in places such as chapter titles and page headers.</p></li>
+<li><p>Some NoveletteDeco fonts are modified from fonts designed by others, using the
+    SIL Open Font License; attribution is within the font metadata. Otherwise, all Novelette fonts
+    are original designs.</p></li>
 </ul>
 
 

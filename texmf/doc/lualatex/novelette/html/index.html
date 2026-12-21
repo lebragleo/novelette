@@ -13,11 +13,12 @@
 --><a href="home.html">Home</a><span class="downtree">&nbsp;</span></h4>
 <h2 class="pagename">Index</h2>
 
+<p class="noindent">This is a list of topics, and alphabetic command list.
+The <a href="home.html">home page</a> is where you should start.<br>&nbsp;</p>
 
 <div id="navbar">
 <a href="#top">Overview</a> &nbsp;
 </div>
-
 
 <a id="overview"></a>
 <h3>Overview</h3>
@@ -33,14 +34,17 @@ So be sure to read the Novelette documentation, starting at the
 <h4 class="section">Topics</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>General discussions:</p>
 <p><a href="">Partitioning your document into sub-documents</a></p>
 <p><a href="">Chapters, scenes, special pages, and other sectioning</a></p>
 <p><a href="">Creating and placing images</a></p>
-<p><a href="">PDF/X conformance</a></p>
+<p><a href="">PDF/X conformance, XMP metadata</a></p>
 <p><a href="">Modes: draft, preview, final</a></p>
 <p><a href="">Book trim size, type of paper, layout, margins, fonts</a></p>
 <p><a href="">Text size, style, alignment, features</a></p>
+<p><a href="">Font selection and limitations</a></p>
 <p><a href="lang.html">Language support</a></p>
+<p><a href="">Filler Text (Lorem Ipsum)</a></p>
 
 
 
@@ -48,15 +52,53 @@ So be sure to read the Novelette documentation, starting at the
 <h4 class="section">Environments</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p><a href="">component</a></p>
+<p>All are specific to Novelette:</p>
 <p><a href="">block</a></p>
-<p><a href="">toc (Table of Contents)</a></p>
+<p><a href="">center</a> (do not use, see <i>block</i>)</p>
+<p><a href="">component</a></p>
+<p><a href="">toc</a> (Table of Contents)</p>
 
 
 <p><a id="special"></a>&nbsp;</p>
-<h4 class="section">Special Characters/Escapes</h4>
+<h4 class="section">Special Characters and Escapes</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Most of these are identical to standard LaTeX behavior, but some of them
+have been tweaked by Novelette. Many more standard LaTeX characters are only used
+for math or tables; those are not defined in Novelette. In particular, there is no
+method for entering math mode.</p>
+<p>Spacing:</p>
+<p class="code">
+<code>\,</code> Reduced-width non-breaking space.<br>
+<code>~&nbsp;</code> Reduced-width non-breaking space. (same as <code>\,</code>)<br>
+<code>\:</code> Full-width non-breaking space.</br><!-- ##### -->
+<code>\;</code> Full-width non-breaking space. (same as <code>\:</code>)<br><!-- ##### -->
+<code>\\</code> Forced line break.</p>
+<p>Escapes:</p>
+<p class="code">
+<code>\%</code> Printed percent symbol.<br>
+<code>\{</code> Printed left brace.<br>
+<code>\}</code> Printed right brace.<br>
+<code>{\backslash}</code> Printed backslash.<br>
+<code>{\tilde}</code> Printed asciitilde. Not diacritical.<br>
+<code>{\circumflex}</code> Printed asciicircumflex. Not diacritical.<br>
+<code>{\grave}</code> Printed grave (backtick). Not diacritical. Also <code>\real{`}</code>.<br>
+<code>{\acute}</code> Printed acute. Not diacritical.<br>
+<code>\#</code> Printed numbersign. Escape needed only in Preamble..<br>
+<code>\@</code> Printed at symbol. Escape needed only in Preamble.<br>
+<code>\&amp;</code> Printed ampersand. Escape needed only in Preamble.<br>
+<code>\[</code> Printed left bracket. Escape only needed in special circumstances.<br>
+<code>\]</code> Printed right bracket. Escape only needed in special circumstances.</p>
+<p>Diacriticals, where <code>X</code> represents a base letter:</p>
+<p class="code">
+<code>\~{X}</code> Tilde. Only over ANOano. May omit braces.<br>
+<code>\`{X}</code> Grave. Only over AEIOUWYaeiouwy. May omit braces.<br>
+<code>\={X}</code> Macron. Only over AEIOUaeiou. Macy omit braces.<br>
+<code>\'{X}</code> Acute. Only over AEIOUWYaeiouwy. May omit braces.<br>
+<code>\"{X}</code> Dieresis (umlaut). Only over AEIOUaeiou. May omit braces.<br>
+<code>\^{X}</code> Circumflex. Only over AEIOUWYaeiouwy. Macy omit braces.<br>
+<code>\c{X}</code> Cedilla. Only under Cc. Braces required.<br>
+<code>\r{X}</code> Ring. Only over Aa. Braces required.</p>
 
 
 <p><a id="command"></a>&nbsp;</p>
@@ -64,117 +106,79 @@ So be sure to read the Novelette documentation, starting at the
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
 
-<p>\. \, \; \: \~ \` \% \# \@ \&amp; \= \' \" \^ \c \{ \} \[ \] $ @ # % ^ &amp; 
+<table style="width:90%; margin-left:auto;margin-right:auto;"><tbody>
+<tr><td style="vertical-align:top;">
+<p><a href="">\agus</a></p>
+<p><a href="">\author</a></p>
+<p><a href="">\backmatter</a></p>
+<p><a href="">\blankline</a></p>
+<p><a href="">\blankpage</a></p>
+<p><a href="">\case</a></p>
+<p><a href="">\char</a></p>
+<p><a href="">\clearpage</a></p>
+<p><a href="">\disable</a></p>
+<p><a href="">\dcap</a></p>
+<p><a href="">\docdate</a></p>
+<p><a href="">\documentclass</a></p>
+<p><a href="">\down, \dn</a></p>
+<p><a href="">\enable</a></p>
+<p><a href="">\endnote</a></p>
+<p><a href="">\endpdf</a></p>
+<p><a href="">\entry</a></p>
+<p><a href="">\footnote</a></p>
+<p><a href="">\footnotestyle</a></p>
+<p><a href="">\frontmatter</a></p>
+<p><a href="">\headstyle</a></p>
+<p><a href="lang.html">hyphenation</a></p>
+<p><a href="">\ijacute, \IJacute</a></p>
+<p><a href="">\image</a></p>
+<p><a href="">\init</a></p>
+<p><a href="">\include</a></p>
+<p><a href="">\input</a></p>
+<td><td style="vertical-align:top;">
+<p><a href="">\jobname</a></p>
+<p><a href="lang.html">\lang</a></p>
+<p><a href="lang.html">language</a></p>
+<p><a href="">\layout</a></p>
+<p><a href="">\line</a></p>
+<p><a href="">\linebreak</a></p>
+<p><a href="">\lgem, \Lgem</a></p>
+<p><a href="">\lnum</a></p>
+<p><a href="">\mainmatter</a></p>
+<p><a href="">\maintext</a></p>
+<p><a href="">\mode</a></p>
+<p><a href="">\noindent</a></p>
+<p><a href="">\okina</a></p>
+<p><a href="">\onum</a></p>
+<p><a href="">\par</a></p>
+<p><a href="">\pdfx</a></p>
+<p><a href="">\real</a></p>
+<p><a href="">\rectohead</a></p>
+<p><a href="">\scene</a></p>
+<p><a href="">\scenestyle</a></p>
+<p><a href="">\setstyle<i>N</i></a></p>
+<p><a href="">\smcp, \SMCP</a></p>
+<p><a href="">\style<i>N</i></a></p>
+<p><a href="">\subdoc</a></p>
+<p><a href="">\subtitle</a></p>
+<td><td style="vertical-align:top;">
+<p><a href="">\textit</a></p>
+<p><a href="">\title</a></p>
+<p><a href="">\todo</a></p>
+<p><a href="">\trimsize</a></p>
+<p><a href="">\up</a></p>
+<p><a href="">\version</a></p>
+<p><a href="">\vrheadtext</a></p>
+<p><a href="">\yada</a></p>
+</tr>
+</tbody></table>
 
-\agus
-\author
-\backmatter
-\blankline
-\blankpage
-\case
-center
-chapters
-\char
-\clearpage
-\disable
-\dcap
-\docdate
-\documentclass
-\down, \dn
-\enable
-\endnote
-\endpdf
-\entry
-filler text
-\footnote
-\footnotestyle
-\frontmatter
-\headstyle
-<a href="lang.html">hyphenation</a>
-\ijacute, \IJacute
-\image
-\init
-\include
-\input
-jobname
-<a href="lang.html">\lang</a>
-<a href="lang.html">language</a>
-\layout
-ligatures
-\line
-\linebreak
-\lgem, \Lgem
-\lnum
-lorem ipsum
-main document
-\mainmatter
-\maintext
-\mode
-\noindent
-\okina
-\onum
-\pdfx
-\real
-\rectohead
-\sampletext
-\scene
-\sceneimage
-\scenestyle
-scripts (shell)
-\setstyle<i>N</i>
-shell scripts
-\smcp, \SMCP
-\styleN (N=0-9)
-\subdoc
-sub-documents
-\subtitle
-sum file
-table of contents
-\textit
-\title
-toc environment
-\todo
-\trimsize
-typo file
-\up
-\par
-\version
-\vrheadtext
-\yada
 
-bold font
-Catalan
-chapters and scenes
-Dutch
-document body
-drop cap
-endnotes
-English, US/UK
-escape characters
-folio
-fonts
-footnotes
-French punctuation
-German
-glue strip
-Hawai'ian
-hyphenation
-italics
-indentation
-ligatures
-margins
-math
-metadata
-PDF/X
-page numbering
-preamble
-quotes, guillemets
-small caps
-sub-documents
-table of contents
-XMP
-</p>
-
+<p>&nbsp;</p>
+<h4 class="section"><a href="home.html">Home</a><span class="uptree">&nbsp;</span></h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>&nbsp;</p>
 
 </div><!-- end master -->
 </body>
