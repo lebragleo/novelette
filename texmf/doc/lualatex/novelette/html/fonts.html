@@ -47,35 +47,36 @@ maintainer, or hacker who needs to know internal details of the fonts,
 
 <a id="size"></a>
 <h4>Main (Normal) Font Size and Baseline Skip</h4>
-<ul>
-<li><p>Main font size is calculated from <code>\trimsize</code> and <code>\layout</code>.
+<p>Main font size is calculated from <code>\trimsize</code> and <code>\layout</code>.
 You do not directly choose the font size or baseline skip.</p>
-<ul>
-<li><p>The largest main font size is 12.05pt (12 PostScript points), typical for
-large trimsize.</p></li>
-<li><p>The smallest main font size is 10.7pt (10.66 PostScript points), for small trimsize
-and congested layout.</p></li>
-<li><p>For medium-size books (5.5in x 8.5in, or Demy 135mm x 216mm), using header or footer
-(but not both), main font size is typically 11.7pt (11.66 PostScript points). It can vary
-&plusmn;3% from that, depending on settings.</p></li>
-</ul></li>
-<li><p>Calculated baseline skip is never less than 1.2x the calculated font size. It will be more,
-when your trimsize is large, or there are few lines per page.</p></li>
-</ul>
+<ul><li>
+  <p>The largest main font size is 12.05pt (12 PostScript points), typical for
+  large trimsize.</p>
+</li><li>
+  <p>The smallest main font size is 10.7pt (10.66 PostScript points), for small trimsize
+  and congested layout.</p>
+</li><li>
+  <p>For medium-size books (5.5in x 8.5in, or Demy 135mm x 216mm), using header or footer
+  (but not both), main font size is typically 11.7pt (11.66 PostScript points). It can vary
+  &plusmn;3% from that, depending on settings.</p>
+</li><li>
+  <p>Calculated baseline skip is never less than 1.2x the calculated font size. It will be more,
+  when your trimsize is large, or there are few lines per page.</p>
+</li></ul>
 
 
 <a id="mainfont"></a>
 <h4>NoveletteSerif12</h4>
 <ul><li>
   <p>NoveletteSerif12 is the only font that is used in ordinary text. This book&#8209;weight
-     font is designed for relaxed, continuous reading. It has Regular and Italic shapes,
-     but not Bold or BoldItalic.</p>
+  font is designed for relaxed, continuous reading. It has Regular and Italic shapes,
+  but not Bold or BoldItalic.</p>
 </li><li>
   <p>It is vaguely in the same class as Garamond or Bembo, but is not a clone or historical
-     reproduction of any font.</p>
+  reproduction of any font.</p>
 </li><li>
   <p>The Regular shape includes small caps, oldstyle and lining numerals, and some
-     special&#8209;purpose characters.</p>
+  special&#8209;purpose characters.</p>
 </li><li>
   <p>The Italic shape has oldstyle and lining numerals, but not small caps.</p>
 </li><li>
@@ -87,7 +88,7 @@ when your trimsize is large, or there are few lines per page.</p></li>
 <h4>NoveletteSerif10</h4>
 <ul>
 <li><p>NoveletteSerif10 is automatically substituted for NoveletteSerif12, in footnotes,
-    endnotes, and <a href="block-env.html">block environments</a> with small text.
+    and <a href="block-env.html">block environments</a> with small text.
     You cannot select it manually.</p></li>
 <li><p>Except for some special characters, the character set and features are identical to
     NoveletteSerif12, for the Regular and Italic shapes.</p></li>
@@ -108,7 +109,7 @@ additional pre-configured features, chosen by the developer for best default app
 <a id="otherfonts"></a>
 <h4>Other Fonts</h4>
 <p>These are several fonts, which may be used for decorative purposes,
-   only in certain locations.</p>
+only in certain locations.</p>
 <ul><li>
 <p>Font samples, with main font for comparison:</p>
 <p class="center"><img width="50%" src="images/serif-main.png" alt=""/></p>
@@ -119,25 +120,34 @@ additional pre-configured features, chosen by the developer for best default app
 <p class="center"><img width="50%" src="images/sans-thick.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/sans-black.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/sans-wide.png" alt=""/></p>
-<p class="center"><img width="50%" src="images/deco-thin.png" alt=""/></p>
+<p class="center"><img width="50%" src="images/sans-thin.png" alt=""/></p>
+<p class="center"><img width="50%" src="images/sans-slender.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/deco-gero.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/deco-plas.png" alt=""/></p>
 <p class="center"><img width="50%" src="images/deco-icel.png" alt=""/></p>
-</li>
-<li><p>These fonts do not have Italics or small caps. Numerals are always lining.
-    Some of them have only uppercase letters (if you type lowercase,
-    you see uppercase).</p></li>
-<li><p>These fonts do not contain characters, even in Latin-1, that would not
-    normally be used in places such as chapter titles and page headers.</p></li>
-<li><p>These fonts may be used in page header/footer, and the <code>\styleN</code> (N=0-9)
-    and <code>\scene</code> commands. They may not be used in main text.</p></li>
-<li><p>If you need different decorative fonts, you cannot use them in Novelette.
-    But you can create <i>png</i> raster images, using any fonts that are licensed for
-    your purpose.</p></li>
-<li><p>Some NoveletteDeco fonts are modified from fonts designed by others, using the
-    SIL Open Font License; attribution is within the font metadata. Otherwise, all Novelette fonts
-    are original designs.</p></li>
-</ul>
+</li><li>
+  <p>Only the main font has Italics. and only its Regular shape has small caps and
+  oldstyle numerals.</p>
+</li><li>
+  <p>The main font, especially its Regular shape, has many characters that are unavailable
+  in the other fonts. Although all fonts have ASCII and accented letters required for the
+  language, math and currency symbols are oten omitted.</p>
+<li></li>
+  <p>Most of the fonts have only uppercase letters (if you type lowercase,
+  you obtain uppercase).</p>
+</li><li>
+  <p>These fonts may be used in page header/footer, and the <code>\styleN</code> (N=0-9)
+  and <code>\scene</code> commands. They may not be used in main text.</p>
+</li><li>
+  <p>If you need different decorative fonts, you cannot use them in Novelette.
+  But you can create <i>png</i> raster images, using any fonts that are licensed for
+  your purpose.</p>
+</li><li>
+  <p>NoveletteDeco fonts are modified from fonts designed by others, using the
+  SIL Open Font License; attribution is within the font metadata. Otherwise, all Novelette fonts
+  are original designs.</p>
+</li></ul>
+
 
 
 </div><!-- end master -->

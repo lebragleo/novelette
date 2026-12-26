@@ -50,7 +50,7 @@
   \fi%%
   \global\nvt@didcomponenttrue%%
   \suppressfloats[t]%%
-  \global\nvt@didvrheadtextfalse\directlua{nvt.didvrheadtext=false}%%
+  \global\nvt@didsetheadertextvrfalse\directlua{nvt.didsetheadertextvr=false}%%
   \gdef\nvt@versohead{\nvt@stdversohead}\gdef\nvt@rectohead{\nvt@stdrectohead}%%
   \begingroup%%
   \nvt@indisplaytrue\nvt@didmaintextfalse\setcounter{footnote}{0}%%
@@ -109,7 +109,7 @@
     \spix legal -> Special formats for copyright page. See Novelette docs.}%%
     \directlua{nvt.adderr('Bad component [option].')}%%
   \fi%%
-  \ifnum\tmpreturn>0\relax\directlua{nvt.display=true}\fi%%
+  \ifnum\tmpreturn>0\relax\directlua{nvt.indisplay=true}\fi%%
   \ifnum\tmplegal=1\relax%%
     \def\maintext{}\setlength\parindent{0pt}%%
     \setlength\parskip{\nvt@bls}\nvt@aff{RawFeature={+ss19}}%%
@@ -168,10 +168,10 @@
 %% The \init or \dcap command may be used at the start of the first paragraph. Footnotes
 %% will have markers.
 %%   Warning if duplicate \maintext within a component.
-\ifnvt@honkingbigdev\nvt@allowinittrue\fi %% Developer over-ride. Don't do it.
+\ifx\nvt@clsvar\nvt@honking\nvt@allowinittrue\fi %% Developer test.
 \DeclareDocumentCommand\maintext{}{%%
   \par%%
-  \global\nvt@didvrheadtexttrue\directlua{nvt.didvrheadtext=true}%%
+  \global\nvt@didsetheadertextvrtrue\directlua{nvt.didsetheadertextvr=true}%%
   \ifnvt@didmaintext%%
     \nvt@warn{Duplicate \string\maintext\space in same component. Ignored.}%%
     \directlua{nvt.addwarn('Duplicate \\maintext in same component.')}%%
@@ -197,7 +197,7 @@
           \if@nobreak%%
             \@nobreakfalse\clubpenalty\@M%%
             \if@afterindent\else{\setbox\z@\lastbox}\fi%%
-            \ifnvt@honkingbigdev\else\global\nvt@allowinitfalse\fi%% Developer over-ride.
+            \ifx\nvt@clsvar\nvt@honking\else\global\nvt@allowinitfalse\fi%% Developer test.
           \else%%
             \clubpenalty\@clubpenalty\everypar{}%%
           \fi%%
@@ -210,7 +210,7 @@
       \directlua{nvt.adderr('\\maintext in wrong location.')}%%
     \fi%%
   \fi%%
-  \global\nvt@indisplayfalse\nvt@didmaintexttrue\directlua{nvt.display=false}%%
+  \global\nvt@indisplayfalse\nvt@didmaintexttrue\directlua{nvt.indisplay=false}%%
 }%%
 %%
 

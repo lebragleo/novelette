@@ -284,10 +284,10 @@ does change page headers. This is especially true in frontmatter and backmatter.
 this capability, and you know what you are doing, and your print service allows you to
 change page headers, it is possible:</p>
 <ul><li>
-  <p>The <code>\vrheadtext</code> setting, in Preamble, is the global default.</p>
+  <p>The <code>\setheadertextvr</code> setting, in Preamble, is the global default.</p>
 </li><li>
   <p>Just after <code>\begin{component}</code>, you may write:</p>
-  <div class="code"><code>\vrheadtext{<i>new verso</i>}{<i>new recto</i>}</code></div>
+  <div class="code"><code>\setheadertextvr{<i>new verso</i>}{<i>new recto</i>}</code></div>
   <p>The change is effective only for that component. It reverts to the preamble setting
      at the next component.</p>
 </li><li>

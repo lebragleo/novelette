@@ -1,0 +1,287 @@
+\documentclass{novelette}
+%%\mode{preview}
+%%\mode{dev}
+\mode{final}
+%%\trimsize{width=6in,height=9in}
+%%\trimsize{width=5in,height=7.7in}
+%%\layout{pagestyle=split,lines=28,cpl=70,glue=wide}
+\enable{guide=12,xmp}
+%%\examine{1}
+\setheadertextvr{\textit{Verso Head Text}}{Recto Head Text}
+%%\layout{cpl=62}
+%%\layout{lines=35}
+\setheader{font=main,scale=1,track=9,deco=none}
+\setstyle1{font=heavy,scale=2,track=1}
+\setstyle3{font=gero}
+\setstyle7{scale=2,align=left}
+\setscene{scale=1.3}
+\setfootnote{indent=near}
+\begin{document} %% -----------------------
+\makeatletter
+\typeout{PATHPREFIX=\nvt@pathprefix}
+\typeout{THISDOCPATH=\nvt@thisdocpath}
+\makeatother
+\setlength\parindent{0pt}%%
+\frontmatter
+\subdoc{subdocs/test1.tex}
+\begin{component}
+\style7{{\char"200D}j}
+\style7{j}
+\style7{i}
+\backslash\grave\acute\textasciitilde\quotedbl\quotesingle\circumflex\par
+\backslash\real{`´~"'^}\par
+%%\backslash`´~"'^\par
+%%\backslash`´"'^\par
+\note{\typeout{NOOOOOOOOOOOOOOOOOOOOOOOOTE}}
+%%\char"E080 \char"0090 \char"0091 \char"0092 \char"0093 \char"0094 \char"0095
+%%\char"0096 \char"0097 \char"0098 \char"0099\par
+%%\v{S} \~A\par
+%%\'{} \"{}\par
+%%\~{} \^{}\par
+%%\'J \'j\par
+%%\c{Z} \'r\par
+%%¸\par
+\~A\~N\~O\~a\~n\~o\par
+\real{\~A\~N\~O\~a\~n\~o}\par
+A~N~O\par
+%%"\par
+\real{"}
+\real{"}
+É\par %%%%%
+this that\par
+this~that\par
+this\textasciitilde that\par
+this\real{'`"}that\par
+%%this '`" that\par
+this <<and>> that\par
+this <<~and~>> that\par
+this << and >> that\par
+this \real{<<and>>} that\par
+\typeout{TEXTWIDTH=\the\textwidth, TEXTHEIGHT=\the\textheight}
+line___________________ next:fake\par
+line_____________________ next: image within scene.\par
+line_______________________________\par
+\scene{\smash{\rule[-.26em]{2pt}{1.1em}}Line_}
+line_______________________________\par
+\vfill
+\end{component}
+
+\mainmatter
+
+\begin{component}
+\vfill
+\begin{block}[4/4]
+\indent Even in a city that has seen the darkest side of humanity, recent events drag us to
+a new level of revulsion. Frightened citizens avoid the main thoroghfares in daylight,
+even as they avoid dark alleys at night. State and local authorities have no strategy
+for dealing with the situation. If federal force must be used, it will be.\par
+\attrib{\textit{Chicago Klaxon,} May 24, 1933.}
+\end{block}
+\blankline\blankline\vfill
+\clearpage
+\maintext
+page\par
+\clearpage
+page\par
+\clearpage
+
+\end{component}
+
+
+\begin{component}
+\key{ange on two lines, and after all,}
+\style4{Rhymes \avoid{With} Orange}
+\blankline
+\begin{block}[k/0]
+Angelic voices sound the call:\\
+Poetic fame arrives, with or-\\
+ange on two lines, and after all,\\
+That's surely what a hyphen's for.
+\attrib{Terry Lebragleo}
+\end{block}
+\end{component}
+
+
+\blankpage
+\mainmatter
+
+\begin{component}[guide=8]
+\setheadertextvr{ding}{dong}
+
+One.
+\clearpage
+Two
+\clearpage
+%%\vspace{1.3\baselineskip}
+Three
+\begin{block}[3/3,align=center]Three. In block.\end{block}
+Three.
+\clearpage
+%%\image*[lines=10]{novelette-specg.png}
+1\\2\\3\\4\\5\\6\\7\\8\\9\\10\\11\\12\\13\\14\\15\par
+\end{component}
+\begin{component}[first=drop,guide=8]
+\line{align=center,width=.6,height=1}
+\style1{My Argat Book}
+\line{align=center,width=.4,height=3}
+\style0{``MY GREAT BOOK}
+\style1{MY GREAT BOOK}
+\style3{MY GREAT BOOK}
+\style4{MY GREAT BOOK}
+\style5{MY GREAT BOOK}
+%%\decoline{down}
+\style1{MY GREAT BOOK}%%
+%%\decoline{up}
+\style7{MY GREAT BOOK}
+\hrule width 100pt height 2pt
+\style8{MY GREAT BOOK}
+\hrule width 100pt height 2pt
+\style9{MY GREAT BOOK}
+\maintext
+\init{``?`H}t was a dark and stormy night.
+\end{component}
+
+\begin{component}[first=force]
+\makeatletter%%
+First line of textblock.\par
+All ordinary text, diagrams, and images are placed in the textblock.
+Footnotes also appear in the textblock,
+so that the space available for other main material is shorter.\par
+\strut\par
+At top, height of light gray area is \textbackslash topmargin.
+At bottom, height of light gray area is bottom margin.
+Although \textbackslash topmargin is a setting, the bottom margin
+is whatever remains everything else.\par
+\strut\par
+At left, \textbackslash oddsidemargin (because this is a recto page)
+includes the light gray area, plus the darker strip.
+The black horizontal line is across this total width.
+The dark strip is not a setting. It illustrates the area that must be
+allowed at the spine (0.125in or 3mm) or greater, for binding.
+Manufacturers may tell you to provide a minimum margin of perhaps 0.5in
+(top, bottom, outside) with an additonal 0.125in (total 0.625in) at spine.
+If your book is tightly-bound, or has many pages, provide more at the spine.
+At right, the light gray area is the outside margin.
+It is not a setting. It is whatever remains.\par
+\strut\par
+This illustration assumes that there is no ``margin text''.
+These margins never contain printable material.
+It is what book manufacturers mean by ``margins''.
+But software (word processors and LaTeX) allow you to write  paragraphs ``in the outside margin'',
+which actually means that the material is in column adjacent to reduced-width main text.
+Likewise, header/footer ``in the margins'' means reduced-height main text.\par
+\vfill
+Final line of textblock.
+\end{component}
+
+\begin{component}
+nothing\\
+nothing\\
+nothing\\
+nothing
+\clearpage
+\blankline*
+line\\line\\line\\line\\line_________________________\par
+%%\image[align=right,lines=3]{a~novelette-devtest.png}
+\blankline
+line\par
+
+\blankline
+\blankline*
+
+\makeatletter
+\def\tmpscale{1}%%
+\edef\tmpd{\fpeval{(0.23*\tmpscale*\nvt@em)+\nvt@linegap}pt}%%
+%%\edef\tmph{\fpeval{0.7*\tmpscale*\nvt@bls+\tmpd}pt}%%
+\edef\tmph{\fpeval{0.84*\tmpscale*\nvt@em + \tmpd}pt}
+rules \smash{\rule[-.3\nvt@bls]{2pt}{\nvt@bls}\rule[-\tmpd]{2pt}{\tmph}}\par
+\makeatother
+
+line\\line\par
+
+\style1{gggggg}
+\style1{\^E\^E\^E}
+%%\style1[scale=4,font=heavy]{THE BOOK}
+%%\style1[scale=4,font=heavy]{OF DRECK}
+
+\clearpage
+nostrut\par
+\rule[-.3\baselineskip]{2pt}{\baselineskip} strut \smash{\`Ey}\par
+nostrut \smash{\`Ey}
+\style1{E one-line style1}
+\style3{E one-line style3}
+Above name.
+\style1{Name \'E yay! ooooooooo}
+\style2{Name \'E yay! ooooooooooooooo}
+Another name
+\style1{Na \'Ey!ooooooo}
+\style1{Na \'Ey!}
+Below names\par
+Outside block.%%
+\key{Whoopee doo, for you, and foo foo foo.}
+\begin{block}[size=small,k/k,align=center]
+Inside block.\par%%
+Inside block.
+\end{block}
+\maintext
+\init{\c{C}}utside blocky. %%%%% vbox? but probably ok.
+%%\init{O}utside blocky.
+
+%%\image*[float=none,lines=3]{novelette-devtest.png}
+%%\image[lines=3]{image here}
+Outside block.
+\end{component}
+
+\begin{component}[first=drop]
+%%a\\a\\a\par
+d''\par
+\textit{d}''\par
+\textit{d''}\par
+\textit{d}''\par
+Some text, yay!\par
+%%\style1{Name \'E yay!}
+More text, \'E yay!\footnote{No marker or label.}\par
+More text, \'E yay!\par
+\makeatletter\edef\tmpyada{\fpeval{(\nvt@bls+.856*\nvt@em)/(.65*\nvt@em)}}\makeatother%%
+%%\makeatletter\style1[align=left,track=2,scale=\tmpyada]{\hspace{-.044em}O}\makeatother%% sidebearing 44units
+%%\style1[align=left,track=2,scale=\tmpyada]{O}
+\noindent O\par
+
+\maintext
+\dcap{O}\smcp{n the beginning}, \'E yay! And yet more text, so there is a lot of text,
+and we can see how that drop cap works when it is at the start of a long
+paragraph with a few lines of text beneath it, because anything less
+would not look good.\par
+Oore text, \'E yay!\footnote{This is a footnote. It is prolonged to get a second paragraph
+after a couple of lines of text in the first paragraph\par So what happened there? }\par
+More text, \'E yay!\footnote{Another footnote.}\par
+%%\clearpage
+%%\scene{London, \^Eg 03:20:15}
+%%\scene{I. London}
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+More text, \'E yay!\footnote{yes}\par
+\end{component}
+
+\backmatter
+\begin{component}
+\endnote{xviii}{Ripper testified}{Proceedings of the Charcuterie Senate,
+March 23, 1936, Vol. XXIV, pages 1342--1683. This was brought to the author's attention by
+a custodian who found it in a dustbin.}
+
+
+\end{component}
+
+\end{document}

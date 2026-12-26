@@ -295,11 +295,11 @@
 %%   Regardless of layout, default behavior does not print headers in frontmatter or backmatter,
 %% or above the first page of a component (for these, local over-ride with component option).
 %%   Once upon a time, some books put the title in Regaulr, with author name in Italics, but this
-%% is out of fashion. If you choose \headstyle{font=main} then \textit works; otherwise, it will
+%% is out of fashion. If you choose \setheader{font=main} then \textit works; otherwise, it will
 %% be silently ignored.
 %%   Most print-on-demand services insist that the title and author be the same, wherever they
 %% are printed. That includes page headers. For most popular fiction novels, this is not an issue.
-%% Normally, \vrheadtext is a global setting that is not changed locally (other than empty).
+%% Normally, \setheadertextvr is a global setting that is not changed locally (other than empty).
 %%   That could be an issue if your book is a collection of short stories, because you cannot
 %% locally change headers to match story titles or authors. In this case, choose a book title
 %% that generically encompasses all of the stories, such as "Tales From Whereville" or
@@ -307,27 +307,27 @@
 %%   Traditional publishing allows changing headers, because copies are made in a production run,
 %% and persons familiar with the book can inspect the results. P.O.D. does not do it that way.
 %% But if your P.O.D. service allows it, or if your book will be printed as production run,
-%% you may reset \vrheadtext at each display zone, applied only to that component.
-\DeclareDocumentCommand\vrheadtext{mm}{%% Parsed but ignored, when page layout has no header.
-  \directlua{nvt.vrheadtext()} %% Does not inspect the text arguments.
+%% you may reset \setheadertextvr at each display zone, applied only to that component.
+\DeclareDocumentCommand\setheadertextvr{mm}{%% Parsed but ignored, when page layout has no header.
+  \directlua{nvt.setheadertextvr()} %% Does not inspect the text arguments.
   \ifnum\tmpreturn=-99\relax%%
-    \nvt@warn{\string\vrheadtext\space only allowed in Preamble and display zones. Ignored.}%%
-    \directlua{nvt.addwarn('\\vrheadtext only allowed in Preamble and display zones.')}
+    \nvt@warn{\string\setheadertextvr\space only allowed in Preamble and display zones. Ignored.}
+    \directlua{nvt.addwarn('\\setheadertextvr only allowed in Preamble and display zones.')}
   \fi%%
   \ifnum\tmpreturn=-98\relax%%
-    \nvt@warn{Duplicate \string\vrheadtext\space in Preamble or same display zone. Ignored.}%%
-    \directlua{nvt.addwarn('Duplicate \\vrheadtext in Preamble or same display zone.')}
+    \nvt@warn{Duplicate \string\setheadertextvr\space in Preamble or same display zone. Ignored.}
+    \directlua{nvt.addwarn('Duplicate \\setheadertextvr in Preamble or same display zone.')}
   \fi%%
   \ifnum\tmpreturn=1\relax%% Defined in Preamble.
     \gdef\nvt@stdversohead{#1}\gdef\nvt@stdrectohead{#2}%%
     \gdef\nvt@versohead{#1}\gdef\nvt@rectohead{#2}%%
-    \global\nvt@didvrheadtexttrue%%
+    \global\nvt@didsetheadertextvrtrue%%
   \fi%%
   \ifnum\tmpreturn=2\relax%% Defined in display zone.
     \gdef\nvt@versohead{#1}\gdef\nvt@rectohead{#2}%%
   \fi%%
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\vrheadtext setting.')}%%
+  \ifnum\tmpreturn=0\relax
+    \directlua{nvt.adderr('Bad \\setheadertextvr setting.')}%%
   \fi
 }%%
 %%
@@ -369,90 +369,82 @@
 %%
 
 
-%% \headstyle setting:
+%% \setheader setting:
 \def\nvt@headspaceskip{.21em} %% Default, for Serif.
-\DeclareDocumentCommand\headstyle{m}{%%
-  \directlua{nvt.headstyle('\luaescapestring{#1}')}
+\DeclareDocumentCommand\setheader{m}{%%
+  \directlua{nvt.setheader('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\headstyle\space setting only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('\\headstyle only allowed in Preamble.')}
+    \nvt@warn{\string\setheader\space setting only allowed in Preamble. Ignored.}
+    \directlua{nvt.addwarn('\\setheader only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
-    \nvt@warn{Duplicate setting for \string\headstyle. Duplicate ignored.}
-    \directlua{nvt.addwarn('Duplicate \\headstyle.')}
+    \nvt@warn{Duplicate setting for \string\setheader. Duplicate ignored.}
+    \directlua{nvt.addwarn('Duplicate \\setheader.')}
   \fi
   \ifnum\tmpreturn=0\relax
-    \nvt@err{Bad setting for \string\headstyle.^^J%%
-      \spii Format: \headstyle{font=F,scale=S,track=T,deco=D}^^J%%
+    \nvt@err{Bad setting for \string\setheader.^^J%%
+      \spii Format: \setheader{font=F,scale=S,track=T,deco=D}^^J%%
       \spiv F -> One of the Novelette 'font codes'. Default special.^^J%%
       \spiv S -> Decimal number 0.83-1. Default 0.93.^^J%%
       \spiv T -> Integer 0-9. Tracking, from tight to very loose. Default 2.^^J%%
       \spiv D -> bar bullet square lozenge dash none. Default none.^^J%%
       \spix Some layouts over-ride the choice for D.}%%
-    \directlua{nvt.adderr('Bad \\headstyle.')}
-  \fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\headstyle setting.')}%%
+    \directlua{nvt.adderr('Bad \\setheader.')}
   \fi
 }%%
-\headstyle{font=special,scale=0.93,track=2,deco=none}\directlua{nvt.didheadstyle=0} %% Default.
+\setheader{font=special,scale=0.93,track=2,deco=none}\directlua{nvt.didsetheader=0} %% Default.
 %%
 
 
-%% \scenestyle setting:
-\DeclareDocumentCommand\scenestyle{m}{%%
-  \directlua{nvt.scenestyle('\luaescapestring{#1}')}
+%% \setscene setting:
+\DeclareDocumentCommand\setscene{m}{%%
+  \directlua{nvt.setscene('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\scenestyle\space only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('Bad \\scenestyle.')}
+    \nvt@warn{\string\setscene\space only allowed in Preamble. Ignored.}
+    \directlua{nvt.addwarn('Bad \\setscene.')}
   \fi
   \ifnum\tmpreturn=-98\relax
-    \nvt@warn{Duplicate \string\scenestyle. Duplicate ignored.}
-    \directlua{nvt.addwarn('Duplicate \\scenestyle.')}
+    \nvt@warn{Duplicate \string\setscene. Duplicate ignored.}
+    \directlua{nvt.addwarn('Duplicate \\setscene.')}
   \fi
   \ifnum\tmpreturn=0\relax
-    \nvt@err{Bad setting for \string\scenestyle.^^J%%
-      \spii Format: \string\scenestyle{font=F,scale=S,align=A,track=T}^^J%%
+    \nvt@err{Bad setting for \string\setscene.^^J%%
+      \spii Format: \string\setscene{font=F,scale=S,align=A,track=T}^^J%%
       \spiv F -> One of the Novelette font codes. See docs. Default special.^^J%%
       \spiv S -> Decimal number 1 - 1.333. Default 1.1.^^J%%
       \spiv A -> left right center. Default left.^^J%%
       \spiv T -> Integer 0 - 9, tracking from tight to loosest. Default 2.}
-    \directlua{nvt.adderr('Bad \\scenestyle.')}
-  \fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\scenestyle setting.')}%%
+    \directlua{nvt.adderr('Bad \\setscene setting.')}
   \fi
 }%%
-\scenestyle{font=special,scale=1.1,align=left,track=2} %% Default
-\directlua{nvt.didscenestyle=false}
+\setscene{font=special,scale=1.1,align=left,track=2} %% Default
+\directlua{nvt.didsetscene=false}
 %%
 
 
-%% \footnotestyle setting:
-\DeclareDocumentCommand\footnotestyle{m}{%%
-  \directlua{nvt.footnotestyle('\luaescapestring{#1}')}
+%% \setfootnote setting:
+\DeclareDocumentCommand\setfootnote{m}{%%
+  \directlua{nvt.setfootnote('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\footnotestyle\space only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('\\footnotestyle only allowed in Preamble.')}
+    \nvt@warn{\string\setfootnote\space only allowed in Preamble. Ignored.}
+    \directlua{nvt.addwarn('\\setfootnote only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
-    \nvt@warn{Duplicate setting for \string\footnotestyle. Duplicate ignored.}
-    \directlua{nvt.addwarn('Duplicate \\footnotestyle.')}
+    \nvt@warn{Duplicate setting for \string\setfootnote. Duplicate ignored.}
+    \directlua{nvt.addwarn('Duplicate \\setfootnote.')}
   \fi
   \ifnum\tmpreturn=0\relax
-    \nvt@err{Bad setting for \string\footnotestyle.^^J%%
-      \spii Format: \string\footnotestyle{indent=I}^^J%%
+    \nvt@err{Bad setting for \string\setfootnote.^^J%%
+      \spii Format: \string\setfootnote{indent=I}^^J%%
       \spiv I -> near away both none. Default near.^^J%%
       \spix near -> Text at indent, label and space just before it.^^J%%
       \spix away -> Label at margin, big space, text at indent.^^J%%
       \spix both -> Label at indent, space, text.^^J%%
       \spix none -> Label at margin, space, text.}%%
-  \fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\footnotestyle setting.')}%%
+    \directlua{nvt.adderr('Bad \\setfootnote setting.')}%%
   \fi
 }%%
-\footnotestyle{indent=near}\directlua{nvt.didfootnotestyle=0} %% Default.
+\setfootnote{indent=near}\directlua{nvt.didsetfootnote=0} %% Default.
 %%
 
 
@@ -483,11 +475,10 @@
     \directlua{nvt.adderr('\\lang code is not one of Novelette choices.')}
   \fi
   \ifnum\tmpreturn=1\relax
-    \edef\nvt@lang{\tmplang} %%%%%
+    \edef\nvt@lang{\tmplang}\nvt@genericenfalse
   \else
     \def\nvt@lang{english}
   \fi
-  \ifnum\tmpreturn=1\relax\nvt@genericenfalse\fi %%%%%
   \ifnum\tmpreturn=2\relax\nvt@nohyphenatetrue\fi %%%%%
   \ifnum\tmpreturn<1\relax
     \directlua{nvt.adderr('Bad \\lang setting.')}%%
@@ -721,7 +712,7 @@
 \long\def\center{%%
   \nvt@warn{The center environment cannot be used in Novelette.^^J%%
     \spii The block environment has [align=center] option, which serves that purpose.^^J%%
-    \spii \string\setstyleN (N = 1 2 3 4), and \string\scenestyle, allow {align=center}.^^J%%
+    \spii \string\setstyleN (N = 1 2 3 4), and \string\setscene, allow {align=center}.^^J%%
     \spii \string\styleN, \string\scene, and \string\image\space allow [align=center].}%%
   \directlua{nvt.addwarn('Bad center environment. Use block instead.')}%%
 }%%

@@ -22,8 +22,8 @@
 <div id="navbar">
 <a href="#top">Overview</a> &nbsp;
 <a href="#backmatter">Command: \backmatter</a> &nbsp;
-<a href="#whatwhere">What Goes Where</a> &nbsp;
-<a href="#endnote">End Notes</a>
+<a href="#endnote">End Notes</a> &nbsp;
+<a href="#whatwhere">What Goes Where</a>
 </div>
 
 
@@ -49,11 +49,11 @@ of backmatter. Only use it if you actually have backmatter.</p>
     <li><p>If your story ends on a recto page: Novelette inserts the following blank verso,
         and prints the start of backmatter on the following recto. This is best.</p></li>
     <li><p>If your story ends on a verso page: Novelette begins backmatter with a placeholder
-           recto page (with decoration), followed by blank verso. The first component of
-           backmatter is on the following recto.</p>
+        recto page (with decoration), followed by blank verso. The first component of
+        backmatter is on the following recto.</p>
         <p>If you do not like the decorative recto, then <code>\disable{autodeco}</code>
-           in preamble, and create your own transition page, as the first recto in
-           backmatter. Follow it with <code>\blankpage</code> for the following verso.</p></li>
+        in preamble, and create your own transition page, as the first recto in
+        backmatter. Follow it with <code>\blankpage</code> for the following verso.</p></li>
     </ul></li>
 <li><p>Unstarred <code>\backmatter</code> does not print page headers anywhere in backmatter.
     If you need page headers for extensive backmatter, use the starred <code>\backmatter*</code>
@@ -68,83 +68,83 @@ of backmatter. Only use it if you actually have backmatter.</p>
 </ul>
 
 
+<p><a id="endnote"></a>&nbsp;</p>
+<h4 class="section">End Notes</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
+<p>Novelette discourages extensive footnotes, because it is not intended for acadmic works.
+However, there is a genre of nonfiction that <i>reads like</i> fiction, in terms of layout
+and flow of text. This genre is often seen in ordinary bookstores, public libraries,
+and home bookshelves. The text is not interrupted by footnote markers and footnote text.
+Instead, backmatter contains end notes, which provide information for the few readers who
+actually care about where the author found the facts.</p>
+<p>The <code>\endnote</code> command serves this purpose:</p>
+<div class="code"><code>\endnote{<i>bookpage</i>}{<i>excerpt</i>}{<i>info</i>}</code></div>
+<ul><li>
+  <p>You may only write <code>\endnote</code> in backmatter. Typically, the start of end notes
+  is on a page named <i>Notes</i> or something similar. It may be verso or recto.</p>
+</li><li>
+  <p>End notes are automatically typset in small text.</p>
+</li><li>
+  <p>The <code><i>bookpage</i></code> is the printed page number, which may be roman or arabic
+  numerals. It is not necessarily the same as the PDFpage.</p>
+  <p>This is not automated. Set the numbers yourself.</p>
+</li><li>
+  <p>The <code><i>excerpt</i></code> is a few words that help readers find the noted text,
+  on that <code><i>bookpage</i></code>. It does not need to be a complete sentence.</p>
+  <p>Novelette will automatically add a colon after tour excerpt, and typeset it using
+  the medium font (darker than normal).</p>
+</li><li>
+  <p>The <code><i>info</i></code> tells readers whatever you wish to tell them, concerning
+  the <code><i>excerpt</i></code>. It does not need to be in any particular format; the choice
+  is yours. May be more than one paragraph, although it is best to keep it brief.</p>
+</li></ul>
+<p class="noindent">Novelette's <code>\endnote</code> format emulates actual end notes,
+as seen in several well-known popular nonfiction books. This format is very effective.</p>
+
+
 <p><a id="whatwhere"></a>&nbsp;</p>
 <h4 class="section">What Goes Where</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
-<p>Backmatter is never fictional, although a few books add fictional notes that <i>look like</i>
-backmatter, even though they are actually mainmatter.</p>
-<p>Here is a quick guide:</p>
-<ul>
-<li><p>An Epilogue is part of the story; it is a continuation of characters and events mentioned
-earlier, often after a delay. It belongs in mainmatter.</p></li>
-<li><p>A Conclusion is often seen in nonfiction, where it is used as a summary of the story.</p>
-    <p>In fiction, some books are a "story within a story," where a fictional narrator
-     writes an Introduction and Conclusion, wrapped around an inner story with different
-     fictional narrator.</p>
-    <p>Either way, a Conclusion belongs in mainmatter, not backmatter.</p></li>
-<li><p>An Afterword is commentary by the author to the reader. Even though the story's characters
-and events may be mentioned, they are seen from outside. This is very rare in fiction,
-but common in nonfiction (especially of a historical nature). An Afterword belongs
-in backmatter.</p></li>
-<li><p>If you write About the Author, put it in backmatter. Exception: If you are so famous that
-people will read your book solely because of your name, you may put it in frontmatter.</p></li>
-<li><p>Acknowledgements normally sit in backmatter. In rare instances, short Acknowledgements
-may appear in frontmatter: That would be the case if your book is (for example) a story
-about combat pilots, and you wish to Acknowledge the technical assistance of the Air Force.
-Something like that directly leads into the story, and adds interest.</p></li>
-<li><p>An Author's Note is just another name for a short Afterword. It belongs in backmatter.
-Possible exception: If you have a short Author's Note, and it directly leads into the story,
-it may go in frontmatter. For example, one well-known author sometimes mentions that the story
-includes exotic animal behavior that is real, not imaginary. But if the note is a description of
-how you wrote the book while recovering from a bad tattoo, then it goes in backmatter
-(or better, not at all).</p></li>
-<li><p>End Notes are backmatter.</p></li>
-</ul>
-
-
-<p><a id="endnote"></a>&nbsp;</p>
-<h4 class="section">Command: \endnote</h4>
-<h4 class="link"><a href="#top">
-<img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
-<p>Novelette's limited capability for footnotes is intended for brief author comments,
-not citations or discussions. If you need more, use end notes.</p>
-<p>You may style end notes as you wish. For your convenience, Novelette provides the
-<code>\endnote</code> command, which styles it for you:</p>
-<p><code>\endnote{<i>page</i>}{<i>excerpt</i>}{<i>note</i>}</code></p>
+<p>Here is a quick guide, regarding what may (or must) be in mainmatter or backmatter:</p>
 <ul><li>
-  <p>The command may only be used in backmatter.</p>
+  <p>There is a genre of fiction, where the story pretends to be nonfiction. In this case,
+  fictional end notes belong in mainmatter, but you should provide a visual page separator,
+  just like real backmatter. You may also follow it with real backmatter.</p>
+  <p>Nonfiction end notes always belong in backmatter.</p>
 </li><li>
-  <p>It does not print a marker anywhere. The reader will not know that some text has
-     an endnote, without looking in backmatter.</p>
-  <p>This is not the standard for academic writing. But it has been used in well-known,
-     popular nonfiction. Ordinary readers will not see the flow of text interrupted by numerous
-     markers. Professional readers, who expect that certain passages will be noted,
-     can find what they need in the endnotes.</p>
-  <p>If an endnote is especially important, you may write a bried footnote (shows marker)
-     directing the reader's attention to detailed information in the endnotes.</p>
+  <p>An <i>Epilogue</i> is part of the story; it is a continuation of characters and events
+  mentioned earlier, often after a delay. It belongs in mainmatter.</p>
 </li><li>
-  <p>The <i>page</i> is the book page number, where the text will be noted.</p>
+  <p>A <i>Conclusion</i> is often seen in nonfiction, as a summary of the story.</p>
+  <p>In fiction, some books are a "story within a story," where a fictional narrator
+  writes an <i>Introduction</i> and <i>Conclusion</i>, wrapped around an inner story with
+  different fictional narrator.</p>
+  <p>Either way, a <i>Conclusion</i> belongs in mainmatter, not backmatter.</p>
 </li><li>
-  <p>The <i>excerpt</i> is a few words (does not need to be a whole sentence) sufficient
-     to locate where the note applies, on that <i>page</i>.</p>
+  <p>An <i>Afterword</i> is commentary by the author to the reader. Even though the story's
+  characters and events may be mentioned, they are seen from outside. This is very rare
+  in fiction, but sometimes used in nonfiction (especially of a historical nature).
+  An <i>Afterword</i> belongs in backmatter.</p>
 </li><li>
-  <p>The <i>note</i> is the endnote. May be more than one paragraph.</p>
+  <p>If you write <i>About the Author</i>, put it in backmatter. Exception: If you are so famous
+  that people read your books because of your name, you may put it in frontmatter.</p>
 </li><li>
-  <p>The endnote prints in small text. The page number is in its own column. It is followed
-     by the excerpt set in medium font, followed by colon,
-     then the note is set in Serif10 font.</p>
+  <p><i>Acknowledgements</i> normally sit in backmatter.</p>
+  <p>In rare instances, short <i>Acknowledgements</i> may appear in frontmatter, if they
+  directly lead into the story, and provide motivation to read it. Example: Your story is about
+  combat pilots, and you wish to Acknowledge the technical assistance of the Air Force.</p>
+</li><li>
+  <p>An <i>Author's Note</i> is just another name for a short <i>Afterword</i>. It belongs
+  in backmatter.</p>
+  <p>Possible exception: If you have a short <i>Author's Note</i>, and it directly leads into
+  the story, it may go in frontmatter. For example, one well-known author sometimes mentions
+  that the story includes exotic animal behavior that is real, not imaginary.</p>
+  <p>But if the note tells how you wrote the book while recovering from a bad tattoo,
+  then it goes in backmatter (or better, not at all).</p>
 </li></ul>
-<p class="noindent"><span class="h5">Example:</span> Main text, page 83, says: "In 1936,
-   Jack D. Ripper testified before the Senate subcommittee on baloney sandwiches,
-   emphatically denying that he uses pickles."</p>
-    <!-- Do not copy code from HTML. Copy it from browser. -->
-<div class="code"><code>\endnote{83}{Ripper testified}{Proceedings of the Charcuterie Senate,
-   March 23, 1936, Vol. XXIV, pages 1342&ndash;1683. This was brought to the author's attention
-   by a custodian who found it in a dustbin.}</code></div>
-<div style="margin-top:.5rem; width:80%; margin-left:auto; margin-right:auto;">
-<img src="images/endnote.png" style="width:100%" alt="result of endnote"/>
-</div>
+
 
 
 <p>&nbsp;</p>

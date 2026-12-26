@@ -51,14 +51,14 @@
 <a href="#language">\lang{<i>language code</i>}</a><br/>
 <a href="#trimsize">\trimsize{width=<i>W</i>,height=<i>H</i>}</a><br/>
 <a href="#layout">\layout{lines=<i>L</i>,pagestyle=<i>P</i>,glue=<i>G</i>,cpl=<i>C</i>}</a></br>
-<a href="#styles">\headstyle{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
+<a href="#styles">\setheader{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
    -->deco=<i>D</i>}</a><br/>
-<a href="#vrhead">\vrheadtext{<i>verso</i>}{<i>recto</i>}</a><br/>
+<a href="#setheadertextvr">\setheadertextvr{<i>verso</i>}{<i>recto</i>}</a><br/>
 % For <i>N</i> = 0 to 9 :<br/>
 <a href="#styles">\setstyle<i>N</i>{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
    -->align=<i>A</i>}</a><br/>
-<a href="#styles">\scenestyle{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,align=<i>A</i>}</a><br/>
-<a href="#styles">\footnotestyle{indent=<i>I</i>}</a><br/>
+<a href="#setscene">\setscene{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,align=<i>A</i>}</a><br/>
+<a href="#setfootnote">\setfootnote{indent=<i>I</i>}</a><br/>
 <a href="#pdfx">\pdfx{<i>choice</i>}</a><br/>
 <a href="#endpdf">\endpdf{<i>choice</i>}</a><br/>
 <a href="#enable">\enable{<i>comma,separated,choices</i>}</a><br/>
@@ -293,14 +293,14 @@ no class option is used.</p>
 </li></ul>
 
 
-<p><a id="headstyle"></a>&nbsp;</p>
+<p><a id="setheader"></a>&nbsp;</p>
 <h4 class="section">Page Header Style</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
 <p>The <code>\layout</code> setting determines whether or not there are page headers
-   and/or footers. The <code>\headstyle</code> command determines how they appear. This is
+   and/or footers. The <code>\setheader</code> command determines how they appear. This is
    a global setting with no local over-ride.</p>
-<p><code>\headstyle{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,deco=<i>D</i>}</code></p>
+<p><code>\setheader{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,deco=<i>D</i>}</code></p>
 <ul><li>
   <p><i>F</i> is a <a href="">font code</a>. Default <code>special</code>.</p>
   <p>Choice <code>special</code> uses the main font, with features carefully selected for this
@@ -320,19 +320,19 @@ no class option is used.</p>
    <code>font=main</code>.</p>
 
 
-<p><a id="vrhead"></a>&nbsp;</p>
+<p><a id="setheadertextvr"></a>&nbsp;</p>
 <h4 class="section">Page Header Texts</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
 <p>If your layout uses page headers, this command sets the text that appears in the
    verso and recto page headers, wherever the headers print:</p>
-<div class="code"><code>\vrheadtext{<i>verso text</i>}{<i>recto text</i>}</code></div>
+<div class="code"><code>\setheadertextvr{<i>verso text</i>}{<i>recto text</i>}</code></div>
 <ul><li>
-  <p>When set in Preamble, <code>\vrheadtext</code> provides the global default. This is
+  <p>When set in Preamble, <code>\setheadertextvr</code> provides the global default. This is
      recommended.</p>
 </li><li>
   <p>When set in a component display zone (just after <code>\begin{component}</code>)
-     The <code>\vrheadtext</code> only applies within that component.</p>
+     The <code>\setheadertextvr</code> only applies within that component.</p>
   <p>Print-on-demand strongly discourages (or prohibits) page headers that vary from
      place to place within the book. This is because the book interior is printed
      per&#8209;copy, by machines and workers who have not seen your book before, and do not know
@@ -385,12 +385,12 @@ no class option is used.</p>
 their global settings, so plan ahead, and choose them careully.</p>
 
 
-<p><a id="scenestyle"></a>&nbsp;</p>
+<p><a id="setscene"></a>&nbsp;</p>
 <h4 class="section">Default \scene Style</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
 <p>In Preamble, this sets the global default style for the <code>\scene</code> command:</p>
-<div class="code"><code>\scenestyle{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
+<div class="code"><code>\setscene{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
    -->align=<i>A</i>}</code>.</div>
 <ul><li>
   <p><code><i>F</i></code> is a <a href="">font code</a>. Default <code>special</code>.</p>
@@ -412,13 +412,13 @@ their global settings, so plan ahead, and choose them careully.</p>
 of the global setting, it is better to plan ahead, and use one style that works everywhere.</p>
 
 
-<p><a id="footnotestyle"></a>&nbsp;</p>
+<p><a id="setfootnote"></a>&nbsp;</p>
 <h4 class="section">Default \footnote Style</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
 <p>In Preamble, this sets the appearance at the start of each footnote. If a footnote has more
    than one paragraph, the additional paragraphs are indented normally:</p>
-<div class="code"><code>\footnotestyle{indent=<i>I</i>}</code></div>
+<div class="code"><code>\setfootnote{indent=<i>I</i>}</code></div>
 <ul><li>
   <p><code><i>I</i></code> is one of <code>near away both none.</code>
      Default <code>near</code>.</p>

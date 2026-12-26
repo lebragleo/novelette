@@ -38,7 +38,7 @@
 }%%
 %%
 \RequirePackage{novelette-fontloader} %% Custom substitute for 'fontspec' package.
-\adjustspacing=2 \protrudechars=2
+\adjustspacing=2\relax\protrudechars=2\relax
 \emergencystretch=.5em
 %%
 
@@ -61,40 +61,40 @@
 %% the margins. Bah! Never seen in popular fiction. Instead, the goal of Novelette is to prevent
 %% glyphs from leaking into the margins. Thus, negative protrusion for a few glyphs.
 \nvt@setmainfont{NoveletteSerif12}[\tmpfeat] %% Regular and Italic.
-  \expandglyphsinfont\the\font 20 20 5\relax %%
-  \rpcode\the\font 102=-40\relax %% f
-  \rpcode\the\font 320=-56\relax %% ldot
-  \rpcode\the\font 383=-40\relax %% longs
-  \rpcode\the\font 64256=-40\relax %% uniFB00=ff
-  \rpcode\the\font 65=-32 %% A
-  \rpcode\the\font 192=-32 %% Agrave
-  \rpcode\the\font 193=-32 %% Aacute
-  \rpcode\the\font 194=-32 %% Acircumflex
-  \rpcode\the\font 195=-32 %% Atilde
-  \rpcode\the\font 196=-32 %% Adieresis
-  \rpcode\the\font 197=-32 %% Aring
-  \rpcode\the\font 256=-32 %% Amacron
-  \lpcode\the\font 65=-32 %% A
-  \lpcode\the\font 192=-32 %% Agrave
-  \lpcode\the\font 193=-32 %% Aacute
-  \lpcode\the\font 194=-32 %% Acircumflex
-  \lpcode\the\font 195=-32 %% Atilde
-  \lpcode\the\font 196=-32 %% Adieresis
-  \lpcode\the\font 197=-32 %% Aring
-  \lpcode\the\font 256=-32 %% Amacron
-  \lpcode\the\font 198=-32 %% AE
-  \lpcode\the\font 74=0\relax %% J
-  \lpcode\the\font 106=0\relax %% j
-  \lpcode\the\font 567=0\relax %% uni0237=dotlessj
+  \expandglyphsinfont\font 20 20 5\relax %%
+  \rpcode\font 102=-40\relax %% f
+  \rpcode\font 320=-56\relax %% ldot
+  \rpcode\font 383=-40\relax %% longs
+  \rpcode\font 64256=-40\relax %% uniFB00=ff
+  \rpcode\font 65=-32 %% A
+  \rpcode\font 192=-32 %% Agrave
+  \rpcode\font 193=-32 %% Aacute
+  \rpcode\font 194=-32 %% Acircumflex
+  \rpcode\font 195=-32 %% Atilde
+  \rpcode\font 196=-32 %% Adieresis
+  \rpcode\font 197=-32 %% Aring
+  \rpcode\font 256=-32 %% Amacron
+  \lpcode\font 65=-32 %% A
+  \lpcode\font 192=-32 %% Agrave
+  \lpcode\font 193=-32 %% Aacute
+  \lpcode\font 194=-32 %% Acircumflex
+  \lpcode\font 195=-32 %% Atilde
+  \lpcode\font 196=-32 %% Adieresis
+  \lpcode\font 197=-32 %% Aring
+  \lpcode\font 256=-32 %% Amacron
+  \lpcode\font 198=-32 %% AE
+  \lpcode\font 74=0\relax %% J
+  \lpcode\font 106=0\relax %% j
+  \lpcode\font 567=0\relax %% uni0237=dotlessj
 \itshape
-  \expandglyphsinfont\the\font 20 20 5\relax
-  \rpcode\the\font 102=-53\relax %%
-  \rpcode\the\font 320=-48\relax %%
-  \rpcode\the\font 383=-53\relax %%
-  \rpcode\the\font 64256=-53\relax %%
-  \lpcode\the\font 74=-66\relax %%
-  \lpcode\the\font 106=-70\relax %%
-  \lpcode\the\font 567=-70\relax %%
+  \expandglyphsinfont\font 20 20 5\relax
+  \rpcode\font 102=-53\relax %%
+  \rpcode\font 320=-48\relax %%
+  \rpcode\font 383=-53\relax %%
+  \rpcode\font 64256=-53\relax %%
+  \lpcode\font 74=-66\relax %%
+  \lpcode\font 106=-70\relax %%
+  \lpcode\font 567=-70\relax %%
 \upshape
 \def\setmainfont{\nvt@fatal{Sorry, you cannot \string\setmainfont. It is set automatically.}}
 \let\nvt@mainfont\normalfont
@@ -107,40 +107,40 @@
 %% possibly the block environment (when in display zone). The glyphs are designed for this size.
 \nvt@setsansfont[Scale=.875,\tmpfeat]{NoveletteSerif10} %% Only used within \nvt@small.
 \sffamily
-  \expandglyphsinfont\the\font 20 20 5\relax
-  \rpcode\the\font 102=-40\relax %%
-  \rpcode\the\font 320=-56\relax %%
-  \rpcode\the\font 383=-40\relax %%
-  \rpcode\the\font 64256=-40\relax %%
-  \rpcode\the\font 65=-32 %% A
-  \rpcode\the\font 192=-32 %% Agrave
-  \rpcode\the\font 193=-32 %% Aacute
-  \rpcode\the\font 194=-32 %% Acircumflex
-  \rpcode\the\font 195=-32 %% Atilde
-  \rpcode\the\font 196=-32 %% Adieresis
-  \rpcode\the\font 197=-32 %% Aring
-  \rpcode\the\font 256=-32 %% Amacron
-  \lpcode\the\font 65=-32 %% A
-  \lpcode\the\font 192=-32 %% Agrave
-  \lpcode\the\font 193=-32 %% Aacute
-  \lpcode\the\font 194=-32 %% Acircumflex
-  \lpcode\the\font 195=-32 %% Atilde
-  \lpcode\the\font 196=-32 %% Adieresis
-  \lpcode\the\font 197=-32 %% Aring
-  \lpcode\the\font 256=-32 %% Amacron
-  \lpcode\the\font 198=-32 %% AE
-  \lpcode\the\font 74=0\relax %%
-  \lpcode\the\font 106=0\relax %%
-  \lpcode\the\font 567=0\relax %%
+  \expandglyphsinfont\font 20 20 5\relax
+  \rpcode\font 102=-40\relax %%
+  \rpcode\font 320=-56\relax %%
+  \rpcode\font 383=-40\relax %%
+  \rpcode\font 64256=-40\relax %%
+  \rpcode\font 65=-32 %% A
+  \rpcode\font 192=-32 %% Agrave
+  \rpcode\font 193=-32 %% Aacute
+  \rpcode\font 194=-32 %% Acircumflex
+  \rpcode\font 195=-32 %% Atilde
+  \rpcode\font 196=-32 %% Adieresis
+  \rpcode\font 197=-32 %% Aring
+  \rpcode\font 256=-32 %% Amacron
+  \lpcode\font 65=-32 %% A
+  \lpcode\font 192=-32 %% Agrave
+  \lpcode\font 193=-32 %% Aacute
+  \lpcode\font 194=-32 %% Acircumflex
+  \lpcode\font 195=-32 %% Atilde
+  \lpcode\font 196=-32 %% Adieresis
+  \lpcode\font 197=-32 %% Aring
+  \lpcode\font 256=-32 %% Amacron
+  \lpcode\font 198=-32 %% AE
+  \lpcode\font 74=0\relax %%
+  \lpcode\font 106=0\relax %%
+  \lpcode\font 567=0\relax %%
 \itshape
-  \expandglyphsinfont\the\font 20 20 5\relax %%
-  \rpcode\the\font 102=-53\relax %%
-  \rpcode\the\font 320=-48\relax %%
-  \rpcode\the\font 383=-53\relax %%
-  \rpcode\the\font 64256=-53\relax %%
-  \lpcode\the\font 74=-66\relax %%
-  \lpcode\the\font 106=-70\relax %%
-  \lpcode\the\font 567=-70\relax %%
+  \expandglyphsinfont\font 20 20 5\relax %%
+  \rpcode\font 102=-53\relax %%
+  \rpcode\font 320=-48\relax %%
+  \rpcode\font 383=-53\relax %%
+  \rpcode\font 64256=-53\relax %%
+  \lpcode\font 74=-66\relax %%
+  \lpcode\font 106=-70\relax %%
+  \lpcode\font 567=-70\relax %%
 \upshape
 \def\setsansfont{\nvt@fatal{Sorry, you cannot \string\setsansfont. It is set automatically.}}
 \let\nvt@sffamily\sffamily
@@ -168,38 +168,26 @@
 \def\setmonofont{\nvt@fatal{Sorry, you cannot \string\setmonofont.}}
 \let\nvt@ttfamily\ttfamily
 \let\ttfamily\relax
+%%
+\def\setmathfont{\nvt@fatal{EEEK! You cannot \string\setmathfont. Novelette cannot do math.}}
+%%
 
 
 %% These fonts are only used in certain locations.
-\nvt@newfontface\nvt@light{NoveletteSerif-Light}
-\def\nvt@lightprot{}%% Local protrusion when using \nvt@light.
-\nvt@newfontface\nvt@medium{NoveletteSerif-Medium}
-\def\nvt@mediumprot{}%% Local protrusion when using \nvt@medium.
+\nvt@newfontface\nvt@light{NoveletteSerif-Light} %% Always loaded.
+\nvt@newfontface\nvt@semi{NoveletteSerif-Semi} %% Always loaded.
+\nvt@newfontface\nvt@special[RawFeature={+titl}]{NoveletteSerif12-Regular} %% Always loaded.
+\ifnvt@usethin\nvt@newfontface\nvt@thin{NoveletteSans-Thin}\fi
+\ifnvt@usemedium\nvt@newfontface\nvt@medium{NoveletteSans-Medium}\fi
 \ifnvt@usedark\nvt@newfontface\nvt@dark{NoveletteSans-Dark}\fi
-\def\nvt@darkprot{}
 \ifnvt@usethick\nvt@newfontface\nvt@thick{NoveletteSans-Thick}\fi
-\def\nvt@thickprot{}
 \ifnvt@useheavy\nvt@newfontface\nvt@heavy{NoveletteSans-Heavy}\fi
-\def\nvt@heavyprot{}
 \ifnvt@useblack\nvt@newfontface\nvt@black{NoveletteSans-Black}\fi
-\def\nvt@blackprot{}
 \ifnvt@usewide\nvt@newfontface\nvt@wide{NoveletteSans-Wide}\fi
-\def\nvt@wideprot{}
-\ifnvt@usethin\nvt@newfontface\nvt@thin{NoveletteDeco-Thin}\fi
-\def\nvt@thinprot{}
+\ifnvt@usenarrow\nvt@newfontface\nvt@narrow{NoveletteDeco-Narrow}\fi
 \ifnvt@useplas\nvt@newfontface\nvt@plas{NoveletteDeco-Plas}\fi
-\def\nvt@plasprot{}
 \ifnvt@useicel\nvt@newfontface\nvt@icel{NoveletteDeco-Icel}\fi
-\def\nvt@icelprot{}
 \ifnvt@usegero\nvt@newfontface\nvt@gero{NoveletteDeco-Gero}\fi
-\def\nvt@geroprot{%% Local protrusion when using \nvt@gero.
-  \rpcode\the\font 102=-17\relax%% f
-  \lpcode\the\font 106=-101\relax%% j
-  \rpcode\the\font 383=-17\relax%% longs
-  \lpcode\the\font 567=-101\relax%% dotlessj
-}%%
-%%
-\def\setmathfont{\nvt@fatal{EEEK! You cannot \string\setmathfont. Novelette cannot do math.}}
 %%
 
 

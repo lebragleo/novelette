@@ -476,15 +476,14 @@
 %%
 
 
-%% STYLES: \styleN[option]{one line of content} where N is integer 0-9.
+%% STYLES: \styleN{one line of content} where N is integer 0-9.
 %%   These commands may only be used in display zones. There is no particular meaning; they are
 %% merely commands for styling non-main text. You may use them repeatedly, in any order, in the
 %% same display zone. Although these commands are intended for such purposes as chapter titles,
 %% Novelette does not care why you use them.
 %%   Each \styleN has its font, scale, track, align, and case set by \setstyleN commands
 %% in preamble, or the built-in defaults (if unset by user). These are fixed, and cannot
-%% be locally changed. The [option] determines whether the styled text is accompanied by lines
-%% above and/or below it, and the style of the lines.
+%% be locally changed.
 %%   There is no automatic chapter numbering (see \todo command, for placeholder).
 \def\nvt@stylestrut{\rule[-4pt]{0pt}{14pt}} %% Enough height to accomodate 48px@300ppi image.
 \def\nvt@noparthere{%%
@@ -494,42 +493,21 @@
   \directlua{nvt.adderr('Paragraph or linebreak disallowed inside command.')}%%
 }%%
 \def\nvt@badstyle#1{%%
-  \nvt@err{Do not write \string\style{N}[option]{text}.^^J%%
-    \spii Write \string\styleN[option]{text} with N=0-9.}%%
+  \nvt@err{Do not write \string\style{N}{text}.^^J%%
+    \spii Write \string\styleN{text} with N=0-9.}%%
   \strut{\char"FFFD} Bad \textbackslash styleN.%%
   \directlua{nvt.adderr('\\style{N} should be \\styleN, N=0-9.')}%%
 }%%
 \def\style{\@ifnextchar\bgroup\nvt@badstyle\nvt@stylecmd}
-\DeclareDocumentCommand\nvt@stylecmd{mO{}+m}{%% +m will be re-parsed as m.
+\DeclareDocumentCommand\nvt@stylecmd{m+m}{%% +m will be re-parsed as m.
   \begingroup\nvt@instyletrue%%
-  \def\tmphtabove{}\def\tmpwabove{0}\def\tmpuabove{0}%%
-  \def\tmpaspabove{0pt}\def\tmpbspabove{0pt}%%
-  \def\tmphtbelow{}\def\tmpwbelow{0}\def\tmpubelow{0}%%
-  \def\tmpaspbelow{0pt}\def\tmpbspbelow{0pt}%%
-  \directlua{nvt.style('\luaescapestring{#1}','\luaescapestring{#2}')}%%
+  \directlua{nvt.style('\luaescapestring{#1}')}%%
   \ifnum\tmpreturn=-99\relax%%
-    \nvt@err{Cannot use \string\styleN\space in Preamble.^^J%%
+    \nvt@err{Cannot use \string\styleN\space in Preamble, N=0-9.^^J%%
       Did you mean \string\setstyleN\space instead (N=0-9) ?}%%
     \directlua{nvt.adderr('Cannot use \\styleN in Preamble, N=0-9.')}%%
   \fi%%
-  \ifnum\tmpreturn=-3\relax%%
-    \nvt@err{Bad option for \string\styleN[option]{text}.^^J%%
-      \spii Choices for font, scale, track, and align are global,^^J%%
-      \spiv set by \string\setstyleN\space in Preamble. No local over-ride.^^J%%
-      \spii Option syntax: [above=A,below=B] for decorative lines.^^J%%
-      \spiv A and B contain integers 0-9. Default 0.^^J%%
-      \spvi Value 0 does not draw a line there.^^J%%
-      \spvi Values 1-9 draw a line, at increasing width. Range 0.76pt to 6pt.^^J%%
-      \spiv If A or B contains letter w, then line is full textwidth.^^J%%
-      \spvi Without w the line width and alignment are same as the styled text.^^J%%
-      \spiv If A or B contains letter u, then line prints^^J%%
-      \spvi close to the styled text, like underline and/or overline.^^J%%
-      \spvi Without u the line is farther away from the styled text.^^J%%
-      \spiv You may combine the integer, w, and u, in any order.}%%
-    \strut{\char"FFFD} Bad \textbackslash styleN.\nvt@par%%
-    \directlua{nvt.adderr('Bad \\styleN option.')}%%
-  \fi%%
-  \ifnum\tmpreturn=-1\relax%%
+  \ifnum\tmpreturn=-96\relax%%
     \nvt@err{Commands \string\styleN\space (N=0-9) may only be used within display zones.^^J%%
       \spii They may not be nested, or used within block environment.}%%
     \strut{\char"FFFD} Bad \textbackslash styleN.\nvt@par%%
@@ -548,7 +526,7 @@
     \edef\tmpsp{\fpeval{(\tmpscale*\tmpspace + .02*\tmptrack)*\nvt@em}pt}%%
     \def\tmpfeat{\nvt@aff{Scale=\tmpscale,LetterSpace=\tmptrack}}%%
     \def\par{\nvt@noparthere}\def\\{\nvt@noparthere}\def\linebreak{\nvt@noparthere}%%
-    \sbox0{{\tmpfont\tmpfeat\spaceskip=\tmpsp{\char"200D}{#3}{\char"200D}}}%%
+    \sbox0{{\tmpfont\tmpfeat\spaceskip=\tmpsp{\char"200D}{#2}{\char"200D}}}%%
     \edef\tmpboxwd{\fpeval{\wd0 > \textwidth}}%%
     \ifnum\tmpboxwd=1\relax%%
       \edef\tmphowmuch{\fpeval{ceil(100*\wd0/\textwidth,2)}}%%
@@ -558,27 +536,7 @@
       \sbox0{{\char"FFFD} \textbackslash styleN too wide.}%%
       \directlua{nvt.adderr('\\styleN content is too wide.')}%%
     \fi%%
-    \ifx\tmphtabove\@empty\else%%
-      \ifnum\tmpwabove=1\relax\def\tmpwdabove{\the\textwidth}\else\def\tmpwdabove{\wd0}\fi%%
-      \ifnum\tmpuabove=1\relax%% %%%%%
-        \edef\tmpbspabove{\fpeval{.1*\tmpscale*\nvt@em - .5*\ht0}pt}%%
-      \fi%%
-      \vspace{\tmpaspabove}%%
-      \strut\tmpleft\rule{\tmpwdabove}{\tmphtabove}\tmpright\strut\nvt@par%%
-      \vspace{\tmpbspabove}%%
-    \fi%%
     \tmpstrut\tmpleft{\usebox0}\tmpright\tmpstrut\nvt@par%%
-    \ifx\tmphtbelow\@empty\else%%
-      \ifnum\tmpwbelow=1\relax\def\tmpwdbelow{\the\textwidth}\else\def\tmpwdbelow{\wd0}\fi%%
-      \ifnum\tmpubelow=1\relax%% %%%%%
-        \edef\tmpaspbelow{%%
-          \fpeval{.5*\tmphtbelow + .1*\tmpscale*\nvt@em - \dp0 - .3*\tmpscale*\nvt@bls}pt%%
-        }%%
-      \fi%%
-      \vspace{\tmpaspbelow}%%
-      \strut\nvt@stylestrut\tmpleft\rule{\tmpwdbelow}{\tmphtbelow}\tmpright\strut\nvt@par%%
-      \vspace{\tmpbspbelow}%%
-    \fi%%
   \fi%%
   \endgroup%%
 }%%
@@ -591,7 +549,7 @@
 %% \scene command may be useful. This creates a three-line gap between paragraphs. You may
 %% increase the gap by using \blankline above and/or below. After the scene break, the first
 %% paragraph is not indented.
-%%   The default \scene style is set in Preamble by \scenestyle or its defaults.
+%%   The default \scene style is set in Preamble by \setscene or its defaults.
 %% The [option] is for local, per-instance over-ride.
 %%   You may use \image within \scene, subject to size limitations.
 %%   Scenes have no automatic numbering. Do it yourself. See the \todo command.
@@ -606,20 +564,21 @@
   \def\par{\nvt@noparthere}\def\\{\nvt@noparthere}\def\linebreak{\nvt@noparthere}%%
   \def\tmpsceneleft{\nvt@sceneleft}\def\tmpsceneright{\nvt@sceneright}%%
   \directlua{nvt.scene('\luaescapestring{#1}')}%%
+  \adjustspacing=0\relax\protrudechars=0\relax%%
   \ifnum\tmpreturn=-99\relax%%
     \nvt@err{Cannot use \string\scene\space in Preamble.^^J%%
-      Did you mean \string\scenestyle\space ?}%%
+      Did you mean \string\setscene\space ?}%%
     \directlua{nvt.adderr('Cannot use \\scene in Preamble.')}%%
   \fi%%
   \ifnum\tmpreturn=0\relax%%
     \nvt@warn{Did not understand \string\scene\space option.^^J%%
-      \spii It uses same syntax as \string\scenestyle.}%%
+      \spii It uses same syntax as \string\setscene.}%%
     \directlua{nvt.addwarn('Bad \\scene option.')}%%
   \fi%%
   \ifnum\tmpok=1\relax%%
     \nvt@par\vspace*{-\nvt@bls}\strut\nvt@par\vspace{\nvt@bls}%%
     \edef\tmpscale{\nvt@scenescale}%% Read by inline \image.
-    \nvt@scenefont%%
+    \nvt@scenefont\nvt@sceneital%%
     \sbox0{\nvt@aff{Scale=\nvt@scenescale,LetterSpace=\nvt@scenetrack}%%
       {\char"200D}{#2}{\char"200D}}%%
     \edef\tmpwide{\fpeval{\wd0 > 3.5in}}%%
@@ -691,7 +650,7 @@
     \directlua{nvt.addwarn('\\init in disallowed location.')}%%
   \fi%%
   \endgroup%%
-  \ifnvt@honkingbigdev\else\global\nvt@allowinitfalse\fi%% Developer over-ride. Don't do it.
+  \ifx\nvt@clsvar\nvt@honking\else\global\nvt@allowinitfalse\fi%% Developer test.
 }%%
 %%
 
@@ -836,7 +795,7 @@
 \def\nvt@nocmd#1{%%
   \nvt@err{Novelette has no command #1.^^J%%
     \spii See these commands: \string\setstyleN and \string\styleN for N=0-9,^^J%%
-    \spii\string\headstyle, and options for block environment.}
+    \spii\string\setheader, and options for block environment.}
 }%%
 \def\footnotesize{\nvt@nocmd{\string\footnotesize}}
 \def\tiny{\nvt@nocmd{\string\tiny}}
@@ -850,10 +809,16 @@
 \def\HUGE{\nvt@nocmd{\string\HUGE}}
 \DeclareDocumentCommand\textls{O{}+m}{\nvt@nocommand{\string\textls}#2}
 \long\def\underline#1{%%
-  \nvt@warn{Novelette has no \string\underline. %%
-    Try \string\styleN[option]\space or \string\line\space instead.}%%
+  \nvt@warn{No \string\underline. Try \string\line.}%%
+  \directlua{nvt.addwarn('No \\underline. Try \\line.')}%%
   {#1}%%
-  \directlua{nvt.addwarn('No \\underline. Try \\styleN[option] or \\line instead.')}%%
+}%%
+%%
+
+
+%% For possible future definition, currently do-nothing:
+\DeclareDocumentCommand\avoid{O{}m}{%%
+  {#2}%%
 }%%
 %%
 

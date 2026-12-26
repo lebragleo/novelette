@@ -26,7 +26,6 @@
 <a href="#markers">Markers/Labels</a> &nbsp;
 <a href="#style">Footnote Style</a> &nbsp;
 <a href="#footnote">Creating a Footnote</a> &nbsp;
-<a href="#endnote">End Notes</a> &nbsp;
 </div>
 
 
@@ -92,7 +91,7 @@ the start of the footnote, where is label appears. This is a global setting, wit
 modification. If the footnote contains more than one paragraph, each additional paragraph
 is indented as usual.</p>
 <p>In Preamble, you may write this command:</p>
-<div class="code"><code>\footnotestyle{indent=<i>I</i>}</code></div>
+<div class="code"><code>\setfootnote{indent=<i>I</i>}</code></div>
 <p>Choices for <i>I</i> are: <code>near away both none</code> (default is <code>near</code>).</p>
 <ul><li>
   <p><code>near</code> starts the first line of footnote text at the indent, with its
@@ -129,19 +128,6 @@ for this purpose, rather than scaling the main font.</p>
 <p>In standard LaTeX, the <code>\footnote</code> command allows an option. Novelette does not.
 If you write an option, it will be silently ignored.</p>
 <p class="toplink"><a href="#top">^TOP</a></p>
-
-
-<p><a id="endnote"></a>&nbsp;</p>
-<h4 class="section">End Notes</h4>
-<h4 class="link"><a href="#top">
-<img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
-<p>Support for designing end notes can be <a href="backmatter.html#endnote">found here</a>.</p>
-<p>Novelette does not have automatic end notes. If your book must have them, write footnotes
-that say “See endnote 5” or something similar. Then design your own end notes.</p>
-<p>The Novelette developer has read a recent well-known popular nonfiction book, which had
-many end notes, none of which were mentioned in the text. Apparently the general reader
-would be distracted by in-text notes, and the professional reader would know when the text
-ought to have an end note.</p>
 
 
 

@@ -24,7 +24,7 @@
 if not (_VERSION >= 'Lua 5.3') then
   tex.sprint('\\makeatletter\\nvt@fatal{Your TeX installation is much too old. Cannot continue.}')
 end
---
+--|
 
 nvt = nvt or {} -- Namespace. NOT local !
 
@@ -92,36 +92,40 @@ nvt.oi = 'fogra'
 -- For \examine typo flaws:
 nvt.doexamine = false
 nvt.examinemsg = 0
--- For \vrheadtext:
-nvt.didvrheadtext = false
+-- For \setheadertextvr:
+nvt.didsetheadertextvr = false
 -- Miscellaneous settings:
-nvt.display = false -- Becomes true in display zones.
+nvt.indisplay = false -- Becomes true in display zones.
 nvt.endpdf = 0 -- Becomes \endpdf setting.
 nvt.nopageflip = false -- May be set true in draft mode.
 nvt.pagelist = '' -- Might become nonempty when nvt.doexamine==true.
-nvt.preamble = true -- Becomes false AtBeginDocument.
+nvt.inpreamble = true -- Becomes false AtBeginDocument.
 nvt.didyada = false -- Becomes true if \yada used.
 nvt.guide = 0 -- Becomes nonzero if guide enabled.
 -- Font variables:
-nvt.allfonts = 'special,main,dark,heavy,black,thick,thin,light,medium,gero,plas,icel'
+nvt.allfonts = ',main,light,semi,special,' -- Serif (special is main with added features).
+nvt.allfonts = nvt.allfonts .. 'thin,medium,thick,dark,heavy,black,wide,' -- Sans.
+nvt.allfonts = nvt.allfonts .. 'narrow,gero,plas,icel,' -- Deco.
 nvt.usefont = {} -- Items become true if that font is loaded in Preamble.
 nvt.usefont['main'] = true ; nvt.usefont['dark'] = false ; nvt.usefont['heavy'] = false
 nvt.usefont['black'] = false ; nvt.usefont['thick'] = false ; nvt.usefont['medium'] = false
 nvt.usefont['thin'] = false ; nvt.usefont['gero'] = false ; nvt.usefont['special'] = true
 nvt.usefont['plas'] = false ; nvt.usefont['light'] = false ; nvt.usefont['icel'] = false
+nvt.usefont['narrow'] = false ; nvt.usefont['wide'] = false ; nvt.usefont['semi'] = true
 nvt.space = {} -- Font em width of space character.
 nvt.space['main'] = 0.21 ; nvt.space['dark'] = 0.24 ; nvt.space['heavy'] = 0.24
-nvt.space['black'] = 0.3 ; nvt.space['thick'] = 0.24 ; nvt.space['medium'] = 0.25
+nvt.space['black'] = 0.3 ; nvt.space['thick'] = 0.24 ; nvt.space['semi'] = 0.25
 nvt.space['thin'] = 0.24 ; nvt.space['gero'] = 0.238 ; nvt.space['special'] = 0.21
 nvt.space['plas'] = 0.426 ; nvt.space['light'] = 0.21 ; nvt.space['icel'] = 0.26
--- For \headstyle:
-nvt.didheadstyle = false
+nvt.space['narrow'] = 0.24 ; nvt.space['wide'] = 0.4 ; nvt.space['medium'] = 0.22
+-- For \setheader:
+nvt.didsetheader = false
 nvt.headfont = 'special'
 nvt.headscale = 0.93
 nvt.headtrack = 2
 nvt.headital = false
--- For \scenestyle:
-nvt.didscenestyle = false
+-- For \setscene:
+nvt.didsetscene = false
 nvt.scenefont = 'special'
 nvt.scenescale = 1.1
 nvt.scenetrack = 2
@@ -143,8 +147,8 @@ for i = 0, 9 do
   nvt.stylescale[i] = 1
 end
 nvt.stylescale[1]=2 ; nvt.stylescale[2]=1.4 ; nvt.stylescale[3]=1.2 ; nvt.stylescale[4]=1.1
--- For \footnotestyle:
-nvt.didfootnotestyle = false
+-- For \setfootnote:
+nvt.didsetfootnote = false
 -- For metadata:
 nvt.didtitle = false
 nvt.didauthor = false
@@ -179,7 +183,7 @@ local VLIST = node.id('vlist')
 local RULE = node.id('rule')
 local KERN = node.id('kern')
 local WHATSIT = node.id('whatsit')
---
+--|
 
 
 
@@ -203,11 +207,11 @@ nvt.classopt = function (s)
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   end
 end
---
+--|
 
 -- Parse \mode:
 nvt.mode = function (s)
-  if nvt.preamble == false then
+  if nvt.inpreamble == false then
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
   elseif nvt.didmode == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
@@ -256,12 +260,12 @@ nvt.mode = function (s)
     end
   end
 end
---
+--|
 
 -- Parse \trimsize:
 -- Lua calculates and records in Tex pt, converted to Postscript (bp) by LaTEX.
 function nvt.trimsize (s)
-  if nvt.preamble == false then
+  if nvt.inpreamble == false then
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
   elseif nvt.didtrimsize == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
@@ -317,13 +321,13 @@ function nvt.trimsize (s)
     end
   end
 end
---
+--|
 
 -- Parse \layout:
 function nvt.layout (s)
-  if nvt.preamble == false then
+  if nvt.inpreamble == false then
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
-  elseif nvt.layout == true then
+  elseif nvt.didlayout == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
   else
     nvt.didlayout = true
@@ -376,11 +380,11 @@ function nvt.layout (s)
     tex.sprint('\\def\\tmpreturn{1}')
   end
 end
---
+--|
 
 -- Parse \pdfx:
 function nvt.pdfx (s)
-  if nvt.preamble == false then
+  if nvt.inpreamble == false then
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
   elseif nvt.didpdfx == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
@@ -407,12 +411,12 @@ function nvt.pdfx (s)
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.dopdfx = false ; nvt.good = false
   end
 end
---
+--|
 
 -- Parse \lang:
 nvt.lang = function (s)
   local ok = false ; local k = 1
-  if nvt.preamble == false then
+  if nvt.inpreamble == false then
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
   elseif nvt.didlang == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
@@ -445,7 +449,7 @@ nvt.lang = function (s)
       nvt.lang = 'english' ; ok = true ; k = 3
     end
     if s == 'xx' then
-      nvt.lang = 'english' ; ok = true ; k = 2
+      nvt.lang = 'generic, no hyphenation' ; ok = true ; k = 2
       tex.sprint('\\hyphenpenalty 10000\\relax\\exhyphenpenalty 10000\\relax')
       nvt.nohyphens = true
     end
@@ -456,29 +460,29 @@ nvt.lang = function (s)
     nvt.lang = 'english' ; nvt.good = false ; tex.sprint('\\def\\tmpreturn{0}')
   end
 end
---
+--|
 
--- Check location of \vrheadtext, but do not parse the texts:
-nvt.vrheadtext = function ()
-  if nvt.preamble then
-    if nvt.didvrheadtext then
+-- Check location of \setheadertextvr, but do not parse the texts:
+nvt.setheadertextvr = function ()
+  if nvt.inpreamble == false and nvt.indisplay == false then
+    tex.sprint('\\def\\tmpreturn{-99}')
+  elseif nvt.inpreamble == true then
+    if nvt.didsetheadertextvr == true then
       tex.sprint('\\def\\tmpreturn{-98}')
     else
       tex.sprint('\\def\\tmpreturn{1}')
     end
-    nvt.didvrheadtext = true
-  elseif nvt.display then
-    if nvt.didvrheadtext then
+    nvt.didsetheadertextvr = true
+  elseif nvt.indisplay == true then
+    if nvt.didsetheadertextvr == true then
       tex.sprint('\\def\\tmpreturn{-98}')
     else
       tex.sprint('\\def\\tmpreturn{2}')
     end
-    nvt.didvrheadtext = true
-  else
-    tex.sprint('\\def\\tmpreturn{-99}')
+    nvt.didsetheadertextvr = true
   end
 end
---
+--|
 
 -- Parse \enable, which may be used more than once, with cumulative effect:
 nvt.enable = function (s)
@@ -511,7 +515,7 @@ nvt.enable = function (s)
     tex.sprint('\\def\\tmpreturn{1}')
   end
 end
---
+--|
 
 -- Parse \disable, which may be used more than once, for cumulative effect:
 nvt.disable = function (s)
@@ -540,7 +544,7 @@ nvt.disable = function (s)
     tex.sprint('\\def\\tmpreturn{1}')
   end
 end
---
+--|
 
 -- Parse \examine:
 nvt.examine = function (s)
@@ -550,7 +554,7 @@ nvt.examine = function (s)
   else tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   end
 end
---
+--|
 
 -- Parse \endpdf:
 nvt.atendpdf = function (s)
@@ -561,16 +565,16 @@ nvt.atendpdf = function (s)
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   end
 end
---
+--|
 
--- Parse \headstyle:
-nvt.headstyle = function (s)
-  if nvt.preamble == false then
+-- Parse \setheader:
+nvt.setheader = function (s)
+  if nvt.inpreamble == false then
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
-  elseif nvt.didheadstyle == true then
+  elseif nvt.didsetheader == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
   else
-    nvt.didheadstyle = true
+    nvt.didsetheader = true
     s = s .. ',' ; s = string.gsub(s, ' ', '') ; s = string.gsub(s, '"', '')
     local n, a, t, tt, x, xx, min, max, sk ; local f = 'special'
     tex.sprint('\\begingroup\\makeatletter')
@@ -605,17 +609,17 @@ nvt.headstyle = function (s)
       f, n = string.gsub(s, '.*font=', '') ; f = string.gsub(f, ',.*', '')
       if n == 1 and string.find(nvt.allfonts, f) then
         s = string.gsub(s, 'font=' .. f, '')
-        if f == 'special' then
-          tex.sprint('\\gdef\\nvt@headfont{\\nvt@main}')
-          tex.sprint('\\gdef\\nvt@headfeat{\\nvt@aff{RawFeature={+titl}}}')
-          tex.sprint('\\gdef\\nvt@pnfeat{\\nvt@aff{RawFeature={+titl,+cv10}}}')
-        else
-          tex.sprint('\\gdef\\nvt@headfont{\\nvt@' .. f .. '}') ; nvt.headfont = f
-          tex.sprint('\\global\\nvt@use' .. f .. 'true')
-          tex.sprint('\\gdef\\nvt@headfeat{}')
-          tex.sprint('\\gdef\\nvt@pnfeat{\\nvt@aff{RawFeature={+cv10}}}')
-        end
+        nvt.headfont = f
+        tex.sprint('\\global\\nvt@use' .. f .. 'true')
+        tex.sprint('\\gdef\\nvt@headfont{' .. f .. '}')
+        tex.sprint('\\gdef\\nvt@headfeat{}')
+        tex.sprint('\\gdef\\nvt@pnfeat{\\nvt@aff{RawFeature={+cv10}}}')
         if f == 'main' then nvt.headital = true else nvt.headital = false end
+        if nvt.headital == false then
+          tex.sprint('\\gdef\\nvt@headital{\\def\\textit##1{##1}\\def\\it##1{##1}}')
+        else
+          tex.sprint('\\gdef\\nvt@headital{}')
+        end
       end
     end
     if string.find(s, 'scale=') then
@@ -630,7 +634,7 @@ nvt.headstyle = function (s)
     sk = nvt.space[nvt.headfont] + 0.02 * nvt.headtrack
     tex.sprint('\\gdef\\nvt@headspaceskip{' .. sk .. 'em}')
     if nvt.headital == false then
-      tex.sprint('\\gdef\\nvt@headital{\\def\\textit##1{##1}}')
+      tex.sprint('\\gdef\\nvt@headital{\\def\\textit##1{##1}\\def\\it##1{##1}}')
     else
       tex.sprint('\\gdef\\nvt@headital{}')
     end
@@ -643,11 +647,11 @@ nvt.headstyle = function (s)
     end
   end
 end
---
+--|
 
 -- Parse \setstyleN for N = 0-9:
 nvt.setstyle = function (N, s) -- style number, setting
-  if nvt.preamble == false then
+  if nvt.inpreamble == false then
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
   elseif nvt.didstyle[N] == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
@@ -656,7 +660,7 @@ nvt.setstyle = function (N, s) -- style number, setting
     local n, m, mm, mmm, t, tt, a, f, c, h, d, otf ; local ok = true
     N = tonumber(N) ; if not N then ok = false end
     if nvt.didstyle[N] == true then ok = false else nvt.didstyle[N] = true end
-    if nvt.preamble == false then ok = false end
+    if nvt.inpreamble == false then ok = false end
     if ok == true and string.find(s, 'scale=') then
       m, n = string.gsub(s, '.*scale=', '') ; m = string.gsub(m, ',.*', '')
       if n == 1 and m ~= '' then
@@ -696,12 +700,10 @@ nvt.setstyle = function (N, s) -- style number, setting
     if ok == true and string.find(s, 'font=') then
       f, n = string.gsub(s, '.*font=', '') ; f = string.gsub(f, ',.*', '')
       f = string.gsub(f, ',', '') ; f = string.gsub(f, '"', '')
-      if n == 1 then
-        if string.find(nvt.allfonts, f) then
-          s = string.gsub(s, 'font=' .. f, '') ; s = string.gsub(s, 'font="' .. f .. '"', '')
-          tex.sprint('\\begingroup\\makeatletter\\global\\nvt@use' .. f .. 'true\\endgroup')
-          nvt.stylefont[N] = f ; nvt.usefont[f] = true ; nvt.stylespace[N] = nvt.space[f]
-        end
+      if n == 1 and string.find(nvt.allfonts, f) then
+        s = string.gsub(s, 'font=' .. f, '')
+        nvt.stylefont[N] = f ; nvt.stylespace[N] = nvt.space[f]
+        tex.sprint('\\begingroup\\makeatletter\\global\\nvt@use' .. f .. 'true\\endgroup')
       end
     end
     s = string.gsub(s, ',', '') ; s = string.gsub(s, '"', '')
@@ -712,16 +714,16 @@ nvt.setstyle = function (N, s) -- style number, setting
     end
   end
 end
---
+--|
 
--- Parse \scenestyle:
-nvt.scenestyle = function (s)
-  if nvt.preamble == false then
+-- Parse \setscene:
+nvt.setscene = function (s)
+  if nvt.inpreamble == false then
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
-  elseif nvt.didscenestyle == true then
+  elseif nvt.didsetscene == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
   else
-    nvt.didscenestyle = true
+    nvt.didsetscene = true
     s = s .. ',' ; s = string.gsub(s, ' ', '')
     local n, a, c, x, xx, t, tt ; local f = 'special' ; local ok = true
     tex.sprint('\\begingroup\\makeatletter')
@@ -729,13 +731,15 @@ nvt.scenestyle = function (s)
       f, n = string.gsub(s, '.*font=', '') ; f = string.gsub(f, ',.*', '')
       if n == 1 and string.find(nvt.allfonts, f) then
         s = string.gsub(s, 'font=' .. f, '')
-        if f == 'special' then
-          tex.sprint('\\gdef\\nvt@scenefont{\\nvt@main\\nvt@aff{RawFeature={+titl}}}')
-        else
-          tex.sprint('\\gdef\\nvt@scenefont{\\nvt@' .. f .. '}')
-          tex.sprint('\\global\\nvt@use' .. f .. 'true')
-        end
         nvt.scenefont = f
+        tex.sprint('\\global\\nvt@use' .. f .. 'true')
+        tex.sprint('\\gdef\\nvt@scenefont{\\nvt@' .. f .. '}')
+        if f == 'main' then nvt.sceneital = true else nvt.sceneital = false end
+        if nvt.sceneital == false then
+          tex.sprint('\\gdef\\nvt@sceneital{\\def\\textit##1{##1}\\def\\it##1{##1}}')
+        else
+          tex.sprint('\\gdef\\nvt@sceneital{}')
+        end
       end
     end
     if string.find(s, 'scale=') then
@@ -784,16 +788,16 @@ nvt.scenestyle = function (s)
     tex.sprint('\\endgroup')
   end
 end
---
+--|
 
--- Parse \footnotestyle:
-nvt.footnotestyle = function (s)
-  if nvt.preamble == false then
+-- Parse \setfootnote:
+nvt.setfootnote = function (s)
+  if nvt.inpreamble == false then
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
-  elseif nvt.didfootnotestyle == true then
+  elseif nvt.didsetfootnote == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
   else
-    nvt.didfootnotestyle = true
+    nvt.didsetfootnote = true
     s = string.gsub(s, ' ', '')
     tex.sprint('\\begingroup\\makeatletter')
     s = string.gsub(s, ' ', '') ; s = string.gsub(s, ',', '') ; s = string.gsub(s, 'indent=', '')
@@ -809,7 +813,7 @@ nvt.footnotestyle = function (s)
     end
   end
 end
---
+--|
 
 
 -------------------- LAYOUT CALCULATIONS --------------------
@@ -839,7 +843,7 @@ function nvt.calculatehorizontal ()
     nvt.oddsidemargin = 0.5*(nvt.trimwidth-nvt.textwidth+nvt.glue)
   end
 end
---
+--|
 
 -- Normal baselineskip and top/bottom margins are not settings. They are calculated:
 function nvt.calculatevertical ()
@@ -879,7 +883,7 @@ function nvt.calculatevertical ()
 --  end
   tex.sprint('\\def\\tmptopm{' .. nvt.topmargin .. 'pt}')
 end
---
+--|
 
 
 
@@ -946,7 +950,7 @@ function nvt.component (s,p) -- option,bookpage
     then tex.sprint('\\def\\tmprps{' .. r .. '}') ; s = string.gsub(s, 'rest=' .. r, '')
     end
   end
-  nvt.didvrheadtext = false -- For local changes.
+  nvt.didsetheadertextvr = false -- For local changes.
   s = string.gsub(s, ',', '')
   if s == '' then
     tex.sprint('\\def\\tmpreturn{1}')
@@ -954,25 +958,25 @@ function nvt.component (s,p) -- option,bookpage
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   end
 end
---
-
+--|
 
 
 
 -------------------- EFFECTS --------------------
 
 -- Parse \styleN for N = 0-9:
-nvt.style = function (N,s) -- style number, option
-  local d, h, a, b, n, m ; local p = '' ; local q = ''
-  N = tonumber(N) ; s = string.gsub(s, ' ', '')
-  if nvt.preamble == true then tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
+nvt.style = function (N) -- style number
+  local d, h, ssp
+  N = tonumber(N)
+  if nvt.inpreamble == true then tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
   elseif (not N or N < 0 or N > 9) then
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
+  elseif nvt.indisplay == false then tex.sprint('\\def\\tmpreturn{-96}') ; nvt.good = false
   else
     tex.sprint('\\def\\tmpscale{' .. nvt.stylescale[N] .. '}')
     d = 0.26 * nvt.stylescale[N] * nvt.em
     h = (0.65 * nvt.stylescale[N] * nvt.em) + (2 * d)
-    local ssp = nvt.space[nvt.stylefont[N]] + 0.02 * nvt.styletrack[N]
+    ssp = nvt.space[nvt.stylefont[N]] + 0.02 * nvt.styletrack[N]
     tex.sprint('\\def\\tmph{' .. h .. 'pt}\\def\\tmpd{' .. d .. 'pt}')
     tex.sprint('\\def\\tmpleft{' .. nvt.styleleft[N] .. '}')
     tex.sprint('\\def\\tmpright{' .. nvt.styleright[N] .. '}')
@@ -983,77 +987,39 @@ nvt.style = function (N,s) -- style number, option
     tex.sprint('\\def\\tmpspace{' .. ssp .. '}')
     tex.sprint('\\def\\tmpreturn{1}')
   end
-  if s ~= '' then
-    s = s .. ','
-    if string.find(s, 'above=') then
-      a, n = string.gsub(s, '.*above=', '') ; a = string.gsub(a, ',.*', '')
-      _, m = string.find(a, '%d')
-      if n == 1 and m <= 1 then
-        p = string.gsub(a, '%D', '') ; q = string.gsub(a, p, '')
-        local pp = tonumber(p) ; p = 0.76 + (pp - 1)*0.655
-        tex.sprint('\\def\\tmphtabove{' .. p .. 'pt}')
-        if string.find(a, 'w') then
-          tex.sprint('\\def\\tmpwabove{1}') ; q = string.gsub(q, 'w', '')
-        end
-        if string.find(a, 'u') then
-          tex.sprint('\\def\\tmpuabove{1}') ; q = string.gsub(q, 'u', '')
-        end
-        s = string.gsub(s, 'above=' .. a, '')
-      end
-    end
-    if string.find(s, 'below=') then
-      b, n = string.gsub(s, '.*below=', '') ; b = string.gsub(b, ',.*', '')
-      _, m = string.find(b, '%d')
-      if n == 1 and m <= 1 then
-        p = string.gsub(b, '%D', '') ; q = string.gsub(b, p, '')
-        local pp = tonumber(p) ; p = 0.76 + (pp - 1)*0.655
-        tex.sprint('\\def\\tmphtbelow{' .. p .. 'pt}')
-        if string.find(b, 'w') then
-          tex.sprint('\\def\\tmpwbelow{1}') ; q = string.gsub(q, 'w', '')
-        end
-        if string.find(b, 'u') then
-          tex.sprint('\\def\\tmpubelow{1}') ; q = string.gsub(q, 'u', '')
-        end
-        s = string.gsub(s, 'below=' .. b, '')
-      end
-    end
-    s = string.gsub(s, ',', '')
-    if s == '' then
-      tex.sprint('\\def\\tmpreturn{1}')
-    else
-      tex.sprint('\\def\\tmpreturn{-3}') ; nvt.good = false
-    end
-  end
 end
---
+--|
 
 -- Parse \scene option:
 nvt.scene = function (s)
-  s = string.gsub(s, ' ', '') ; s = string.gsub(s, ',', '')
-  local n, a, g
-  if string.find(s, 'align=') then
-    a, n = string.gsub(s, '.*align=', '')
-    if n == 1 then
-      if a == 'center' then
-        tex.sprint('\\def\\tmpsceneleft{\\hfill}\\gdef\\tmpsceneright{\\hfill}')
-        s = string.gsub(s, 'align=center', '')
-      elseif a == 'left' then
-        tex.sprint('\\def\\tmpsceneleft{}\\gdef\\tmpsceneright{\\hfill}')
-        s = string.gsub(s, 'align=left', '')
-      elseif a == 'right' then
-        tex.sprint('\\def\\tmpsceneleft{\\hfill}\\gdef\\tmpsceneright{}')
-        s = string.gsub(s, 'align=right', '')
+  if nvt.inpreamble == true then
+    tex.sprint('\\def\\tmpreturn{-99}')
+  else
+    s = string.gsub(s, ' ', '') ; s = string.gsub(s, ',', '')
+    local n, a, g
+    if string.find(s, 'align=') then
+      a, n = string.gsub(s, '.*align=', '')
+      if n == 1 then
+        if a == 'center' then
+          tex.sprint('\\def\\tmpsceneleft{\\hfill}\\gdef\\tmpsceneright{\\hfill}')
+          s = string.gsub(s, 'align=center', '')
+        elseif a == 'left' then
+          tex.sprint('\\def\\tmpsceneleft{}\\gdef\\tmpsceneright{\\hfill}')
+          s = string.gsub(s, 'align=left', '')
+        elseif a == 'right' then
+          tex.sprint('\\def\\tmpsceneleft{\\hfill}\\gdef\\tmpsceneright{}')
+          s = string.gsub(s, 'align=right', '')
+        end
       end
     end
-  end
-  if nvt.preamble == true then tex.sprint('\\def\\tmpreturn{-99}')
-  elseif s == '' then
-    tex.sprint('\\def\\tmpreturn{1}')
-  else
-    tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
+    if s == '' then
+      tex.sprint('\\def\\tmpreturn{1}')
+    else
+      tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
+    end
   end
 end
---
+--|
 
 -- Parse \line argument:
 nvt.line = function (s)
@@ -1104,7 +1070,7 @@ nvt.line = function (s)
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   end
 end
---
+--|
 
 -- Generate \yada pseudo-lipsum dummy text:
 nvt.dummytext = function (p)
@@ -1178,7 +1144,7 @@ nvt.dummytext = function (p)
     end
   end
 end
---
+--|
 
 -- Parse option of block environment:
 function nvt.block (s,d)
@@ -1240,7 +1206,7 @@ function nvt.block (s,d)
     nvt.good = false ; tex.sprint('\\def\\tmpreturn{0}')
   end
 end
---
+--|
 
 
 
@@ -1256,7 +1222,7 @@ nvt.sk = function (s)
     tex.sprint('\\def\\tmpreturn{0}')
   end
 end
---
+--|
 
 -- Instead of tlig ligatures:
 nvt.addfontliga = function ()
@@ -1272,7 +1238,7 @@ nvt.addfontliga = function ()
     flags = noflags, prepend = true,
   }
 end
---
+--|
 
 -- Instead of tlig substitutions:
 nvt.addfontsub = function ()
@@ -1284,7 +1250,7 @@ nvt.addfontsub = function ()
     flags = noflags, prepend = true,
   }
 end
---
+--|
 
 -- Attribution: Code by user "topskip". Simpler than full-scale code from other packages.
 -- Prevents line wrap ending on single letter. You can still manually break using \\.
@@ -1303,7 +1269,7 @@ nvt.prevent_single_letter = function(head)
   return true
 end
 luatexbase.add_to_callback("pre_linebreak_filter",nvt.prevent_single_letter,"active~")
---
+--|
 
 -- Get Character Accents:
 -- The TU encoding defines many macros used for accented characers, such as \'e for eacute.
@@ -1369,8 +1335,7 @@ function nvt.getcharaccent (a,c) -- accent, base character
     end
   end
 end
---
-
+--|
 
 
 
@@ -1422,7 +1387,7 @@ nvt.toc = function (s)
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   end
 end
---
+--|
 
 -- Parse toc \entry option:
 nvt.entry = function (s)
@@ -1500,7 +1465,7 @@ nvt.entry = function (s)
     table.insert(nvt.entries, '<bad entry in table>')
   end
 end
---
+--|
 
 -- Parse toc \subentry option:
 nvt.subentry = function (s)
@@ -1524,14 +1489,14 @@ nvt.subentry = function (s)
     nvt.tocbad = nvt.tocbad + 1 ; tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   end
 end
---
+--|
 
 -- Report bad content in toc:
 function nvt.tocend ()
   if nvt.tocbad > 0 then tex.sprint('\\def\\tmpbadtoc{' .. nvt.tocbad .. '}') end
   nvt.tocbad = 0
 end
---
+--|
 
 
 
@@ -1541,7 +1506,7 @@ end
 nvt.saysfloats = function (s)
   if string.find(s, 'only floats') then tex.sprint('\\def\\tmpsaysfloats{1}') end
 end
---
+--|
 
 -- Parse \image path:
 nvt.imagepath = function (s)
@@ -1578,10 +1543,10 @@ nvt.imagepath = function (s)
   end
   tex.sprint('\\def\\tmpimagereturn{' .. r .. '}')
 end
---
+--|
 
--- Parse \image option for paragraph image:
-nvt.imageoptionpar = function (s)
+-- Parse \image option:
+nvt.imageoption = function (s)
   local a, t, f, l, ll, n
   s = string.gsub(s, ' ', '') ; s = s .. ',' ; s = string.gsub(s, 'lines=', 'line=')
   a, n = string.gsub(s, '.*align=', '') ; a = string.gsub(a, ',.*', '')
@@ -1615,6 +1580,8 @@ nvt.imageoptionpar = function (s)
       tex.sprint('\\def\\tmpfloat{2}') ; s = string.gsub(s, 'float=top', '')
     elseif f == 'bottom' then
       tex.sprint('\\def\\tmpfloat{3}') ; s = string.gsub(s, 'float=bottom', '')
+    elseif f == 'page' then
+      tex.sprint('\\def\\tmpfloat{4}') ; s = string.gsub(s, 'float=page', '')
     end
   end
   l, n = string.gsub(s, '.*line=', '') ; l = string.gsub(l, ',.*', '')
@@ -1631,81 +1598,7 @@ nvt.imageoptionpar = function (s)
     tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
   end
 end
---
-
--- Parse \image option for inline image within \styleN:
-nvt.imageoptioninstyle = function (s)
-  local t, w, ww, l, ll, n
-  s = string.gsub(s, ' ', '') ; s = s .. ',' ; s = string.gsub(s, 'lines=', 'line=')
-  t, n = string.gsub(s, '.*tweak=', '') ; t = string.gsub(t, ',.*', '')
-  if n == 1 then
-    if t == 'mid' then
-      tex.sprint('\\def\\tmptweak{0}') ; s = string.gsub(s, 'tweak=mid','')
-    elseif t == 'up' then
-      tex.sprint('\\def\\tmptweak{1}') ; s = string.gsub(s, 'tweak=up','')
-    elseif t == 'down' then
-      tex.sprint('\\def\\tmptweak{2}') ; s = string.gsub(s, 'tweak=down','')
-    end
-  end
-  w, n = string.gsub(s, '.*width=', '') ; w = string.gsub(w, ',.*', '')
-    if n == 1 then
-    ww = w ; w = tonumber(w) -- tonumber may change format; preserve original as ww.
-    if w and w > 0 and w <= 1 then
-      tex.sprint('\\def\\tmpwidth{' .. ww .. '}') ; s = string.gsub(s, 'width=' .. ww, '')
-    end
-  end
-  l, n = string.gsub(s, '.*line=', '') ; l = string.gsub(l, ',.*', '')
-    if n == 1 then
-    ll = l ; l = tonumber(l) -- tonumber may change format; preserve original as ll.
-    if l and l == math.floor(l) and l >= 2 and l <= nvt.lines then
-      tex.sprint('\\def\\tmplines{' .. ll .. '}') ; s = string.gsub(s, 'line=' .. ll, '')
-    end
-  end
-  s = string.gsub(s, ',', '')
-  if s == '' then
-    tex.sprint('\\def\\tmpreturn{1}')
-  else
-    tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
-  end
-end
---
-
--- Parse \image option for inline image within \scene:
-nvt.imageoptioninscene = function (s)
-  local t, w, ww, l, n
-  s = string.gsub(s, ' ', '') ; s = s .. ',' ; s = string.gsub(s, 'lines=', 'line=')
-  t, n = string.gsub(s, '.*tweak=', '') ; t = string.gsub(t, ',.*', '')
-  if n == 1 then
-    if t == 'mid' then
-      tex.sprint('\\def\\tmptweak{0}') ; s = string.gsub(s, 'tweak=mid','')
-    elseif t == 'up' then
-      tex.sprint('\\def\\tmptweak{1}') ; s = string.gsub(s, 'tweak=up','')
-    elseif t == 'down' then
-      tex.sprint('\\def\\tmptweak{2}') ; s = string.gsub(s, 'tweak=down','')
-    end
-  end
-  w, n = string.gsub(s, '.*width=', '') ; w = string.gsub(w, ',.*', '')
-    if n == 1 then
-    ww = w ; w = tonumber(w) -- tonumber may change format; preserve original as ww.
-    if w and w > 0 and w <= 1 then
-      tex.sprint('\\def\\tmpwidth{' .. ww .. '}') ; s = string.gsub(s, 'width=' .. ww, '')
-    end
-  end
-  if string.find(s, 'line') then
-    l, n = string.gsub(s, '.*line=', '') ; l = string.gsub(l, ',.*', '')
-    if n == 1 then s = string.gsub(s, 'line=' .. l, '') end
-    tex.sprint('\\def\\tmpignl{1}')
-  else
-    tex.sprint('\\def\\tmpignl{0}')
-  end
-  s = string.gsub(s, ',', '')
-  if s == '' then
-    tex.sprint('\\def\\tmpreturn{1}')
-  else
-    tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
-  end
-end
---
+--|
 
 -- Validate image file:
 function nvt.validateimage (s)
@@ -1728,7 +1621,7 @@ function nvt.validateimage (s)
     nvt.good = false ; tex.sprint('\\def\\tmpvalid{0}')
   end
 end
---
+--|
 
 
 
@@ -1750,7 +1643,7 @@ nvt.norepeatsubdoc = function (s)
     nvt.good = false ; tex.sprint('\\def\\tmpt{' .. t .. '}\\def\\tmpreturn{0}')
   end
 end
---
+--|
 
 -- Utilities, from 'lua-typo' by Daniel Flipo:
 nvt.utf8_reverse = function (s)
@@ -1765,7 +1658,7 @@ nvt.utf8_sub = function (s,i,j)
   i = utf8.offset(s,i) ; j = utf8.offset(s,j+1) - 1
   return string.sub(s,i,j)
 end
---
+--|
 
 -- Parse subdoc file paths:
 nvt.thisdoc = function (s)
@@ -1825,7 +1718,7 @@ nvt.thisdoc = function (s)
     nvt.good = false ; tex.sprint('\\def\\tmpreturn{0}\\def\\tmpmsg{' .. e .. '}')
   end
 end
---
+--|
 
 
 
@@ -1836,17 +1729,17 @@ nvt.adderr = function (s, e)
   if e and e ~= '' then
     table.insert(nvt.errlist, 'Overall: ' .. s)
   else
-    table.insert(nvt.errlist, 'p. ' .. tex.getcount('c@page') .. ': ' .. s)
+    table.insert(nvt.errlist, 'PDFpage ' .. tex.getcount('c@page') .. ': ' .. s)
   end
 end
 nvt.addwarn = function (s, e)
   if e and e ~= '' then
     table.insert(nvt.warnlist, 'Overall: ' .. s)
   else
-    table.insert(nvt.warnlist, 'p. ' .. tex.getcount('c@page') .. ': ' .. s)
+    table.insert(nvt.warnlist, 'PDFpage ' .. tex.getcount('c@page') .. ': ' .. s)
   end
 end
---
+--|
 
 -- Inspect typeset page for forbidden characters:
 nvt.get_page_glyphs = function (h,n)
@@ -1872,7 +1765,7 @@ luatexbase.add_to_callback('pre_linebreak_filter',
     nvt.get_page_glyphs(h,0) 
     return true 
   end, 'my_page_glyphs')
---
+--|
 
 -- Count missing characters, and flag bad. Hat tip to user 'wipet'.
 -- Note that an explicit {\char"FFFD} does not trigger this, because all Novelette fonts have it:
@@ -1902,7 +1795,7 @@ luatexbase.add_to_callback('glyph_not_found', function(id,char)
     end
   end
 end, 'miss_chars')
---
+--|
 
 -- Catch LaTeX errors and warnings that may or may not use \GenericError or \GenericWarning code:
 function nvt.flagbad()
@@ -1946,7 +1839,7 @@ luatexbase.add_to_callback('show_lua_error_hook',
   function() nvt.good = false ; nvt.luaerr = true ; local lles = status.lastluaerrorstring or ''
     texio.write_nl(lles .. '\n') ; nvt.ltxerr = nvt.ltxerr + 1 end,
   'catch_luaerrors')
---
+--|
 
 -- Flag overfull and underfull boxes:
 function nvt.overunderfull (incident,detail,head,first,last)
@@ -1972,7 +1865,7 @@ function nvt.overunderfull (incident,detail,head,first,last)
   end
 end
 luatexbase.add_to_callback('hpack_quality',nvt.overunderfull,'overunder_full')
---
+--|
 
 
 
@@ -1982,7 +1875,9 @@ luatexbase.add_to_callback('hpack_quality',nvt.overunderfull,'overunder_full')
 -- Parentheses () have special meaning in PDF, similar to braces {} in LaTeX. If your metadata
 -- contains unmatched parentheses, big problem. These enforce matched parentheses, if any used.
 function nvt.parsetitle(s)
-  if nvt.preamble == true then
+  if nvt.inpreamble == false then
+    tex.sprint('\\def\\tmpreturn{-99}')
+  else
     if nvt.didtitle == true then
       tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
     else
@@ -1996,13 +1891,13 @@ function nvt.parsetitle(s)
         nvt.title = s ; tex.sprint('\\def\\tmpreturn{1}')
       end
     end
-  else
-    tex.sprint('\\def\\tmpreturn{-99}')
   end
 end
 --
 function nvt.parsesubtitle(s)
-  if nvt.preamble == true then
+  if nvt.inpreamble == false then
+    tex.sprint('\\def\\tmpreturn{-99}')
+  else
     if nvt.didsubtitle == true then
       tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
     else
@@ -2013,16 +1908,17 @@ function nvt.parsesubtitle(s)
       else
         s = string.gsub(s, '^ ', '') ; s = string.gsub(s, ' $', '')
         s = string.gsub(s, '\\', ' ') ; s = string.gsub(s, '  ', ' ')
-        nvt.subtitle = s ; tex.sprint('\\def\\tmpreturn{1}')
+        if s ~= '' then nvt.subtitle = s end
+        tex.sprint('\\def\\tmpreturn{1}')
       end
     end
-  else
-    tex.sprint('\\def\\tmpreturn{-99}')
   end
 end
 --
 function nvt.parseauthor(s)
-  if nvt.preamble == true then
+  if nvt.inpreamble == false then
+    tex.sprint('\\def\\tmpreturn{-99}')
+  else
     if nvt.didauthor == true then
       tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
     else
@@ -2036,13 +1932,13 @@ function nvt.parseauthor(s)
         nvt.author = s ; tex.sprint('\\def\\tmpreturn{1}')
       end
     end
-  else
-    tex.sprint('\\def\\tmpreturn{-99}')
   end
 end
 --
 function nvt.parseversion(s)
-  if nvt.preamble == true then
+  if nvt.inpreamble == false then
+    tex.sprint('\\def\\tmpreturn{-99}')
+  else
     if nvt.didversion == true then
       tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
     else
@@ -2052,21 +1948,22 @@ function nvt.parseversion(s)
         tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
       else
         s = string.gsub(s, '^ ', '') ; s = string.gsub(s, ' $', '')
-        s = string.gsub(s, '\\', ' ') ; s = string.gsub(s, '  ', ' ')
-        nvt.version = s ; tex.sprint('\\def\\tmpreturn{1}')
+        s = string.gsub(s, '\\', ' ') ; s = string.gsub(s, ' ', ' ')
+        if s ~= '' then nvt.version = s end
+        tex.sprint('\\def\\tmpreturn{1}')
       end
     end
-  else
-    tex.sprint('\\def\\tmpreturn{-99}')
   end
 end
---
+--|
 
 -- Parse \docdate:
 -- The docdate format is yyyy/mm/dd but the range of numbers is not checked. This changes
 -- the string from your easy-to-read setting, to the string format used within PDF.
 function nvt.parsedocdate (s)
-  if nvt.preamble == true then
+  if nvt.inpreamble == false then
+    tex.sprint('\\def\\tmpreturn{-99}')
+  else
     if nvt.diddocdate == true then
       tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
     else
@@ -2086,11 +1983,9 @@ function nvt.parsedocdate (s)
         end
       end
     end
-  else
-    tex.sprint('\\def\\tmpreturn{-99}')
   end
 end
---
+--|
 
 -- Convert metadata to XML-compliant string, for XMP:
 -- Need to use Entities.
@@ -2109,7 +2004,7 @@ function nvt.xmpify (s)
 --    tex.sprint('\\def\\tmps{}')
 --  end
 end
---
+--|
 
 -- Convert metadata to octal codes, for Info dictionary:
 function nvt.octify (s)
@@ -2131,7 +2026,7 @@ function nvt.octify (s)
     tex.sprint('\\def\\tmps{}')
   end
 end
---
+--|
 
 -- These functions are used for inspection and re-encoding metadata.
 -- Attribution: Much of this code is derived from code by Oberdiek et. al., part of LaTeX:
@@ -2185,7 +2080,7 @@ function nvt.escapeHEX (s)
   local e = string.gsub(s,".",function (ch) return string.format("%02X",string.byte(ch)) end)
   return e
 end
---
+--|
 
 
 
@@ -2429,7 +2324,7 @@ nvt.finalize = function (s)
   io.close(out)
    end, 'nvt_wrapup')
 end
---
+--|
 
 
 

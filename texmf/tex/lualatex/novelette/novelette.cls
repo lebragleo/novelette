@@ -108,6 +108,7 @@
 \def\nvt@expdet#1{\expandafter\detokenize\expandafter{#1}} %% Those characters become catcode 12.
 \edef\nvt@now{\nvt@expdet{\pdffeedback creationdate}} %% Date and time at compile. Format D:---
 \def\nvt@clsvar{} %% Becomes nonempty if [variant=value] class option (developer use).
+\def\nvt@honking{honking} %% Used with [variant=honking] for internal developer tests.
 \ifdefined\directlua
   \directlua{%%
     nvt = nvt or { }
@@ -115,18 +116,22 @@
     require 'novelette-luasupport'
     nvt.classopt('\luaescapestring{\@classoptionslist}')
     nvt.getclassdir()
+    nvt.home = os.getenv('HOME') or HERE
+    nvt.how = os.getenv('NOVELETTEHOW') or ''
+    texio.write_nl('HOME=' .. nvt.home)
+    texio.write_nl('HOW=' ..nvt.how)
   }%%
-  \IfFileExists{\jobname.typo}{%%
+  \IfFileExists{./\jobname.typo}{%%
     \directlua{%%
-      local typofile = tex.jobname .. '.typo'
+      local typofile = './' .. tex.jobname .. '.typo'
       local typoout = io.open(typofile,"w+")
       typoout:write('This file has been cleared by compiling without \\examine{1}.')
       io.close(typoout)
     }%%
   }{}%%
-  \IfFileExists{\jobname.sum}{%%
+  \IfFileExists{./\jobname.sum}{%%
     \directlua{%%
-      local sumfile = tex.jobname .. '.sum'
+      local sumfile = './' .. tex.jobname .. '.sum'
       local sumout = io.open(sumfile,"w+")
       sumout:write('This file is cleared at start of compile.')
       sumout:write('You see this message because compile was interrupted.')
@@ -156,7 +161,7 @@
 \newif\ifnvt@metric %% Becomes true if trimsize W and H use metric units.
 \newif\ifnvt@moreglue %% Becomes true if \layout{glue=wide}.
 \newif\ifnvt@pdfx\nvt@pdfxtrue %% Default true, means PDF/X-1a:2001 with FOGRA39 Output Intent.
-\newif\ifnvt@didvrheadtext %% Becomes true when \vrheadtext set.
+\newif\ifnvt@didsetheadertextvr %% Becomes true when \setheadertextvr set.
 \newif\ifnvt@nohyphenate %% True when \lang is a no-hyphen choice. Default en, but ignores it.
 \newif\ifnvt@genericen\nvt@genericentrue %% Becomes false if valid \lang other than {en}.
 \newif\ifnvt@examine %% For \examine.
@@ -180,23 +185,26 @@
 \newif\ifnvt@real %% True within \real.
 \newif\ifnvt@inpreamble\nvt@inpreambletrue %% Becomes false later.
 \newif\ifnvt@indisplay %% Locally true at \begin{component}, until \maintext or \end{component}.
-\newif\ifnvt@honkingbigdev %% Developer over-ride for some macros. Don't do it!
 \newif\ifnvt@compsingle %% If locally true, warns when component exceeds one page.
 \newif\ifnvt@hasfakefooter %% True when first page of component has fake footer for drop folio.
 \newif\ifnvt@didcomponent %% Becomes true upon first use of component environment.
 \newif\ifnvt@didmaintext %% True when \maintext appears, until next component.
 \newif\ifnvt@allowinit %% \init is ineffective, unless this is true.
 \newif\ifnvt@incomponent %% True within component environment.
-%% True when font is loaded in Preamble by \setstyleN, \headstyle, or \scenestyle:
-\newif\ifnvt@usemain\nvt@usemaintrue %% Serif12 and Serif10, Reagular and Italic. Always true.
-\newif\ifnvt@uselight\nvt@uselighttrue %% Serif Light. Always true.
-\newif\ifnvt@usemedium\nvt@usemediumtrue %% Serif Medium. Always true.
+%% Serif fonts are always loaded:
+\newif\ifnvt@usemain\nvt@usemaintrue %% 12 and 10, Regular and Italic.
+\newif\ifnvt@uselight\nvt@uselighttrue
+\newif\ifnvt@usesemi\nvt@usesemitrue
+\newif\ifnvt@usespecial\nvt@usespecialtrue
+%% True when font is loaded in Preamble by \setstyleN, \setheader, or \setscene:
+\newif\ifnvt@usethin %% Sans Thin.
+\newif\ifnvt@usemedium %% Sans Medium.
 \newif\ifnvt@usedark %% Sans Dark.
 \newif\ifnvt@usethick %% Sans Thick.
 \newif\ifnvt@useheavy %% Sans Heavy.
 \newif\ifnvt@useblack %% Sans Black.
 \newif\ifnvt@usewide %% Sans Wide.
-\newif\ifnvt@usethin %% Deco Thin.
+\newif\ifnvt@usenarrow %% Deco Narrow.
 \newif\ifnvt@usegero %% Deco Gero.
 \newif\ifnvt@useplas %% Deco Plas.
 \newif\ifnvt@useicel %% Deco Icel.
@@ -328,8 +336,8 @@
     \def\pagecolor{\nvt@nocolorcmd{\string\pagecolor}}
     \def\definecolor{\nvt@nocolorcmd{\string\definecolor}}
   \fi
-  \ifnvt@didvrheadtext\def\tmpok{1}\else\def\tmpok{0}\fi
-  \ifnum\tmpok=0\relax\vrheadtext{\thetitle}{\theauthor}\fi
+  \ifnvt@didsetheadertextvr\def\tmpok{1}\else\def\tmpok{0}\fi
+  \ifnum\tmpok=0\relax\setheadertextvr{\thetitle}{\theauthor}\fi
   \def\input#1{} %% Disabled.
 }%%
 %%
@@ -408,7 +416,7 @@
     }%%
   \fi
   \global\nvt@inpreamblefalse%%
-  \directlua{nvt.preamble=false}
+  \directlua{nvt.inpreamble=false}
   \ifdefined\nvt@thisdocfile
     \typeout{Info: Now beginning the subdoc.^^J}
     \nvt@input{\nvt@pathprefix\nvt@thisdocpath/\nvt@thisdocfile}
