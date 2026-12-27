@@ -298,13 +298,16 @@ no class option is used.</p>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
 <p>The <code>\layout</code> setting determines whether or not there are page headers
-   and/or footers. The <code>\setheader</code> command determines how they appear. This is
-   a global setting with no local over-ride.</p>
+and/or footers. The <code>\setheader</code> command determines how they appear. This is
+a global setting with no local over-ride.</p>
 <p><code>\setheader{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,deco=<i>D</i>}</code></p>
 <ul><li>
-  <p><i>F</i> is a <a href="">font code</a>. Default <code>special</code>.</p>
+  <p><i>F</i> is a <a href="">font code</a>, one of
+  <i>main special medium semi dark heavy</i>.
+  Default <code>special</code>. Note that the <i>narrow</i> and <i>thin</i> fonts cannot be
+  used in page headers, because they are too light.</p>
   <p>Choice <code>special</code> uses the main font, with features carefully selected for this
-     purpose. Many books do it this way. If in doubt, leave it as <code>special</code>.</p>
+  purpose. Many books do it this way. If in doubt, leave it as <code>special</code>.</p>
 </li><li>
   <p><i>S</i> is a decimal number 0.88 - 1. Default <code>0.94</code>.</p>
 </li><li>
@@ -371,9 +374,12 @@ no class option is used.</p>
 <ul><li>
   <p><code><i>N</i></code> is an integer 0-9.</p>
 </li><li>
-  <p><code><i>F</i></code> is a <a href="">font code</a>. Default <code>main</code>.</p>
+  <p><code><i>F</i></code> is a <a href="">font code</a>, one of
+  <i>main special semi medium narrow thin dark heavy</i>.
+  Default <code>main</code>.</p>
 </li><li>
-  <p><code><i>S</i></code> is a decimal number 1-4. Default <code>2</code>.</p>
+  <p><code><i>S</i></code> is a decimal number 1-4. Default <code>1.3</code>. Note that the
+  <i>narrow</i> and <i>thin</i> fonts require scale >= 1.3.</p>
 </li><li>
   <p><code><i>T</i></code> is an integer 0-9. Tracking, tight-loose.
      Default <code>2</code>.</p>
@@ -393,14 +399,17 @@ their global settings, so plan ahead, and choose them careully.</p>
 <div class="code"><code>\setscene{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
    -->align=<i>A</i>}</code>.</div>
 <ul><li>
-  <p><code><i>F</i></code> is a <a href="">font code</a>. Default <code>special</code>.</p>
+  <p><code><i>F</i></code> is a <a href="">font code</a>, one of
+     <i>main special medium semi narrow thin dark heavy</i>.
+     Default <code>special</code>.</p>
   <p>Font <code>special</code> is the main font, with features that (in the developer's opinion)
      differ enough from normal text, so that the scene text is noticeable but not prominent.
      This is a good choice for many kinds of fiction.</p>
   <p>If your story needs prominent scene names (typical of nonfiction, and sometimes fiction),
      then choose a different font, or use images.</p>
 </li><li>
-  <p><code><i>S</i></code> is a decimal number 1-1.3. Default <code>1.08</code>.</p>
+  <p><code><i>S</i></code> is a decimal number 1-1.3. Default <code>1.1</code>. Note that
+  the <i>narrow</i> and <i>thin</i> fonts require scale 1.3 here.</p>
 </li><li>
   <p><code><i>T</i></code> is an integer 0-9. Tracking, tight-loose.
      Default <code>2</code>.</p>

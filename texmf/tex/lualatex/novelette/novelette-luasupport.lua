@@ -96,28 +96,25 @@ nvt.examinemsg = 0
 nvt.didsetheadertextvr = false
 -- Miscellaneous settings:
 nvt.indisplay = false -- Becomes true in display zones.
-nvt.endpdf = 0 -- Becomes \endpdf setting.
+nvt.endpdf = 2 -- Becomes \endpdf setting.
 nvt.nopageflip = false -- May be set true in draft mode.
 nvt.pagelist = '' -- Might become nonempty when nvt.doexamine==true.
 nvt.inpreamble = true -- Becomes false AtBeginDocument.
 nvt.didyada = false -- Becomes true if \yada used.
 nvt.guide = 0 -- Becomes nonzero if guide enabled.
 -- Font variables:
-nvt.allfonts = ',main,light,semi,special,' -- Serif (special is main with added features).
-nvt.allfonts = nvt.allfonts .. 'thin,medium,thick,dark,heavy,black,wide,' -- Sans.
-nvt.allfonts = nvt.allfonts .. 'narrow,gero,plas,icel,' -- Deco.
+nvt.allfonts = ',main,semi,special,' -- Serif (special is main with added features).
+nvt.allfonts = nvt.allfonts .. 'narrow,thin,medium,thick,dark,heavy,' -- Sans.
 nvt.usefont = {} -- Items become true if that font is loaded in Preamble.
 nvt.usefont['main'] = true ; nvt.usefont['dark'] = false ; nvt.usefont['heavy'] = false
-nvt.usefont['black'] = false ; nvt.usefont['thick'] = false ; nvt.usefont['medium'] = false
-nvt.usefont['thin'] = false ; nvt.usefont['gero'] = false ; nvt.usefont['special'] = true
-nvt.usefont['plas'] = false ; nvt.usefont['light'] = false ; nvt.usefont['icel'] = false
-nvt.usefont['narrow'] = false ; nvt.usefont['wide'] = false ; nvt.usefont['semi'] = true
+nvt.usefont['thick'] = false ; nvt.usefont['medium'] = false
+nvt.usefont['thin'] = false ; nvt.usefont['special'] = true
+nvt.usefont['narrow'] = false ; nvt.usefont['semi'] = true
 nvt.space = {} -- Font em width of space character.
 nvt.space['main'] = 0.21 ; nvt.space['dark'] = 0.24 ; nvt.space['heavy'] = 0.24
-nvt.space['black'] = 0.3 ; nvt.space['thick'] = 0.24 ; nvt.space['semi'] = 0.25
-nvt.space['thin'] = 0.24 ; nvt.space['gero'] = 0.238 ; nvt.space['special'] = 0.21
-nvt.space['plas'] = 0.426 ; nvt.space['light'] = 0.21 ; nvt.space['icel'] = 0.26
-nvt.space['narrow'] = 0.24 ; nvt.space['wide'] = 0.4 ; nvt.space['medium'] = 0.22
+nvt.space['thick'] = 0.24 ; nvt.space['semi'] = 0.25
+nvt.space['thin'] = 0.24 ; nvt.space['special'] = 0.21
+nvt.space['narrow'] = 0.24 ; nvt.space['medium'] = 0.22
 -- For \setheader:
 nvt.didsetheader = false
 nvt.headfont = 'special'
@@ -131,18 +128,20 @@ nvt.scenescale = 1.1
 nvt.scenetrack = 2
 nvt.sceneital = false
 -- For \setstyleN:
-nvt.didstyle = {} -- Items become true when their default styleN is set.
+nvt.didsetstyle = {} -- Items become true when their default styleN is set.
 nvt.styleleft = {} ; nvt.styleright = {} -- left and right fill
 nvt.styletrack = {} -- tracking 0 - 9
 nvt.stylefont = {} -- \nvt@ font name
+nvt.styleital = {} -- whether or not font has Italics.
 nvt.stylespace = {} -- em width of space character, depends on font
 nvt.stylescale = {} -- font scale
 for i = 0, 9 do
-  nvt.didstyle[i] = false
+  nvt.didsetstyle[i] = false
   nvt.styleleft[i] = '\\hfill'
   nvt.styleright[i] = '\\hfill'
   nvt.styletrack[i] = '2'
   nvt.stylefont[i] = 'main'
+  nvt.styleital[i] = true
   nvt.stylespace[i] = nvt.space['main']
   nvt.stylescale[i] = 1
 end
@@ -574,9 +573,8 @@ nvt.setheader = function (s)
   elseif nvt.didsetheader == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
   else
-    nvt.didsetheader = true
     s = s .. ',' ; s = string.gsub(s, ' ', '') ; s = string.gsub(s, '"', '')
-    local n, a, t, tt, x, xx, min, max, sk ; local f = 'special'
+    local n, a, t, tt, x, xx, min, max, sk, f, fl
     tex.sprint('\\begingroup\\makeatletter')
     if string.find(s, 'deco=') then -- only header chooses deco
       d, n = string.gsub(s, '.*deco=', '') ; d = string.gsub(d, ',.*', '')
@@ -607,14 +605,15 @@ nvt.setheader = function (s)
     end
     if string.find(s, 'font=') then
       f, n = string.gsub(s, '.*font=', '') ; f = string.gsub(f, ',.*', '')
-      if n == 1 and string.find(nvt.allfonts, f) then
+      fl = string.lower(f)
+      if n == 1 and string.find(nvt.allfonts, fl) then
         s = string.gsub(s, 'font=' .. f, '')
-        nvt.headfont = f
-        tex.sprint('\\global\\nvt@use' .. f .. 'true')
-        tex.sprint('\\gdef\\nvt@headfont{' .. f .. '}')
+        nvt.headfont = fl
+        tex.sprint('\\global\\nvt@use' .. fl .. 'true')
+        tex.sprint('\\gdef\\nvt@headfont{' .. fl .. '}')
         tex.sprint('\\gdef\\nvt@headfeat{}')
         tex.sprint('\\gdef\\nvt@pnfeat{\\nvt@aff{RawFeature={+cv10}}}')
-        if f == 'main' then nvt.headital = true else nvt.headital = false end
+        if fl == 'main' then nvt.headital = true else nvt.headital = false end
         if nvt.headital == false then
           tex.sprint('\\gdef\\nvt@headital{\\def\\textit##1{##1}\\def\\it##1{##1}}')
         else
@@ -633,11 +632,7 @@ nvt.setheader = function (s)
     end
     sk = nvt.space[nvt.headfont] + 0.02 * nvt.headtrack
     tex.sprint('\\gdef\\nvt@headspaceskip{' .. sk .. 'em}')
-    if nvt.headital == false then
-      tex.sprint('\\gdef\\nvt@headital{\\def\\textit##1{##1}\\def\\it##1{##1}}')
-    else
-      tex.sprint('\\gdef\\nvt@headital{}')
-    end
+    nvt.didsetheader = true
     s = string.gsub(s, ',', '')
     tex.sprint('\\endgroup')
     if s == '' then
@@ -651,26 +646,24 @@ end
 
 -- Parse \setstyleN for N = 0-9:
 nvt.setstyle = function (N, s) -- style number, setting
+  local NN = tonumber(N)
   if nvt.inpreamble == false then
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
-  elseif nvt.didstyle[N] == true then
+  elseif nvt.didsetstyle[N] == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
   else
     s = s .. ',' ; s = string.gsub(s, ' ', '')
-    local n, m, mm, mmm, t, tt, a, f, c, h, d, otf ; local ok = true
-    N = tonumber(N) ; if not N then ok = false end
-    if nvt.didstyle[N] == true then ok = false else nvt.didstyle[N] = true end
-    if nvt.inpreamble == false then ok = false end
-    if ok == true and string.find(s, 'scale=') then
+    local n, m, mm, t, tt, a, f, fl, c, h, d
+    if NN and string.find(s, 'scale=') then
       m, n = string.gsub(s, '.*scale=', '') ; m = string.gsub(m, ',.*', '')
       if n == 1 and m ~= '' then
         mm = tonumber(m)
         if  mm and mm >= 1 and mm <= 6 then
-          s = string.gsub(s, 'scale=' .. m, '') ; nvt.stylescale[N] = mm
+          s = string.gsub(s, 'scale=' .. m, '') ; nvt.stylescale[NN] = mm
         end
       end
     end
-    if ok == true and string.find(s, 'align=') then
+    if NN and string.find(s, 'align=') then
       a, n = string.gsub(s, '.*align=', '') ; a = string.gsub(a, ',.*', '')
       if n == 1 then
         if (a == 'left' or a == 'right' or a == 'center') then
@@ -678,36 +671,41 @@ nvt.setstyle = function (N, s) -- style number, setting
         end
         if a == 'left' then
           string.gsub(s, 'align=left', '')
-          nvt.styleleft[N] = '' ; nvt.styleright[N] = '\\hfill'
+          nvt.styleleft[NN] = '' ; nvt.styleright[NN] = '\\hfill'
         elseif a == 'right' then
           string.gsub(s, 'align=right', '')
-          nvt.styleleft[N] = '\\hfill' ; nvt.styleright[N] = ''
+          nvt.styleleft[NN] = '\\hfill' ; nvt.styleright[NN] = ''
         elseif a == 'center' then
           string.gsub(s, 'align=center', '')
-          nvt.styleleft[N] = '\\hfill' ; nvt.styleright[N] = '\\hfill'
+          nvt.styleleft[NN] = '\\hfill' ; nvt.styleright[NN] = '\\hfill'
         end
       end
     end
-    if ok == true and string.find(s, 'track=') then
+    if NN and string.find(s, 'track=') then
       t, n = string.gsub(s, '.*track=', '') ; t = string.gsub(t, ',.*', '') ; tt = t
       if n == 1 and t ~= '' then
         tt = tonumber(t)
         if tt and tt >= 0 and tt <= 9 then
-          s = string.gsub(s, 'track=' .. t, '') ; nvt.styletrack[N] = tt
+          s = string.gsub(s, 'track=' .. t, '') ; nvt.styletrack[NN] = tt
         end
       end
     end
-    if ok == true and string.find(s, 'font=') then
+    if NN and string.find(s, 'font=') then
       f, n = string.gsub(s, '.*font=', '') ; f = string.gsub(f, ',.*', '')
-      f = string.gsub(f, ',', '') ; f = string.gsub(f, '"', '')
-      if n == 1 and string.find(nvt.allfonts, f) then
+      fl = string.lower(f)
+      if n == 1 and string.find(nvt.allfonts, ',' .. fl .. ',') then
         s = string.gsub(s, 'font=' .. f, '')
-        nvt.stylefont[N] = f ; nvt.stylespace[N] = nvt.space[f]
-        tex.sprint('\\begingroup\\makeatletter\\global\\nvt@use' .. f .. 'true\\endgroup')
+        nvt.stylefont[NN] = fl
+        tex.sprint('\\begingroup\\makeatletter\\global\\nvt@use' .. fl .. 'true\\endgroup')
+        if fl == 'main' then nvt.styleital[NN] = true else nvt.styleital[NN] = false end
       end
     end
-    s = string.gsub(s, ',', '') ; s = string.gsub(s, '"', '')
-    if s == '' and ok == true then
+    if NN then
+      nvt.stylespace[NN] = nvt.space[nvt.stylefont[NN]]
+      nvt.didsetstyle[NN] = true
+    end
+    s = string.gsub(s, ',', '')
+    if s == '' then
       tex.sprint('\\def\\tmpreturn{1}')
     else
       tex.sprint('\\def\\tmpreturn{0}') ; nvt.good = false
@@ -723,18 +721,18 @@ nvt.setscene = function (s)
   elseif nvt.didsetscene == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
   else
-    nvt.didsetscene = true
     s = s .. ',' ; s = string.gsub(s, ' ', '')
-    local n, a, c, x, xx, t, tt ; local f = 'special' ; local ok = true
+    local n, a, c, x, xx, t, tt, f, fl
     tex.sprint('\\begingroup\\makeatletter')
     if string.find(s, 'font=') then
       f, n = string.gsub(s, '.*font=', '') ; f = string.gsub(f, ',.*', '')
-      if n == 1 and string.find(nvt.allfonts, f) then
+      fl = string.lower(f)
+      if n == 1 and string.find(nvt.allfonts, fl) then
         s = string.gsub(s, 'font=' .. f, '')
-        nvt.scenefont = f
-        tex.sprint('\\global\\nvt@use' .. f .. 'true')
-        tex.sprint('\\gdef\\nvt@scenefont{\\nvt@' .. f .. '}')
-        if f == 'main' then nvt.sceneital = true else nvt.sceneital = false end
+        nvt.scenefont = fl
+        tex.sprint('\\global\\nvt@use' .. fl .. 'true')
+        tex.sprint('\\gdef\\nvt@scenefont{\\nvt@' .. fl .. '}')
+        if fl == 'main' then nvt.sceneital = true else nvt.sceneital = false end
         if nvt.sceneital == false then
           tex.sprint('\\gdef\\nvt@sceneital{\\def\\textit##1{##1}\\def\\it##1{##1}}')
         else
@@ -745,12 +743,12 @@ nvt.setscene = function (s)
     if string.find(s, 'scale=') then
       x = string.gsub(s, '.*scale=', '') ; x = string.gsub(x, ',.*', '')
       xx = tonumber(x)
-      if xx and xx >= 1 and xx <= 1.333333 then
+      if xx and xx >= 1 and xx <= 1.3 then
         tex.sprint('\\gdef\\nvt@scenescale{' .. x .. '}')
         s = string.gsub(s, 'scale=' .. x, '')
       end
     else
-      tex.sprint('\\gdef\\nvt@scenescale{1.08}')
+      tex.sprint('\\gdef\\nvt@scenescale{1.1}')
     end
     if string.find(s, 'align=') then
       a, n = string.gsub(s, '.*align=', '') ; a = string.gsub(a, ',.*', '')
@@ -779,6 +777,7 @@ nvt.setscene = function (s)
     end
     sk = nvt.space[nvt.scenefont] + 0.02 * nvt.scenetrack
     tex.sprint('\\gdef\\nvt@scenespaceskip{' .. sk .. 'em}')
+    nvt.didsetscene = true
     s = string.gsub(s, ',', '')
     if s == '' then
       tex.sprint('\\def\\tmpreturn{1}')
@@ -2127,6 +2126,7 @@ nvt.finalize = function (s)
     tex.sprint('\\begingroup\\makeatletter\\nvt@warn{' .. wm .. '}\\endgroup')
   end
   --
+  if nvt.mode == 'draft' then nvt.endpdf = 0 end
   if nvt.endpdf ~= 0 then
     local sres2 = nblank%2 ; local sres4 = nblank%4
     if nvt.endpdf == 1 and sres2 == 0 then tex.sprint('\\def\\tmpblank{1}') end

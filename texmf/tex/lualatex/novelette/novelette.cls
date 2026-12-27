@@ -191,23 +191,17 @@
 \newif\ifnvt@didmaintext %% True when \maintext appears, until next component.
 \newif\ifnvt@allowinit %% \init is ineffective, unless this is true.
 \newif\ifnvt@incomponent %% True within component environment.
-%% Serif fonts are always loaded:
+%% Tese fonts are always loaded:
 \newif\ifnvt@usemain\nvt@usemaintrue %% 12 and 10, Regular and Italic.
-\newif\ifnvt@uselight\nvt@uselighttrue
-\newif\ifnvt@usesemi\nvt@usesemitrue
-\newif\ifnvt@usespecial\nvt@usespecialtrue
+\newif\ifnvt@usesemi\nvt@usesemitrue %% Required for \endnote excerpt.
+\newif\ifnvt@usespecial\nvt@usespecialtrue %% Special is alias for main, with added font features.
 %% True when font is loaded in Preamble by \setstyleN, \setheader, or \setscene:
+\newif\ifnvt@usenarrow %% Sans Narrow.
 \newif\ifnvt@usethin %% Sans Thin.
 \newif\ifnvt@usemedium %% Sans Medium.
 \newif\ifnvt@usedark %% Sans Dark.
 \newif\ifnvt@usethick %% Sans Thick.
 \newif\ifnvt@useheavy %% Sans Heavy.
-\newif\ifnvt@useblack %% Sans Black.
-\newif\ifnvt@usewide %% Sans Wide.
-\newif\ifnvt@usenarrow %% Deco Narrow.
-\newif\ifnvt@usegero %% Deco Gero.
-\newif\ifnvt@useplas %% Deco Plas.
-\newif\ifnvt@useicel %% Deco Icel.
 %% Become true by \enable:
 \newif\ifnvt@britq
 \newif\ifnvt@xmp

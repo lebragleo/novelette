@@ -365,7 +365,7 @@
   \fi
 }%%
 \setstyle0{font=main,scale=1,track=0,align=center} %% Developer test.
-\directlua{nvt.didstyle[0]=false}
+\directlua{nvt.didsetstyle[0]=false}
 %%
 
 
@@ -411,7 +411,7 @@
     \nvt@err{Bad setting for \string\setscene.^^J%%
       \spii Format: \string\setscene{font=F,scale=S,align=A,track=T}^^J%%
       \spiv F -> One of the Novelette font codes. See docs. Default special.^^J%%
-      \spiv S -> Decimal number 1 - 1.333. Default 1.1.^^J%%
+      \spiv S -> Decimal number 1 - 1.3. Default 1.1.^^J%%
       \spiv A -> left right center. Default left.^^J%%
       \spiv T -> Integer 0 - 9, tracking from tight to loosest. Default 2.}
     \directlua{nvt.adderr('Bad \\setscene setting.')}
@@ -615,9 +615,9 @@
   \fi
   \ifnum\tmpreturn=0\relax
     \nvt@err{Bad setting for \string\endpdf{choice}. Choices:^^J%%
-      \spii 0 -> Does nothing at end. Default. Always in draft mode.^^J%%
+      \spii 0 -> Does nothing at end. In draft mode, this over-rides other settings.^^J%%
       \spii 1 -> Adds 0-1 blank. Final page is recto (odd number).^^J%%
-      \spii 2 -> Adds 1-2 blank. Final page is blank verso (even number).^^J%%
+      \spii 2 -> Adds 1-2 blank. Final page is blank verso (even number). Default.^^J%%
       \spii 3 -> Adds 0-3 blank. Final page is recto, one less than divisible by 4.^^J%%
       \spii 4 -> Adds 1-4 blank. Final page is blank verso (divisible by 4).}%%
   \fi

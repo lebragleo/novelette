@@ -26,9 +26,8 @@ Be patient... The developer has much more material (mostly documentation) that
 has not yet been uploaded.
 
 
-UPDATE December 8, 2026: Moving right along! Some deep bugs have been removed,
-and an unnecessary feature (rarely needed, hard to use) has been removed.
-At this point: Graphics vaidation needs finishing, fonts need better kerning
-and protrusion codes, Lua support needs some lines changed for utf8,
-and (of course) documentation needs work. Looks like this will be ready for
-beta before the end of 2026. We'll see.
+UPDATE December 27, 2026: Getting close to finish! Based on feedback from some
+test writers (not coders), much usless feature creep has been removed, and some fonts
+that nobody liked were also removed. At this point, the remaining fonts need some
+kerning and other tweaks, the image validator need to be coded, and documention
+must be completed. Looks like this will be ready for beta before the end of 2026. We'll see.
