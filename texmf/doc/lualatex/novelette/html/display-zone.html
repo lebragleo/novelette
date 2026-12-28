@@ -52,10 +52,10 @@ to <i>what you need</i>.</p>
 <p>You may place <a href="graphics.html">images</a> in a display zone.</p>
 <ul><li>
   <p>An image may not float. If you attempt to float, then a warning is issued,
-     and the float is not obeyed.</p>
+  and the float is not obeyed.</p>
 </li><li>
   <p>An image may occupy a full page. This is useful for such things as maps,
-     where the image is an entire single-page component.</p>
+  where the image is an entire single-page component.</p>
 </li></ul>
 
 
@@ -64,16 +64,16 @@ to <i>what you need</i>.</p>
 <p>You may write <a href="footnotes.html">footnotes</a> in most display zones.</p>
 <ul><li>
   <p>You may not write footnotes anywhere in <a href="frontmatter.html">front matter</a>
-     or in <a href="backmatter.html">back matter</a>, whether or not within a display zone.</p>
+  or in <a href="backmatter.html">back matter</a>, whether or not within a display zone.</p>
 </li><li>
   <p>The text of the footnote will appear at the bottom of the page (not the bottom of the
-     display zone).</p>
+  display zone).</p>
 </li><li>
   <p>No marker prints, and the marker count is not incremented. No label prints at the
-     footnote text. This is standard book design.</p>
+  footnote text. This is standard book design.</p>
 </li><li>
   <p>Display zone footnotes are rare. Generally, they are only used when the note applies
-     to an entire chapter, rather than to a particular sentence or paragraph. For example:</p>
+  to an entire chapter, rather than to a particular sentence or paragraph. For example:</p>
   <p>\style3{12} % Chapter number</p>
   <p>\style4{Myron and Bertha} % Chapter title</p>
   <p>\footnote{This chapter is based on \textit{Romeo and Juliet}.}</p></li>
@@ -92,55 +92,37 @@ its option to choose normal or small text. Small text is especially useful for e
 white space. Use <code>\blankline</code> and <code>\vspace</code> commands for that purpose.</p>
 <ul><li>
   <p>Important: Measure vertical space with units of <code>\baselineskip</code> rather than
-     units of <code>pt</code> or anything else.</p>
+  units of <code>pt</code> or anything else.</p>
 </li><li>
   <p>Good: <code>\vspace{2.3\baselineskip}</code>. Bad: <code>\vspace{10pt}</code>.</p>
 </li></ul>
 
 
 <p><a id="style"></a>&nbsp;</p>
-<h4>\style<i>N</i>[<i>option</i>]{<i>text</i>} where N = integer 0-9.</h4>
+<h4>\style<i>N</i>{<i>text</i>} where N = integer 0-9.</h4>
 <p>These commands are used for printing the book title, subtitle, and author; chapter titles
-   and chapter subtitles; and similar purposes.</p>
+and chapter subtitles; and similar purposes.</p>
 <p>Each <code>\style<i>N</i></code> (for <i>N</i> = 0 to 9) applies the font, scale, track, align,
-   and case that were set by the corresponding <code>\setstyle<i>N</i></code>
-   in <a href="preamble.html">preamble</a>. You cannot over&#8209;ride these locally.</p>
+and case that were set by the corresponding <code>\setstyle<i>N</i></code>
+in <a href="preamble.html">preamble</a>. You cannot over&#8209;ride these locally.</p>
 <ul><li>
   <p><code>\style<i>N</i></code> requires <i>N</i> to be an integer 0-9.</p>
 </li><li>
-  <p>These commands may only be used within a display zone, but not within
-     a <a href="block-env.html">block environment</a>.</p>
+  <p>These commands may only be used within a display zone, but not within the
+  <a href="block-env.html">block</a> or <a href="table-of-contents.html">toc</a> environments.</p>
 </li><li>
   <p>You may not nest styles within styles.</p>
 </li><li>
   <p>There is no particular meaning or hierarchy. <code>\style1</code> may be more prominent,
-     or less prominent, than <code>\style2</code>.</p>
+  or less prominent, than <code>\style2</code>.</p>
 </li><li>
-  <p>The styled text must fit on one line, without wrap.</p>
+  <p>The style text must fit on one line, without wrap.</p>
 </li><li>
   <p>You may repeat the various <code>\style<i>N</i></code> in any order,
-     in any display zone.</p>
+  in any display zone.</p>
 </li><li>
-  <p>If the <code>\setstyle<i>N</i></code> is <code>font=main,case=none</code> then the style
-     text may use Italics. Write the <code>\textit{text}</code> command inside the
-     <code>\style<i>N</i></code>.</p>
-</li></ul>
-<p class="noindent">Option format: <code>[above=<i>A</i>,below=<i>B</i>]</code>. This may be used
-   for drawing a horizontal line above and/or below the styled text:</p>
-<ul><li>
-  <p><code><i>A</i></code> and/or <code><i>B</i></code> may contain an integer 0-9. Default 0
-     means no line is drawn there, and the following modifications are ignored. Values 1-9 draw
-     a line at increasing thickness, from 0.76pt to 6pt.</p>
-</li><li>
-  <p>If the integer is followed by the letter <code>w</code> then the line is drawn at full
-     textwidth. Otherwise, it is drawn at the same width as the styled text, with the
-     same alignment.</p>
-</li><li>
-  <p>If the integer is followed by the letter <code>u</code> then the line is drawn like
-     and underline or overline, close to the styled text but not overlapping. The distance
-     depends on the presence of descenders and/or diacriticals in the styled text.</p>
-</li><li>
-  <p>You may use both <code>w</code> and <code>u</code>. The order does not matter.</p>
+  <p>If the <code>\setstyle<i>N</i></code> font is <code>main</code>, then the style
+  text may use small caps, oldstyle numerals, or Italics.</p>
 </li></ul>
 
 
@@ -154,19 +136,19 @@ the flow of your story. In all cases, the line is padded to occupy one normal ba
 <p><code>\line{align=<i>A</i>,width=<i>W</i>,height<i>H</i>}</code></p>
 <ul><li>
   <p><i>A</i> <img src="images/pointer.svg" height="16" width="16" alt=""/>
-     left right center. Default center.</p>
+  left right center. Default center.</p>
 </li><li>
   <p><i>W</i> <img src="images/pointer.svg" height="16" width="16" alt=""/>
-     Decimal number 0<=W<=1. Portion of current linewidth.</p>
+  Decimal number 0<=W<=1. Portion of current linewidth.</p>
   <p>If placed within a <code>block</code> environment, the current linewidth is the
-     width of the block. Otherwise, it is the textwidth.</p>
+  width of the block. Otherwise, it is the textwidth.</p>
   <p>If you set <code>width=0</code> it is not a problem. That reserves vertical space, but does
-     not print a line.</p>
+  not print a line.</p>
 </li><li>
   <p><i>H</i> <img src="images/pointer.svg" height="16" width="16" alt=""/>
-     Decimal number 1<=H<=9. Height of the line.</p>
+  Decimal number 1<=H<=9. Height of the line.</p>
   <p><code>height=1</code> draws the thinnes line, 0.76pt, which is the minimum recommended
-     by print-on-demand services.</p>
+  by print-on-demand services.</p>
   <p><code>height=9</code> draws the thickest line allowed by Novelette, at 6pt.</p>
 </li></ul>
 <p class="noindent">Also see <code>\style<i>N</i></code> for lines above and/or below the

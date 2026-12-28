@@ -375,7 +375,7 @@
   \DiscardShipoutBox
   \ifdefined\nvt@thisdocfile\else
     \begingroup\makeatletter
-    \nvt@aff{RawFeature={-calt,-liga,-dlig,+hlig,+unic},Scale=.1}
+    \nvt@aff{RawFeature={-calt,-liga,+hlig,+unic},Scale=.1}
     \sbox0{\thetitle\space\theauthor\space\thesubtitle\space\theversion}
     \usebox0\par
     \edef\tmpa{\fpeval{\dp0 > (.024*\nvt@em)}}

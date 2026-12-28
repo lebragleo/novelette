@@ -225,20 +225,14 @@ with good-looking drop caps. Prefer <code>\init</code>.</p>
 </li><li>
   <p>You may also use <code>\dinkus</code> as the standard scene separator.</p>
 </li><li>
-  <p><code>\scene[<i>option</i>]{<i>text</i>}</code> prints its text with different style than
+  <p><code>\scene{<i>text</i>}</code> prints its text with different style than
      normal main text. In most fiction, the difference should be barely noticeable (default).
      Nonfiction, and some fiction, may prefer more prominent scene text.</p>
   <p>Blank lines are inserted above and below the scene text, to occupy a total of 3 lines.
      However, if the scene break occurs at the top of a page, the upper blank is omitted.</p>
-  <p>You may use <code>\image</code> wihin <code>\scene</code>, with or without
-     additional text. See the <a href="graphics.html#dimslinline">graphics page</a>
-     for limitations.</p>
-  <p>The total typeset width of <code>\code</code>, text and/or image, cannot exceeed 3.5in.
-     This is slightly less than full textwidth.</p>
+  <p>The total typeset width of <code>\scene</code> cannot exceeed the textwidth.</p>
   <p>The <a href="preamble.html#setscene"><code>\setscene</code></a> setting (in preamble)
      determines how <code>\scene</code> is typeset.</p>
-  <p>The <code>[<i>option</i>]</code> follows the same rules as <code>\setscene</code>.
-     It provides a loca, per&#8209;instance over&#8209;ride of the global setting.</p>
 </li><li>
   <p>For larger scene gaps, add <code>\blankine</code> above and/or below.</p>
 </li><li>

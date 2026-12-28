@@ -50,7 +50,7 @@ maintainer, or hacker who needs to know internal details of the fonts,
 <p>Settings <code>\setheader</code>, <code>\setstyleN</code> (N=0-9), and <code>\setscene</code>
 allow you to choose among the Novelette fonts. The <i>font codes</i> are case-insensitive:</p>
 <p class="code"><code>main special semi narrow medium dark thick heavy</code></p>
-<p>Some them are too light or too dark for page headers, as explained below.</p>
+<p>Exception: Font code <i>semi</i> cannot be used in <code>\setheader</code>.</p>
 
 
 <a id="mainfont"></a>
@@ -99,32 +99,32 @@ or oldstyle numerals. Some of them are uppercase-only (lowercase prints as upper
   <p>The <i>semi</i> font is a SemiBold variant of NoveletteSerif, Regular shape only.
   This font is automatically used (at reduced size) for the <i>excerpt</i> text
   in <a href="backmatter.html#endnote">\endnote</a> commands.</p>
-  <p>You may choose this font in <code>\setscene</code> and <code>\setsyleN</code> (N=0-9).
-  Cannot be used in <code>\setheader</code>.</p>
+  <p>You may use this font in <code>\setscene</code> and <code>\setstyleN</code> (N=0-9)
+  but not in <code>\setheader</code></p>
 </li><li>
-  <p>The <i>thin</i> and <i>narrow</i> fonts may be chosen for <code>\setstyleN</code> (N=0-9) and
-  <code>\setscene</code>, but only when the scale is at least 1.3. If the scale is less than 1.3,
-  a warning results. Cannot be used in <code>\setheader</code>.</p>
+  <p>The <i>thin</i> and <i>narrow</i> fonts may be chosen for <code>\setheader</code>,
+  <code>\setstyleN</code> (N=0-9), and <code>\setscene</code>. If used in <code>\setheader</code>,
+  the scale is automatically forced to 1, so that the text is not too light.</p>
 </li><li>
   <p>Fonts <i>medium</i>, <i>dark</i>, <i>heavy</i>, and <i>thick</i> may be used in
-  <code>\setheader</code>, <code>\setstyleN</code> (N=0-9), and <code>\scenestyle</code>.
+  <code>\setheader</code>, <code>\setstyleN</code> (N=0-9), and <code>\setscene</code>.
   No restrictions.</p>
 </li></ul>
 
 
 <a id="size"></a>
 <h4>Font Size and Baseline Skip</h4>
-<p>You cannot choose the font size or baseline skip. Instead, Novelette calculates the
-optimal size and skip, based on your trimsize and layout settings.</p>
+<p>You cannot choose the normal font size or baseline skip, used for ordinary main text. Instead,
+Novelette calculates the optimal size and skip, based on your trimsize and layout settings.</p>
 <ul><li>
-  <p>The largest main font size is 12.05pt (12 PostScript points), typical for
+  <p>The largest normal font size is 12.05pt (12 PostScript points), typical for
   large trimsize.</p>
 </li><li>
-  <p>The smallest main font size is 10.7pt (10.66 PostScript points), for small trimsize
+  <p>The smallest normal font size is 10.7pt (10.66 PostScript points), for small trimsize
   and congested layout.</p>
 </li><li>
   <p>For medium-size books (5.5in x 8.5in, or Demy 135mm x 216mm), using header or footer
-  (but not both), main font size is typically 11.7pt (11.66 PostScript points). It can vary
+  (but not both), normal font size is typically 11.7pt (11.66 PostScript points). It can vary
   &plusmn;3% from that, depending on settings.</p>
 </li><li>
   <p>Calculated baseline skip is never less than 1.2x the calculated font size. It will be more,
@@ -136,11 +136,11 @@ optimal size and skip, based on your trimsize and layout settings.</p>
 <a id="gallery"></a>
 <h4>Gallery of Fonts</h4>
 <p>The following image shows the various fonts, as they would appear with slightly loose
-tracking (the default in <code>\setstyleN</code> (N=0-9):</p>
+tracking:</p>
 <div class="center">
   <img src="images/font-sampler.png" style="width:50%" alt="font sampler"/>
 </div>
-<p class="noindent">For better resultion, along with samples of normal main text and footnote,
+<p class="noindent">For better resolution, along with samples of normal main text and footnote,
 look in Novelette documentation folder <i>gallery/font&#8209;sampler</i>.</p>
 
 

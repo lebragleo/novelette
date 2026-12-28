@@ -28,34 +28,48 @@
 %% prints at the size of its reserved area. The oversize image is not pushed to somewhere else.
 %%   Full-page float is available, but strongly discouraged, because it may cause awkward
 %% mid-paragraph page breaks. Also, there are no "float pages" that accumulate multiple floats;
-%% each full-page loated image has a page to itself. Better: Place one or more images, possibly
+%% each full-page floated image has a page to itself. Better: Place one or more images, possibly
 %% with text, in a component between chapters.
 \def\ftype@figure{1} %% Standard.
 \def\fps@figure{} %% No float unless requested and allowed.
 \DeclareDocumentCommand\image{sO{}m}{%%
-  \begingroup\def\tmplabel{}\def\tmptweak{0}\def\tmplines{0}%%
+  \begingroup\def\tmplabel{}\def\tmptweak{0}\def\tmplines{0}\def\tmpok{1}%%
   \def\tmpimgalign{0}\def\tmpimgleft{}\def\tmpimgright{}\def\tmprealimage{0}%%
   \ifnvt@dev\setlength\nvt@imagerulewd{2pt}\fi%%
-  \ifnvt@infootnote\def\tmpok{0}\else\def\tmpok{1}\fi%%
-  \ifnvt@inblock\def\tmpok{0}\fi%%
-  \ifnum\tmpok=0\relax%%
-    \nvt@err{Cannot place \string\image\space in footnote, or in block or toc environment.}%%
-    {\upshape\nvt@mainfont{\char"2327}}%%
-    \directlua{nvt.adderr('Cannot place \\image in footnote or block or toc environment.')}%%
+  \ifnvt@infootnote%%
+    \nvt@err{Cannot place \string\image\space in footnotes.}%%
+    \directlua{nvt.adderr('Cannot place \\image in footnotes.')}%%
+    {\upshape\nvt@mainfont{\char"2327}}\def\tmpok{0}%%
+  \fi%%
+  \ifnvt@inblock%%
+    \nvt@err{Cannot place \string\image\space in block or toc environments.}%%
+    \directlua{nvt.adderr('Cannot place \\image in block or toc environments.')}%%
+    \par{\upshape\nvt@mainfont{\char"2327}}\par\def\tmpok{0}%%
   \fi%%
   \ifnvt@inheader%%
     \ifnvt@headimagelecture\else%%
       \nvt@err{Cannot place \string\image\space in page headers.^^J%%
         \spii This message is only sent once, even though it applies to many pages.}%%
-      \directlua{nvt.adderr('Cannot use \\image in page header.')}%%
-      \global\nvt@headimagelecturetrue{\upshape\nvt@mainfont{\char"2327}}%%
+      \directlua{nvt.adderr('Cannot use \\image in page headers.')}%%
+      \global\nvt@headimagelecturetrue%%
     \fi%%
-    \def\tmpok{0}%%
+    {\upshape\nvt@mainfont{\char"2327}}\def\tmpok{0}%%
+  \fi%%
+  \ifnvt@instyle%%
+    \nvt@warn{Cannot place \string\image\space in \string\styleN (N=0-9).}%%
+    \directlua{nvt.addwarn('Cannot place \\image in \\styleN (N=0-9).')}%%
+    {\upshape\nvt@mainfont{\char"2327}}\def\tmpok{0}%%
+  \fi%%
+  \ifnvt@inscene%%
+    \nvt@warn{Cannot place \string\image\space in \string\scene.}%%
+    \directlua{nvt.addwarn('Cannot place \\image in \\scene.')}%%
+    {\upshape\nvt@mainfont{\char"2327}}\def\tmpok{0}%%
   \fi%%
   \catcode`\~=12\relax\def\tmpopt{#2}\def\tmpimagename{#3}%% Otherwise, ~ would be undetected.
   \IfBooleanTF{#1}{\def\tmpcheck{1}}{\def\tmpcheck{0}}%%
   \ifnvt@preview\def\tmpcheck{1}\def\tmpvalidate{1}\else\def\tmpvalidate{0}\fi%%
   \ifnvt@final\def\tmpcheck{1}\def\tmpvalidate{1}\fi%%
+  \ifnum\tmpok=0\relax\def\tmpcheck{0}\def\tmpvalidate{0}\fi%%
   \ifnum\tmpcheck=1\relax%%
     \directlua{nvt.imagepath('\luaescapestring{\tmpimagename}')}%%
     \ifnum\tmpimagereturn=0\relax%%

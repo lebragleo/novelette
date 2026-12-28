@@ -53,7 +53,8 @@
   \global\nvt@didsetheadertextvrfalse\directlua{nvt.didsetheadertextvr=false}%%
   \gdef\nvt@versohead{\nvt@stdversohead}\gdef\nvt@rectohead{\nvt@stdrectohead}%%
   \begingroup%%
-  \nvt@indisplaytrue\nvt@didmaintextfalse\setcounter{footnote}{0}%%
+  \nvt@indisplaytrue\directlua{nvt.indisplay=true}%%
+  \nvt@didmaintextfalse\setcounter{footnote}{0}%%
   \ifnvt@inmainmatter%%
     \@nameuse{ps@normal}%%
     \ifnvt@hasfooter\nvt@thispagestyle{plain}\else\nvt@thispagestyle{empty}\fi%%
@@ -109,7 +110,6 @@
     \spix legal -> Special formats for copyright page. See Novelette docs.}%%
     \directlua{nvt.adderr('Bad component [option].')}%%
   \fi%%
-  \ifnum\tmpreturn>0\relax\directlua{nvt.indisplay=true}\fi%%
   \ifnum\tmplegal=1\relax%%
     \def\maintext{}\setlength\parindent{0pt}%%
     \setlength\parskip{\nvt@bls}\nvt@aff{RawFeature={+ss19}}%%

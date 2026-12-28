@@ -490,7 +490,7 @@
   \nvt@err{Cannot use \string\par, \noexpand\\, or \string\linebreak^^J%%
     \spii inside \string\styleN\space (N=0-9), or \string\scene.}%%
   \strut{\char"FFFD} Bad \textbackslash styleN.\par%%
-  \directlua{nvt.adderr('Paragraph or linebreak disallowed inside command.')}%%
+  \directlua{nvt.adderr('Paragraph or linebreak disallowed inside \\styleN or \\scene.')}%%
 }%%
 \def\nvt@badstyle#1{%%
   \nvt@err{Do not write \string\style{N}{text}.^^J%%
@@ -500,24 +500,45 @@
 }%%
 \def\style{\@ifnextchar\bgroup\nvt@badstyle\nvt@stylecmd}
 \DeclareDocumentCommand\nvt@stylecmd{m+m}{%% +m will be re-parsed as m.
-  \begingroup\nvt@instyletrue%%
+  \begingroup%%
   \directlua{nvt.style('\luaescapestring{#1}')}%%
-  \ifnum\tmpreturn=-99\relax%%
+  \ifnvt@inpreamble%%
     \nvt@err{Cannot use \string\styleN\space in Preamble, N=0-9.^^J%%
       Did you mean \string\setstyleN\space instead (N=0-9) ?}%%
     \directlua{nvt.adderr('Cannot use \\styleN in Preamble, N=0-9.')}%%
+    \def\tmpreturn{-1}%%
+  \else%%
+    \ifnvt@indisplay\else%%
+      \nvt@err{Commands \string\styleN\space (N=0-9) may only be used within display zones.}%%
+      \directlua{nvt.adderr('\\styleN may only be used within display zones.')}%%
+      \def\tmpreturn{-1}%%
+    \fi%%
   \fi%%
-  \ifnum\tmpreturn=-96\relax%%
-    \nvt@err{Commands \string\styleN\space (N=0-9) may only be used within display zones.^^J%%
-      \spii They may not be nested, or used within block environment.}%%
-    \strut{\char"FFFD} Bad \textbackslash styleN.\nvt@par%%
-    \directlua{nvt.adderr('\\styleN in disallowed location.')}%%
+  \ifnvt@inheader%%
+    \nvt@err{\string\styleN\space cannot be used in page headers.}%%
+    \directlua{nvt.adderr('\\styleN cannot be used in page headers.')}%%
+    \def\tmpreturn{-1}%%
   \fi%%
+  \ifnvt@infootnote%%
+    \nvt@err{\string\styleN\space cannot be used in footnotes.}%%
+    \directlua{nvt.adderr('\\styleN cannot be used in footnotes.')}%%
+    \def\tmpreturn{-1}%%
+  \fi%%
+  \ifnvt@inblock\def\tmpok{0}\else\def\tmpok{1}\fi%%
+  \ifnvt@instyle\def\tmpok{0}\fi%%
+  \ifnvt@inscene\def\tmpok{0}\fi%%
+  \ifnum\tmpok=0\relax%%
+    \nvt@err{\string\styleN\space cannot be used in block, toc, scene, or another style.}%%
+    \directlua{nvt.adderr('\\styleN cannot be used in block, toc, scene, or another style.')}%%
+    \def\tmpreturn{-1}%%
+  \fi%%
+  \nvt@instyletrue%%
   \ifnum\tmpreturn=0\relax%% %%%%%
     \nvt@err{Bad \string\styleN{text}.^^J%%
       \spii N must be integer 0-9. Not the letter N or n.}%%
-    \strut{\char"FFFD} Bad \textbackslash styleN.\par%%
-    \directlua{nvt.adderr('Bad \\styleN syntax. N must be integer 0-9.')}%%
+    \directlua{nvt.adderr('Bad \\styleN syntax. Needs N=0-9.')}%%
+    \par\vspace*{-\nvt@bls}\strut\par%%
+    \strut{\char"FFFD} Bad \textbackslash styleN. Needs N=0-9.\par%%
   \fi%%
   \ifnum\tmpreturn=1\relax%%
     \par\vspace*{-\nvt@bls}\strut\par%%
@@ -543,57 +564,63 @@
 %%
 
 
-%% SCENE: \scene[option]{text}
+%% SCENE: \scene{text}
 %%   The simplest scene breaks are one or more \blankline, possible with \dinkus where needed.
 %% But if a chapter of your story has distinct sub-chapters, each with its own name, then the
 %% \scene command may be useful. This creates a three-line gap between paragraphs. You may
 %% increase the gap by using \blankline above and/or below. After the scene break, the first
-%% paragraph is not indented.
-%%   The default \scene style is set in Preamble by \setscene or its defaults.
-%% The [option] is for local, per-instance over-ride.
-%%   You may use \image within \scene, subject to size limitations.
+%% paragraph is not indented. The \scene style is set in Preamble by \setscene or its defaults.
 %%   Scenes have no automatic numbering. Do it yourself. See the \todo command.
-\DeclareDocumentCommand\scene{O{}+m}{%% +m will be re-parsed as m.
+\DeclareDocumentCommand\scene{+m}{%% +m will be re-parsed as m.
   \begingroup%%
-  \ifnvt@instyle\def\tmpok{0}\else\def\tmpok{1}\fi%%
-  \ifnvt@inblock\def\tmpok{0}\fi%%
-  \ifnvt@inscene\def\tmpok{0}\fi%%
-  \ifnvt@inheader\def\tmpok{0}\fi%%
-  \ifnvt@infootnote\def\tmpok{0}\fi%%
-  \nvt@inscenetrue%%
   \def\par{\nvt@noparthere}\def\\{\nvt@noparthere}\def\linebreak{\nvt@noparthere}%%
   \def\tmpsceneleft{\nvt@sceneleft}\def\tmpsceneright{\nvt@sceneright}%%
-  \directlua{nvt.scene('\luaescapestring{#1}')}%%
+  \directlua{nvt.scene()}%%
   \adjustspacing=0\relax\protrudechars=0\relax%%
-  \ifnum\tmpreturn=-99\relax%%
-    \nvt@err{Cannot use \string\scene\space in Preamble.^^J%%
-      Did you mean \string\setscene\space ?}%%
+  \ifnvt@inpreamble%%
+    \nvt@err{Cannot use \string\scene\space in Preamble, N=0-9.^^J%%
+      Did you mean \string\setscene\space instead ?}%%
     \directlua{nvt.adderr('Cannot use \\scene in Preamble.')}%%
+    \def\tmpreturn{-1}%%
+  \else%%
+    \ifnvt@indisplay%%
+      \nvt@err{\string\scene\space may not be used within display zones.}%%
+      \directlua{nvt.adderr('\\scene may not be used within display zones.')}%%
+      \def\tmpreturn{-1}%%
+    \fi%%
   \fi%%
-  \ifnum\tmpreturn=0\relax%%
-    \nvt@warn{Did not understand \string\scene\space option.^^J%%
-      \spii It uses same syntax as \string\setscene.}%%
-    \directlua{nvt.addwarn('Bad \\scene option.')}%%
+  \ifnvt@inheader%%
+    \nvt@err{\string\scene\space cannot be used in page headers.}%%
+    \directlua{nvt.adderr('\\scene cannot be used in page headers.')}%%
+    \def\tmpreturn{-1}%%
   \fi%%
-  \ifnum\tmpok=1\relax%%
+  \ifnvt@infootnote%%
+    \nvt@err{\string\scene\space cannot be used in footnotes.}%%
+    \directlua{nvt.adderr('\\scene cannot be used in footnotes.')}%%
+    \def\tmpreturn{-1}%%
+  \fi%%
+  \ifnvt@inblock\def\tmpok{0}\else\def\tmpok{1}\fi%%
+  \ifnvt@instyle\def\tmpok{0}\fi%%
+  \ifnvt@inscene\def\tmpok{0}\fi%%
+  \ifnum\tmpok=0\relax%%
+    \nvt@err{\string\scene\space cannot be used in block, toc, style, or another scene.}%%
+    \directlua{nvt.adderr('\\styleN cannot be used in block, toc, style, or another scene.')}%%
+    \def\tmpreturn{-1}%%
+  \fi%%
+  \nvt@inscenetrue%%
+  \ifnum\tmpreturn=1\relax%%
     \nvt@par\vspace*{-\nvt@bls}\strut\nvt@par\vspace{\nvt@bls}%%
     \edef\tmpscale{\nvt@scenescale}%% Read by inline \image.
     \nvt@scenefont\nvt@sceneital%%
     \sbox0{\nvt@aff{Scale=\nvt@scenescale,LetterSpace=\nvt@scenetrack}%%
-      {\char"200D}{#2}{\char"200D}}%%
+      {\char"200D}{#1}{\char"200D}}%%
     \edef\tmpwide{\fpeval{\wd0 > 3.5in}}%%
     \ifnum\tmpwide=1\relax%%
       \nvt@warn{\string\scene\space content width exceeds 3.5in. Too wide.}%%
-      \sbox0{{\char"FFFD}\space \string\scene\space content is too wide.}%%
       \directlua{nvt.addwarn('\\scene content is too wide.')}%%
+      \sbox0{{\char"FFFD}\space \string\scene\space content is too wide.}%%
     \fi%%
     \strut\tmpsceneleft\smash{\raisebox{-.28\nvt@em}{\usebox0}}\tmpsceneright\strut\nvt@par%%
-  \else%%
-    \nvt@err{Command \string\scene\space cannot be nested in itself,^^J%%
-      \spii or used in \string\styleN (N=0-9), \string\image, or block environment.^^J%%
-      \spii or use in page headers or footnotes.}%%
-    {\char"FFFD}%%
-    \directlua{nvt.adderr('\\scene in disallowed location.')}%%
   \fi%%
   \endgroup\nopagebreak\blankline%%
 }%%

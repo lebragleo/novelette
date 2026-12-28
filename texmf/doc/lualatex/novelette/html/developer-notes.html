@@ -37,7 +37,10 @@ These notes are for future maintainers and developers, who know what they are do
 
 
 
-
+<p><a id="tmpreturn"></a>&nbsp;</p>
+<h4 class="section">Lua and \tmpreturn</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4
 <p>Lua: <code>sprint('\\def\\tmpreturn{' .. <i>integer</i> .. '}')</code></p>
 <p>When Novelette requests something from one of its Lua functions, the function will
 tell LaTeX whether or not the request succeeded. Then LaTeX decides what to do about that.</p>
@@ -46,9 +49,14 @@ tell LaTeX whether or not the request succeeded. Then LaTeX decides what to do a
 Values 0 or negative indicate failure, and will result in an error or warning.</p>
 <p>Values other than 0 and 1 are used for special cases, where the code is branched depending
 on the kind of success, or the kind of failure.</p>
+<p>In some commands, LaTeX will detect a problem (such as bad command nesting) that Lua
+did not see, and will internally change <code>\tmpreturn</code> to -1.</p>
 
 
-
+<p><a id="classopt"></a>&nbsp;</p>
+<h4 class="section">Class Option</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
 <p>Class option: <code>[variant=<i>value</i>]</code></p>
 <p>Variable <code>\nvt@clsvar</code> is empty by default. When you use this class option,
 it becomes the <i>value</i> you provide.</p>
@@ -57,14 +65,11 @@ It should be something distinctive, identifying the variant as <i>your</i> varia
 to avoid clashes with variants created by other developers.</p>
 <p>Novelette's original repository code does not test the variant. You may fork your developer
 code like this:</p>
-<p><code>\def\tmptest{Dorf28k}\ifx\nvt@clsvar\tmptest<br>
+<p class="code"><code>\def\tmptest{Dorf28k}\ifx\nvt@clsvar\tmptest<br>
 <i>your code</i><br>
 \else
 <i>not your code</i><br>
 \fi</code></p>
-
-
-
 
 
 <p><a id="noexpl3"></a>&nbsp;</p>
@@ -112,72 +117,167 @@ But he did not write murder mysteries. He did read them, so if I were you, I'd s
 <h4 class="section">About the Fonts</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p>All fonts were edited using FontForge. They are OpenType format with PostScript (cubic)
-   outlines at 1000 grid units per em. If you need to edit the fonts, any good font editor
-   should be able to do it. <i>Do not</i> change the fonts to TrueType or Type1.</p>
-<p>If you modify any font, remove the "Manufacturer" font info. Its default is "tlbrnvt" for
-   the original fonts. You may change it to your own setting. The purpose is to (hopefully) ensure
-   that original fonts are not confused with modified substitutes.</p>
-<p>Observe that the weight of glyphs is slightly heavier than commonly seen in other fonts.
-   This is especially noticeable where the shapes are thin. Modern digital printing, especially
-   with print-on-demand, tends to produce lighter text than users expect from offset presses.
-   The fonts are designed to account for this.</p>
-<p>The maximum height of any glyph cannot exceeed 840 grid units above baseline. The maximum
-   glyph depth cannot be beneath 230 units below baseline. Exception: If it is a decorative
-   glyph that would never be used in metadata, it can extend 260 grid units below baseline.</p>
-<p>Novelette fonts have features that interact with its LaTeX code. If you add or edit characters,
-   be sure that they are included in whichever OpenType features are appropriate.</p>
-<p>The standard <code>tlig</code> (TeX ligatures) feature is not used by Novelette! Instead,
-   substitute ligatures are built into the fonts themselves. This solves some problems that can
-   occur if the writer exchanges files with a human editor: TeX ligatures are not compatible
-   with the ligatures and smart quotes applied by word processors. In particular, the
-   ambiguous double quote <code>&quot;</code> is disallowed by default!</p>
+<p>Novelette includes its own fonts, all of which have font names and files names beginning
+with <i>Novelette</i>. Also, the fonts that ship with Novelette use<i>Terry Lebragleo</i>
+as designer, and <i>tlbrnvt</i> as manufacturer. They are original creations, not clones
+or edits of other fonts. The SIL Open Font License allows commercial usage, and permits embedding,
+distribution, and editing.</p>
 <ul><li>
-  <p><code>ccmp 1</code> <img src="images/pointer.svg" width="16" height="16" alt=""/>
-   Glyph composition.
-   This is the built-in equivalent of TeX ligatures, except that <code>&quot;</code> is not
-   converted to curly form. Also, the substitutions are staged in a sequence that avoids
-   some problems caused by write-editor file exchange.</p> 
+  <p>The fonts were created using FontForge. They are OpenType format with PostScript (cubic)
+  outlines at 1000 grid units per em. If you need to edit the fonts, any good font editor
+  should be able to do it. <i>Do not</i> change the fonts to TrueType or Type1.</p>
+  <p>The maximum height of any glyph cannot exceeed 840 grid units above baseline. The maximum
+  glyph depth cannot be beneath 230 units below baseline. Exception: If it is a decorative
+  glyph that would never be used in metadata, it can extend 260 grid units below baseline.</p>
 </li><li>
-  <p><code>ccmp 2</code> <img src="images/pointer.svg" width="16" height="16" alt=""/>
-   Glyph decomposition.
-   This converts some multi-character glyphs (such as <code>IJ</code>) into their individual
-   characters. That provides better tracking.</p>
+  <p>If you modify any font, remove the "Manufacturer" font info, or change it. You may add your
+  own name as designer. Hopeully, this will ensure that modified fonts (or outside fonts)
+  are not conused with the originals.</p>
 </li><li>
-smcp
-c2sc
-rlig Resolves triple quotes
-calt 1-1 Ldot, 1-2 case
-hlig bad meta ligatures
-dlig degrees
-lnum
-titl
-onum
-unic bad meta characters
-cv01 footnote markers
-cv02 ???
-
+  <p>In the normal font (NoveletteSerif12), the weight of glyphs is slightly heavier than commonly
+  seen in non-Novelette fonts. Modern digital printing, especially with print-on-demand, tends to
+  produce lighter text than users expect. The fonts are designed to account for this.</p>
+  <p>NoveletteSerif10 is slightly heavier than normal, and its glyphs have slightly different
+  height/width ratio. This is for best appearance at reduced size: They do not print as dark
+  as the normal font, but print darker than would be seen by scaling the normal font.</p>
 </li><li>
-
-  <p><code>cvNN</code> is used for <code>\init</code> characters, if the glyph needs a short
-     descender or reduced-size punctuation.</p>
-  <p><code>cvNN</code> is like the above, but for <code>\dcap</code>.</p>
-  <p><code>unic</code> is a trick. If a base character cannot be used in metadata,
-     <code>unic</code> maps it to an oversize, narrow bar. The metadata is typeset as text.
-     If the text box is oversize, Novelette knows that the metadata is bad. Either way,
-     the page with typeset metadata is discarded.</p>
-  <p><code>ccmp</code> breaks several characters, such as IJ, and ff, into individual characters.
-     that allows the characters to be further manipulated, and also provides inter-character
-     expansion.</p>
-  <p>Standard TeX ligatures are not used (the <code>tlig</code> feature is disabled.
-     Instead, the TeX ligatures, except for ''->", are built into the fonts. To address the
-     situation where a word processor treats two hyphens (instead of three) as em dash,
-     the fonts condense &mdash;&#8209; to &mdash;.</p>
-  <p>Code such as <code>\'e</code> does not create its character from the base letter with
-     combining diacritical; instead, the pre-composed <code>&eacute;</code> prints.
-     You cannot create letters such as <code>\'r</code> because they are not pre-composed,
-     and the combining diacritical is not in the fonts. There is a reason for doing this.</p>
+  <p>All Novelette fonts include the ASCII character set, and alphabetic characters needed
+  for text in the supported languages. The Serif12 and Serif10 fonts also have all of
+  Latin&#8209;1, but the other fonts omit various math and currency characters that would
+  not be useful.</p>
 </li></ul>
+
+
+<p><a id="features"></a>&nbsp;</p>
+<h4 class="section">Font Features</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Novelette does not use the standard <code>tlig</code> (TeX ligatures) feature! Instead,
+Lua creates substitutions and ligatures that emulate <code>tlig</code> with one exception:
+double quote <code>"</code> is not converted to curly quotes. Instead, an ugly custom glyph
+will print, and the compiler issues a warning.</p>
+<p>That technique prevents <code>"</code> from printing the wrong left/right curly quotes. You may
+still use it for code such as <code>{\char"0053}</code> (which print the letter S).
+<code>\real{"}</code> removes the substitution, so that you can print <code>"</code>
+if you need it.</p>
+<p>These OpenType features are designed into some or all of the fonts:</p>
+<ul><li>
+  <p><code>ccmp</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Splits digraphs, such as <code>IJ Ldot ff</code>, into their separate glyphs. That allows
+  other code to handle the individual characters, so that they track the same as surrounding
+  text. Note that <code>ccmp</code> can only split digraphs that are in the font.</p>
+  <p>This feature is always enabled. It is in all Novelette fonts.</p>
+</li><li>
+  <p><code>smcp</code> and <code>c2sc</code>
+  <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Lowercase and uppercase to small caps. Only in Serif12-Regular and Serif10-Regular.</p>
+  <p>For lowercase only, Novelette uses <code>\smcp{text}</code>. For both lowercase and uppercase
+  to small caps, the code is <code>\SMCP{text}</code>. You cannot change only uppercase; it looks
+  ugly when combined with ordinary lowercase.</p>
+</li><li>
+  <p><code>rlig</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  When you type three consecutive <code>```</code> or <code>'''</code>, ordinary LaTeX has
+  a problem: the first triplet is converted to <code>“<small>&nbsp;</small>‘</code> and the second
+  triplet is converted to <code>”<small>&nbsp;</small>’</code> which is incorrect nesting.</p>
+  <p>Novelette fonts use <code>rlig</code> to convert those triplets into custom digraphs,
+  which are correct nesting for American-style quotes: double outside, single inside, with
+  narrow nonbreaking space between them.</p>
+  <p>The <code>rlig</code> feature is only in Serif12 and Serif10, and it is always enabled.
+  Other fonts, which would never be used for quotes within quotes, do not need it.</p>
+  <p>If you need British style nested quotes, with single outside, double inside,
+  see feature <code>cv13</code>.</p>
+</li><li>
+  <p><code>calt</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Adjusts position of periodcentered (middot) for Catalan <i>ele geminada</i>, whether or not
+  your language is Catalan. Adjusts vertical position of hyphen, dashes, and colon when surrounded
+  by uppercase or lining numerals.</p>
+  <p>This feature is always enabled. It is in all Novelette fonts.</p>
+</li><li>
+  <p><code>titl</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12-Regular. Automatically invoked when this font is aliased as the
+  <i>special</i> font. Converts lowercase letters to titling caps, midway between small caps
+  and uppercase.</p>
+</li><li>
+  <p><code>onum</code> and <code>lnum</code>
+  <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12-Regular and Serif10-Regular. Oldstyle and lining numerals.</p>
+</li><li>
+  <p><code>unic</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12 Regular. Not really unicase. Automatically invoked when internally testing
+  metadata for allowable character set. Never directly invoked by user.</p>
+  <p>This feature substitutes an over-tall glyph for any disallowed character. Then a box
+  containing the metadata is measured. If too tall, the metadata is bad.</p>
+</li><li>
+  <p><code>cv01</code>
+  <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12-Regular and Serif10-Regular. Automatically used for footnote markers.
+  Instead of moving or adjusting ordinary characters, Novelette substitutes glyphs designed
+  for the purpose.</p>
+</li><li>
+  <p><code>cv10</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Lowercase <code>i v x</code> adjusted for roman numeral page numbers, even in fonts that
+  do not have ordinary lowercase. Automatically invoked when needed.</p>
+</li><li>
+  <p><code>cv13</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Switches <code>```</code> and <code>'''</code> triplets to British style nested quotes,
+  with single outside, double inside, separated by narrow nonbreaking space.</p>
+  <p>This feature is invoked by the <code>\enable{britq}</code> setting in Preamble.</p>
+</li><li>
+  <p><code>cv31 cv32 cv33</code>
+  <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Automatically invoked by the <code>calt</code> feature, for Catalan <i>ele geminada</i>.</p>
+</li><li>
+  <p><code>cv38</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Automatically invoked by <code>{\IJacute}</code> and <code>{\ijacute}</code> for Dutch IJ and ij
+  with dual acutes.</p>
+</li><li>
+  <p><code>cv44</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12. Slightly reduced-depth descenders. Automatically invoked when this font is used
+  in <code>\styleN</code> (N=0-9) commands. Makes the vertical metrics comparable
+  to the other fonts.</p>
+</li><li>
+  <p><code>cv45</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12-Regular. Automatically tweaks the advance width of period character,
+  for use with <code>\entry</code> chapter numbers.</p>
+</li><li>
+  <p><code>cv48</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12-Regular. Automatically tweaks some uppercase letters for use with
+  the <code>\init</code> command.</p>
+</li><li>
+  <p><code>cv49</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12-Regular. Automatically tweaks some uppercase letter for use with the
+  <code>\dcap</code> command.</p>
+</li><li>
+  <p><code>cv59</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12-Regular. Automatically invoked when frontmatter/mainmatter or
+  mainmatter/backmatter transition needs a decorative filler page.</p>
+</li><li>
+  <p><code>cv91</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Normally, characters questiondown, exclamdown, and underscore descend below the baseline.
+  The <code>\up{character}</code> command automatically invokes this feature, and substitutes
+  a character that sits on the baseline.</p>
+</li><li>
+  <p><code>cv93</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12-Regular. For developer testing. Uppercase I stretched to max height
+  (0.84em above baseline) and max depth (0.23em below baseline).</p>
+</li><li>
+  <p><code>cv96</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Automatically invoked by <code>\real{character}</code> to over&#8209;ride various
+  quotation ligatures.</p>
+</li><li>
+  <p><code>ssty</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Trick to fool LaTeX. Not invoked by any Novelette commands. Pretends that the font
+  is compatible with math scripts.</p>
+</li><li>
+  <p><code>case</code> <img src="images/pointer.svg" height="16" width="16" alt=""/>
+  Only in Serif12 and Serif10. Automatically invoked by the <code>calt</code> feature,
+  to raise hyphens, dashes, and colon when surrounded by uppercase.</p>
+  <p>You may manually invoke this feature using <code>\case{character}</code>
+  or <code>\up{character}</code>. You may manually over&#8209;ride it, using
+  <code>\down{character}</code> or <code>\dn{character}</code>.</p>
+</li></ul>
+
+
 
 <p><a id="pdfx"></a>&nbsp;</p>
 <h4 class="section">About PDF Version 1.3, and PDF/X</h4>
@@ -258,8 +358,8 @@ or final mode.</p>
 you can see many issues related to graphics.</p>
 <p>If something in a PDF can be interpreted in more than one way, any home or office printer will
 intelligently guess what you mean. The guess is almost always right; but if it is wrong,
-you can fix the problem immedately, because you and the printer are there together.</p>
-<p>But you and the printer are not there together, with commercial printing. This is especially
+you can fix the problem immediately, because you and the printer are there together.</p>
+<p>But with commercial printing, you and the printer are not there together. This is especially
 true for print-on-demand, where single copies are printed in multiple, distant locations by
 different machines. Thus, commercial printers insist that the PDF only contain material that
 does not require guesswork.</p>
@@ -271,7 +371,8 @@ many commercial printrs discourage (or prohibit) vector graphics. Also, print-on
 expects that your PDF will print rapidly; there is a short time limit, which can be exceeded
 by the calculations needed for converting vector to raster.</p>
 <p>Font glyphs are vector graphics. But in this case, font editors can inform you when there
-are problems, because glyph outlines (for ordinary fonts, not <i>svg</i> fonts) are simple.</p>
+are problems, because glyph outlines (for ordinary fonts, not <i>svg</i> fonts) are simple.
+Novelette's fonts pass various tests.</p>
 <p>Novelette could have allowed grayscale <i>jpg</i> raster images. But the <i>png</i> format
 can be more easily parsed by Lua, to ensure specifications. Adding <i>jpg</i> capability
 would involve a lot more code and processing time (although it would be necessary if
@@ -287,10 +388,11 @@ Novelette has a built&#8209;in method for that.</p>
 <p>You may add this line, immediately beneath <code>\documentclass{novelette}</code>:</p>
 <p class="code"><code>\begingroup\makeatletter\global\nvt@honkingbigdevtrue\endgroup</code></p>
 <p class="noindent">Then, anywhere in the various Novelette files, you may branch the code:</p>
-<p class="code"<code>\ifnvt@honkingbigdev<i>\DoThis</i>\else<i>\DoThat</i>\fi</code></p>
-<p class="noindent">Be sure to pay attention regarding whether nayhting needs to be global
+<p class="code"><code>\ifnvt@honkingbigdev<i>\DoThis</i>\else<i>\DoThat</i>\fi</code></p>
+<p class="noindent">Be sure to pay attention regarding whether anything needs to be global
 or local.</p>
 <p>If you are unsure of this, then <i>don't do it.</i></p>
+
 
 
 <h4 class="section">&nbsp;</h4>
