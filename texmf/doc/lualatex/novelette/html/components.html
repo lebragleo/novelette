@@ -272,7 +272,7 @@ PDF metadata. It is your responsibility to ensure that the information matches.<
 </li></ul>
 
 
-<p><a id="vrtext"></a>&nbsp;</p>
+<p><a id="vrhead"></a>&nbsp;</p>
 <h4 class="section">Changing Page Headers</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
@@ -284,14 +284,16 @@ does change page headers. This is especially true in frontmatter and backmatter.
 this capability, and you know what you are doing, and your print service allows you to
 change page headers, it is possible:</p>
 <ul><li>
-  <p>The <code>\setheadertextvr</code> setting, in Preamble, is the global default.</p>
+  <p>The <code>\versohead</code> and <code>\rectohead</code> settings, in Preamble,
+  are the global defaults.</p>
 </li><li>
   <p>Just after <code>\begin{component}</code>, you may write:</p>
-  <div class="code"><code>\setheadertextvr{<i>new verso</i>}{<i>new recto</i>}</code></div>
-  <p>The change is effective only for that component. It reverts to the preamble setting
+  <div class="code"><code>\versohead{<i>new verso</i>}<br/>
+  \rectohead{<i>new recto</i>}</code></div>
+  <p>The changes are effective only for that component. They revert to the preamble setting
      at the next component.</p>
 </li><li>
-  <p>This only changes the header texts, it does not change whether or not the texts print.</p>
+  <p>This only changes the header texts. It does not change whether or not the texts print.</p>
 </li></ul>
 
 

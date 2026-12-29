@@ -178,7 +178,7 @@
   \global\nvt@setmattertrue%%
   \global\nvt@inmainmattertrue\global\nvt@inbackmattertrue\global\nvt@infrontmatterfalse%%
   \gdef\nvt@currentmatter{backmatter}%%
-  \IfBooleanTF{#1}{}{\@nameuse{ps@empty}}%%
+  \@nameuse{ps@empty}%%
   \clearpage%%
   \let\mainmatter\relax%%
   \let\backmatter\relax%%
@@ -245,18 +245,10 @@
 %%   Novelette does not use the 'fancyhdr' package for arbitrary header/footer design. Instead,
 %% a limited choice of pre-composed designs is offered. They are all you need for fiction books.
 \def\nvt@@versohead{%%
-  \def\tmptest{special}\ifx\nvt@headfont\tmptest%%
-    \nvt@headital\MakeLowercase{\nvt@versohead}%%
-  \else%%
-    \nvt@headital\nvt@versohead%%
-  \fi%%
+  \ifnum\nvt@headspecial=1\relax\MakeLowercase{\nvt@versohead}\else\nvt@versohead\fi%%
 }%%
 \def\nvt@@rectohead{%%
-  \def\tmptest{special}\ifx\nvt@headfont\tmptest%%
-    \nvt@headital\MakeLowercase{\nvt@rectohead}%%
-  \else%%
-    \nvt@headital\nvt@rectohead%%
-  \fi%%
+  \ifnum\nvt@headspecial=1\relax\MakeLowercase{\nvt@rectohead}\else\nvt@rectohead\fi%%
 }%%
 \def\nvt@definepagestyles{%%
   \def\ps@split{%% Header and footer, both centered.

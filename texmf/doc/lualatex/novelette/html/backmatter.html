@@ -9,11 +9,11 @@
 <div id="master">
 
 
-<h4 class="pagepath">Novelette Documentation<br/>
-<img src="images/home.svg" width="16" height="16" alt="home"/><!--
---><a href="home.html">Home</a><span class="downtree">&nbsp;</span><!--
---><a href="tutorial.html">Tutorial</a><span class="downtree">&nbsp;</span><!--
---><a href="document-body.html">Document Body</a><span class="downtree">&nbsp;</span></h4>
+<h4 class="pagepath h5">Novelette Documentation<br/>
+<img src="images/home.svg" width="16" height="16" alt="home"/>
+<a href="home.html">Home</a><span class="downtree">&nbsp;</span>
+<a href="tutorial.html">Tutorial</a><span class="downtree">&nbsp;</span>
+<a href="document-body.html">Document Body</a><span class="downtree">&nbsp;</span></h4>
 <h4 class="index"><img src="images/index.svg" height="16" width="16" alt=""/><!--
 --><a href="index.html">Index</a></h4>
 <h2 class="pagename">Back Matter</h2>
@@ -43,29 +43,31 @@ Best practice: Whether or not you have backmatter, try to end your story mid-pag
 <p>This command is used between the final component of mainmatter, and the first component
 of backmatter. Only use it if you actually have backmatter.</p>
 <p>At <code>\backmatter</code> there are some changes:</p>
-<ul>
-<li><p>The first component of backmatter starts on a recto page, facing a blank verso.</p>
-    <ul>
-    <li><p>If your story ends on a recto page: Novelette inserts the following blank verso,
-        and prints the start of backmatter on the following recto. This is best.</p></li>
-    <li><p>If your story ends on a verso page: Novelette begins backmatter with a placeholder
-        recto page (with decoration), followed by blank verso. The first component of
-        backmatter is on the following recto.</p>
-        <p>If you do not like the decorative recto, then <code>\disable{autodeco}</code>
-        in preamble, and create your own transition page, as the first recto in
-        backmatter. Follow it with <code>\blankpage</code> for the following verso.</p></li>
-    </ul></li>
-<li><p>Unstarred <code>\backmatter</code> does not print page headers anywhere in backmatter.
-    If you need page headers for extensive backmatter, use the starred <code>\backmatter*</code>
-    instead.</p>
-    <p>Caution: If you wish to use page headers in backmatter,
-    read <a href="pod-issues.html#header">this page</a> first!</p></li>
-<li><p>Page numbering does <i>not</i> change. Numbers continue as arabic, without reset.</p></li>
-<li><p>Block environments permit option <code>[size=small]</code> everywhere, not just in
-    display zones.</p></li>
-<li><p>The <code>\init</code> and <code>\dcap</code> commands are no longer available, because
-    they are inappropriate styles in backmatter.</p></li>
-</ul>
+<ul><li>
+  <p>The first component of backmatter starts on a recto page, facing a blank verso.</p>
+    <ul><li>
+      <p>If your story ends on a recto page: Novelette inserts the following blank verso,
+      and prints the start of backmatter on the following recto. This is best.</p>
+  </li><li>
+    <p>If your story ends on a verso page: Novelette begins backmatter with a placeholder
+    recto page (with decoration), followed by blank verso. The first component of
+    backmatter is on the following recto.</p>
+    <p>If you do not like the decorative recto, then <code>\disable{autodeco}</code>
+    in preamble, and create your own transition page, as the first recto in
+    backmatter. Follow it with <code>\blankpage</code> for the following verso.</p>
+  </li></ul>
+</li><li>
+  <p>After <code>\backmatter</code>, page headers do not print. But if you need page headers,
+  you may create them per-component. Be aware that print-on-demand does not like that.</p>
+</li><li>
+  <p>Page numbering does <i>not</i> change. Numbers continue as arabic, without reset.</p>
+</li><li>
+  <p>Block environments permit option <code>[size=small]</code> everywhere, not just in
+  display zones.</p>
+</li><li>
+  <p>The <code>\init</code> and <code>\dcap</code> commands are no longer available, because
+  they are inappropriate styles in backmatter.</p>
+</li></ul>
 
 
 <p><a id="endnote"></a>&nbsp;</p>
@@ -92,7 +94,7 @@ actually care about where the author found the facts.</p>
 </li><li>
   <p>The <code><i>excerpt</i></code> is a few words that help readers find the noted text,
   on that <code><i>bookpage</i></code>. It does not need to be a complete sentence.</p>
-  <p>Novelette will automatically add a colon after tour excerpt, and typeset it using
+  <p>Novelette will automatically add a colon after your excerpt, and typeset it using
   the medium font (darker than normal).</p>
 </li><li>
   <p>The <code><i>info</i></code> tells readers whatever you wish to tell them, concerning
@@ -109,11 +111,6 @@ as seen in several well-known popular nonfiction books. This format is very effe
 <img src="images/top.svg" width="16" height="16" alt=""/> TOP</a></h4>
 <p>Here is a quick guide, regarding what may (or must) be in mainmatter or backmatter:</p>
 <ul><li>
-  <p>There is a genre of fiction, where the story pretends to be nonfiction. In this case,
-  fictional end notes belong in mainmatter, but you should provide a visual page separator,
-  just like real backmatter. You may also follow it with real backmatter.</p>
-  <p>Nonfiction end notes always belong in backmatter.</p>
-</li><li>
   <p>An <i>Epilogue</i> is part of the story; it is a continuation of characters and events
   mentioned earlier, often after a delay. It belongs in mainmatter.</p>
 </li><li>
@@ -121,15 +118,16 @@ as seen in several well-known popular nonfiction books. This format is very effe
   <p>In fiction, some books are a "story within a story," where a fictional narrator
   writes an <i>Introduction</i> and <i>Conclusion</i>, wrapped around an inner story with
   different fictional narrator.</p>
-  <p>Either way, a <i>Conclusion</i> belongs in mainmatter, not backmatter.</p>
+  <p>Either way, a <i>Conclusion</i> belongs in mainmatter.</p>
+</li><li>
+  <p>There is a genre of fiction that pretends to be nonfiction, and has fictional end notes.
+  In this case, place the end notes first in backmatter, because they are actually
+  a continuation of the story.</p>
 </li><li>
   <p>An <i>Afterword</i> is commentary by the author to the reader. Even though the story's
   characters and events may be mentioned, they are seen from outside. This is very rare
   in fiction, but sometimes used in nonfiction (especially of a historical nature).
   An <i>Afterword</i> belongs in backmatter.</p>
-</li><li>
-  <p>If you write <i>About the Author</i>, put it in backmatter. Exception: If you are so famous
-  that people read your books because of your name, you may put it in frontmatter.</p>
 </li><li>
   <p><i>Acknowledgements</i> normally sit in backmatter.</p>
   <p>In rare instances, short <i>Acknowledgements</i> may appear in frontmatter, if they
@@ -143,14 +141,19 @@ as seen in several well-known popular nonfiction books. This format is very effe
   that the story includes exotic animal behavior that is real, not imaginary.</p>
   <p>But if the note tells how you wrote the book while recovering from a bad tattoo,
   then it goes in backmatter (or better, not at all).</p>
+</li><li>
+  <p>Nonfiction end notes belong in backmatter.</p>
+</li><li>
+  <p>If you write <i>About the Author</i>, put it last in backmatter. Exception: If you are
+  so famous that people read your books because of your name, you may put it in frontmatter.</p>
 </li></ul>
 
 
 
 <p>&nbsp;</p>
-<h4 class="section"><a href="home.html">Home</a><span class="uptree">&nbsp;</span><!--
---><a href="tutorial.html">Tutorial</a><span class="uptree">&nbsp;</span><!--
---><a href="document-body.html">Document Body</a><span class="uptree">&nbsp;</span></h4>
+<h4 class="section h5"><a href="home.html">Home</a><span class="uptree">&nbsp;</span>
+<a href="tutorial.html">Tutorial</a><span class="uptree">&nbsp;</span>
+<a href="document-body.html">Document Body</a><span class="uptree">&nbsp;</span></h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
 <p>&nbsp;</p>

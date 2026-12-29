@@ -28,7 +28,7 @@
 %% are specific to main text.
 %%   Within the display zone, scaled text may be off-grid. This is not a problem, because
 %% displays are decorative in nature.
-%%   The optional \maintext command closes the display zone, adds one or two blank lines, and
+%%   The \maintext command closes the display zone, adds one or two blank lines, and
 %% restores the text grid. Commands specific to display zones are disabled, and commands specific
 %% to main text are enabled.
 %%   Some special pages, such as the title page, are simply display zones without \maintext.
@@ -48,13 +48,13 @@
     \nvt@warn{No printable material may be placed outside of a component environment.}%%
     \directlua{nvt.addwarn('Cannot print anything outside component environment.')}%%
   \fi%%
-  \global\nvt@didcomponenttrue%%
   \suppressfloats[t]%%
-  \global\nvt@didsetheadertextvrfalse\directlua{nvt.didsetheadertextvr=false}%%
-  \gdef\nvt@versohead{\nvt@stdversohead}\gdef\nvt@rectohead{\nvt@stdrectohead}%%
   \begingroup%%
-  \nvt@indisplaytrue\directlua{nvt.indisplay=true}%%
-  \nvt@didmaintextfalse\setcounter{footnote}{0}%%
+  \global\nvt@didcomponenttrue%%
+  \global\nvt@didversoheadfalse\directlua{nvt.didversohead=false}%%
+  \gdef\nvt@versohead{\nvt@stdversohead}\gdef\nvt@rectohead{\nvt@stdrectohead}%%
+  \nvt@incomponenttrue\nvt@indisplaytrue\directlua{nvt.indisplay=true}%%
+  \setcounter{footnote}{0}%%
   \ifnvt@inmainmatter%%
     \@nameuse{ps@normal}%%
     \ifnvt@hasfooter\nvt@thispagestyle{plain}\else\nvt@thispagestyle{empty}\fi%%
@@ -168,25 +168,37 @@
 %% The \init or \dcap command may be used at the start of the first paragraph. Footnotes
 %% will have markers.
 %%   Warning if duplicate \maintext within a component.
-\ifx\nvt@clsvar\nvt@honking\nvt@allowinittrue\fi %% Developer test.
+\def\tmptest{honking}\ifx\developer\tmptest\nvt@allowinittrue\fi %% Developer test.
 \DeclareDocumentCommand\maintext{}{%%
-  \par%%
-  \global\nvt@didsetheadertextvrtrue\directlua{nvt.didsetheadertextvr=true}%%
-  \ifnvt@didmaintext%%
-    \nvt@warn{Duplicate \string\maintext\space in same component. Ignored.}%%
-    \directlua{nvt.addwarn('Duplicate \\maintext in same component.')}%%
-  \else%%
-    \ifnvt@instyle\def\tmpok{0}\else\def\tmpok{1}\fi%%
-    \ifnvt@inscene\def\tmpok{0}\fi%%
-    \ifnvt@infootnote\def\tmpok{0}\fi%%
-    \ifnvt@inblock\def\tmpok{0}\fi%%
-    \ifnvt@inheader\def\tmpok{0}\fi%%
-    \ifnvt@indisplay\else\def\tmpok{0}\fi%%
-    \ifnum\tmpok=1\relax%%
-      \setlength\parindent{\nvt@parindent}%%
-      \ifnvt@indisplay%%
-        \null\vspace*{-\nvt@bls}%%
-        \strut\par%% Always inserts at least one empty line.
+  \ifnvt@inpreamble%%
+    \nvt@fatal{Cannot use \string\maintext\space in Preamble.}%%
+  \fi%%
+  \ifnvt@inheader%%
+    \nvt@fatal{Cannot use \string\maintext\space in page headers.}%%
+  \fi%%
+  \ifnvt@incomponent%%
+    \ifnvt@indisplay%%
+      \def\tmpok{1}%%
+      \ifnvt@instyle%%
+        \nvt@err{Cannot use \string\maintext\space within \string\styleN\space (N=0-9).}%%
+        \directlua{nvt.adderr('Cannot use \\maintext within \\styleN (N=0-9).')}%%
+        \def\tmpok{0}%%
+      \fi%%
+      \ifnvt@infootnote%%
+        \nvt@err{Cannot use \string\maintext\space within footnotes.}%%
+        \directlua{nvt.adderr('Cannot use \\maintext within footnotes.')}%%
+        \def\tmpok{0}%%
+      \fi%%
+      \ifnvt@inblock%%
+        \nvt@err{Cannot use \string\maintext\space within block or toc environment.}%%
+        \directlua{nvt.adderr('Cannot use \\maintext within block or toc environment.')}%%
+        \def\tmpok{0}%%
+      \fi%%
+      \ifnum\tmpok=1\relax%%
+        \par\setlength\parindent{\nvt@parindent}%%
+        \global\nvt@didversoheadtrue\global\nvt@didrectoheadtrue%%
+        \directlua{nvt.didversohead=true; nvt.didrectohead=true}%%
+        \null\vspace*{-\nvt@bls}\strut\par%% Always inserts at least one empty line.
         \def\temptest{drop}\ifx\tmptps\tmptest\else\strut\par\fi%% And another, unless drop folio.
         \edef\tmpa{\fpeval{round(\pagetotal/\nvt@bls,4)}}%%
         \edef\tmpb{\fpeval{ceil(\tmpa - 1)- \tmpa +1}}%%
@@ -197,20 +209,22 @@
           \if@nobreak%%
             \@nobreakfalse\clubpenalty\@M%%
             \if@afterindent\else{\setbox\z@\lastbox}\fi%%
-            \ifx\nvt@clsvar\nvt@honking\else\global\nvt@allowinitfalse\fi%% Developer test.
+            \def\tmptest{honking}\ifx\developer\tmptest\else\global\nvt@allowinitfalse\fi%%
           \else%%
             \clubpenalty\@clubpenalty\everypar{}%%
           \fi%%
         }%%
       \fi%%
     \else%%
-      \nvt@err{\string\maintext\space appears in wrong location.^^J%%
-         \spii Must be within a component, but not within \string\styleN (N=1,2,3,4),^^J%%
-         \spii \string\footnote, page header, or block environment.}%%
-      \directlua{nvt.adderr('\\maintext in wrong location.')}%%
+      \nvt@warn{Duplicate \string\maintext\space in same component. Ignored.}%%
+      \directlua{nvt.addwarn('Duplicate \\maintext in same component.')}%%  
     \fi%%
+  \else%%
+    \nvt@err{Cannot use \string\maintext\space outside component. %%
+      Did you mean \string\mainmatter\space?}%%
+    \directlua{nvt.adderr('Cannot use \\maintext outside component. Did you mean \\mainmatter?')}%%
   \fi%%
-  \global\nvt@indisplayfalse\nvt@didmaintexttrue\directlua{nvt.indisplay=false}%%
+  \global\nvt@indisplayfalse\directlua{nvt.indisplay=false}%%
 }%%
 %%
 

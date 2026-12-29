@@ -299,37 +299,60 @@
 %% be silently ignored.
 %%   Most print-on-demand services insist that the title and author be the same, wherever they
 %% are printed. That includes page headers. For most popular fiction novels, this is not an issue.
-%% Normally, \setheadertextvr is a global setting that is not changed locally (other than empty).
-%%   That could be an issue if your book is a collection of short stories, because you cannot
-%% locally change headers to match story titles or authors. In this case, choose a book title
-%% that generically encompasses all of the stories, such as "Tales From Whereville" or
-%% "Twenty Escapes", and perhaps list official author as editor: "Joe Schmo, Ed.".
+%%   If your book is a collection of short stories, choose a book title that encompasses all of
+%% the stories, such as "Tales From Whereville" or "Twenty Escapes". If they are by various
+%% autors, perhaps list the official author (you) as editor: "Joe Schmo, Ed.".
 %%   Traditional publishing allows changing headers, because copies are made in a production run,
-%% and persons familiar with the book can inspect the results. P.O.D. does not do it that way.
-%% But if your P.O.D. service allows it, or if your book will be printed as production run,
-%% you may reset \setheadertextvr at each display zone, applied only to that component.
-\DeclareDocumentCommand\setheadertextvr{mm}{%% Parsed but ignored, when page layout has no header.
-  \directlua{nvt.setheadertextvr()} %% Does not inspect the text arguments.
+%% and persons familiar with the book can inspect the results. If your P.O.D. service allows it,
+%% or if your book will be printed as production run, you may reset \versohead and \rectohead
+%% at each display zone, applied only to that component.
+\DeclareDocumentCommand\versohead{m}{%% Parsed but ignored, when page layout has no header.
+  \directlua{nvt.versohead()} %% Checks command location, but does not inspect the text.
   \ifnum\tmpreturn=-99\relax%%
-    \nvt@warn{\string\setheadertextvr\space only allowed in Preamble and display zones. Ignored.}
-    \directlua{nvt.addwarn('\\setheadertextvr only allowed in Preamble and display zones.')}
+    \nvt@warn{\string\versohead\space only allowed in Preamble and display zones. Ignored.}
+    \directlua{nvt.addwarn('\\versohead only allowed in Preamble and display zones.')}
   \fi%%
   \ifnum\tmpreturn=-98\relax%%
-    \nvt@warn{Duplicate \string\setheadertextvr\space in Preamble or same display zone. Ignored.}
-    \directlua{nvt.addwarn('Duplicate \\setheadertextvr in Preamble or same display zone.')}
+    \nvt@warn{Duplicate \string\versohead\space in Preamble or same display zone. Ignored.}
+    \directlua{nvt.addwarn('Duplicate \\versohead in Preamble or same display zone.')}
   \fi%%
   \ifnum\tmpreturn=1\relax%% Defined in Preamble.
-    \gdef\nvt@stdversohead{#1}\gdef\nvt@stdrectohead{#2}%%
-    \gdef\nvt@versohead{#1}\gdef\nvt@rectohead{#2}%%
-    \global\nvt@didsetheadertextvrtrue%%
+\ifnum\nvt@headital=0\relax\def\textit##1{##1}\def\it##1{##1}\fi%%
+    \gdef\nvt@stdversohead{#1}\gdef\nvt@versohead{#1}%%
+    \global\nvt@didversoheadtrue%%
   \fi%%
   \ifnum\tmpreturn=2\relax%% Defined in display zone.
-    \gdef\nvt@versohead{#1}\gdef\nvt@rectohead{#2}%%
+    \gdef\nvt@versohead{#1}%%
   \fi%%
   \ifnum\tmpreturn=0\relax
-    \directlua{nvt.adderr('Bad \\setheadertextvr setting.')}%%
+    \directlua{nvt.adderr('Bad \\versohead setting.')}%%
   \fi
 }%%
+\let\versoheader\versohead
+%%
+\DeclareDocumentCommand\rectohead{m}{%% Parsed but ignored, when page layout has no header.
+  \directlua{nvt.rectohead()} %% Checks command location, but does not inspect the text.
+  \ifnum\tmpreturn=-99\relax%%
+    \nvt@warn{\string\rectohead\space only allowed in Preamble and display zones. Ignored.}
+    \directlua{nvt.addwarn('\\rectohead only allowed in Preamble and display zones.')}
+  \fi%%
+  \ifnum\tmpreturn=-98\relax%%
+    \nvt@warn{Duplicate \string\rectohead\space in Preamble or same display zone. Ignored.}
+    \directlua{nvt.addwarn('Duplicate \\rectohead in Preamble or same display zone.')}
+  \fi%%
+  \ifnum\tmpreturn=1\relax%% Defined in Preamble.
+\ifnum\nvt@headital=0\relax\def\textit##1{##1}\def\it##1{##1}\fi%%
+    \gdef\nvt@stdrectohead{#1}\gdef\nvt@rectohead{#1}
+    \global\nvt@didrectoheadtrue%%
+  \fi%%
+  \ifnum\tmpreturn=2\relax%% Defined in display zone.
+    \gdef\nvt@rectohead{#1}%%
+  \fi%%
+  \ifnum\tmpreturn=0\relax
+    \directlua{nvt.adderr('Bad \\rectohead setting.')}%%
+  \fi
+}%%
+\let\rectoheader\rectohead
 %%
 
 
@@ -380,6 +403,10 @@
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{Duplicate setting for \string\setheader. Duplicate ignored.}
     \directlua{nvt.addwarn('Duplicate \\setheader.')}
+  \fi
+  \ifnum\tmpreturn=-94\relax
+    \nvt@err{\string\setheader\space cannot follow \string\versohead\space or \string\rectohead.}
+    \directlua{nvt.adderr('\\setheader cannot follow \\versohead or \\rectohead.')}
   \fi
   \ifnum\tmpreturn=0\relax
     \nvt@err{Bad setting for \string\setheader.^^J%%

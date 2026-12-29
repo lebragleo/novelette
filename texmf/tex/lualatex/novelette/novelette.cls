@@ -93,6 +93,8 @@
 
 
 %% PRELIMINARIES:
+\ifdefined\developer\def\tmpdev{1}\else\def\tmpdev{0}\fi
+\ifnum\tmpdev=0\relax\def\developer{}\fi %% Nonempty for certain developer tests.
 \def\spii{\space\space}\def\spiv{\spii\spii}\def\spvi{\spiv\spii}
 \def\spix{\spiv\spiv\space}\def\spxi{\spix\spii}
 \def\nvt@where{In Preamble.} %% Re-defined later.
@@ -107,8 +109,7 @@
 }{}%%
 \def\nvt@expdet#1{\expandafter\detokenize\expandafter{#1}} %% Those characters become catcode 12.
 \edef\nvt@now{\nvt@expdet{\pdffeedback creationdate}} %% Date and time at compile. Format D:---
-\def\nvt@clsvar{} %% Becomes nonempty if [variant=value] class option (developer use).
-\def\nvt@honking{honking} %% Used with [variant=honking] for internal developer tests.
+\def\nvt@clsvar{} %% Becomes nonempty if [variant=value] class option.
 \ifdefined\directlua
   \directlua{%%
     nvt = nvt or { }
@@ -161,7 +162,8 @@
 \newif\ifnvt@metric %% Becomes true if trimsize W and H use metric units.
 \newif\ifnvt@moreglue %% Becomes true if \layout{glue=wide}.
 \newif\ifnvt@pdfx\nvt@pdfxtrue %% Default true, means PDF/X-1a:2001 with FOGRA39 Output Intent.
-\newif\ifnvt@didsetheadertextvr %% Becomes true when \setheadertextvr set.
+\newif\ifnvt@didversohead %% Becomes true when \versohead set.
+\newif\ifnvt@didrectohead %% Becomes true when \rectohead set.
 \newif\ifnvt@nohyphenate %% True when \lang is a no-hyphen choice. Default en, but ignores it.
 \newif\ifnvt@genericen\nvt@genericentrue %% Becomes false if valid \lang other than {en}.
 \newif\ifnvt@examine %% For \examine.
@@ -187,8 +189,7 @@
 \newif\ifnvt@indisplay %% Locally true at \begin{component}, until \maintext or \end{component}.
 \newif\ifnvt@compsingle %% If locally true, warns when component exceeds one page.
 \newif\ifnvt@hasfakefooter %% True when first page of component has fake footer for drop folio.
-\newif\ifnvt@didcomponent %% Becomes true upon first use of component environment.
-\newif\ifnvt@didmaintext %% True when \maintext appears, until next component.
+\newif\ifnvt@didcomponent %% Becomes true upon first use of component environment
 \newif\ifnvt@allowinit %% \init is ineffective, unless this is true.
 \newif\ifnvt@incomponent %% True within component environment.
 %% Tese fonts are always loaded:
@@ -330,8 +331,10 @@
     \def\pagecolor{\nvt@nocolorcmd{\string\pagecolor}}
     \def\definecolor{\nvt@nocolorcmd{\string\definecolor}}
   \fi
-  \ifnvt@didsetheadertextvr\def\tmpok{1}\else\def\tmpok{0}\fi
-  \ifnum\tmpok=0\relax\setheadertextvr{\thetitle}{\theauthor}\fi
+  \ifnvt@didversohead\def\tmpok{1}\else\def\tmpok{0}\fi
+  \ifnum\tmpok=0\relax\versohead{\thetitle}\fi
+  \ifnvt@didrectohead\def\tmpok{1}\else\def\tmpok{0}\fi
+  \ifnum\tmpok=0\relax\rectohead{\thetitle}\fi
   \def\input#1{} %% Disabled.
 }%%
 %%

@@ -1,0 +1,42 @@
+\documentclass{novelette}
+\title{Font Sampler}
+\author{Novelette}
+\mode{final}
+\endpdf{0}
+\setstyle0{font=main,scale=1.3,track=2,align=left}
+\setstyle1{font=special,scale=1.3,track=2,align=left}
+\setstyle2{font=semi,scale=1.3,track=2,align=left}
+\setstyle3{font=narrow,scale=1.3,track=2,align=left}
+\setstyle4{font=medium,scale=1.3,track=2,align=left}
+\setstyle5{font=dark,scale=1.3,track=2,align=left}
+\setstyle6{font=thick,scale=1.3,track=2,align=left}
+\setstyle7{font=heavy,scale=1.3,track=2,align=left}
+\begin{document}
+\mainmatter
+\begin{component}
+\blankline
+\style6{Novelette Font Sampler}
+\blankline\blankline
+This compares the various Novelette fonts. The main font is always NoveletteSerif12, used for
+ordinary text. \textit{It also has Italics}.\par
+Here are the various fonts, shown at scale=1.3 and track=2:\par
+\blankline
+\style0{Sample - Main Font}
+\style1{Sample - Special Font}
+\style2{Sample - Semi Font}
+\style3{Sample - Narrow Font}
+\style4{Sample - Medium Font}
+\style5{Sample - Dark Font}
+\style6{Sample - Thick Font}
+\style7{Sample - Heavy Font}
+
+\maintext
+\strut\par %% So that next text is indented.
+\vfill
+At the bottom of the page is a footnote, which automatically uses
+NoveletteSerif10.\footnote{Example footnote. \textit{Also has Italics}.}
+It has the same character set and features as the main font, but is designed for use at
+reduced font size.\par
+
+\end{component}
+\end{document}

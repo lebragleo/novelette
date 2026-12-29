@@ -43,9 +43,9 @@
 <p class="noindent code" style="margin-left:2rem">
 <a href="#documentclass">\documentclass[<i>option</i>]{novelette}</a><br/>
 <a href="#mode">\mode{<i>choice</i>}</a><br/>
-<a href="#metadatatsa">\title{<i>Book Title</i>}</a><br/>
-<a href="#metadatatsa">\subtitle{<i>Optional Subtitle</i>}</a><br/>
-<a href="#metadatatsa">\author{<i>Author Name</i>}</a><br/>
+<a href="#metadatatasa">\title{<i>Book Title</i>}</a><br/>
+<a href="#metadatatasa">\subtitle{<i>Optional Subtitle</i>}</a><br/>
+<a href="#metadatatasa">\author{<i>Author Name</i>}</a><br/>
 <a href="#metadatavc">\docdate{<i>yyyy/mm/dd</i>}</a><br/>
 <a href="#metadatavc">\version{<i>Version String</i>}</a><br/>
 <a href="#language">\lang{<i>language code</i>}</a><br/>
@@ -53,7 +53,8 @@
 <a href="#layout">\layout{lines=<i>L</i>,pagestyle=<i>P</i>,glue=<i>G</i>,cpl=<i>C</i>}</a></br>
 <a href="#styles">\setheader{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
    -->deco=<i>D</i>}</a><br/>
-<a href="#setheadertextvr">\setheadertextvr{<i>verso</i>}{<i>recto</i>}</a><br/>
+<a href="#vrhead">\versohead{<i>text</i>}</a><br/>
+<a href="#vrhead">\rectohead{<i>text</i>}</a><br/>
 % For <i>N</i> = 0 to 9 :<br/>
 <a href="#styles">\setstyle<i>N</i>{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
    -->align=<i>A</i>}</a><br/>
@@ -82,7 +83,8 @@ no class option is used.</p>
 <p>There is one class option:</p>
 <ul><li>
   <p><code>[variant=<i>value</i>]</code> is for use by developers. It sets an internal LaTeX
-     variable that can be used for code forks. If you are a developer, <a href="">look here</a>.
+     variable that can be used for code forks. If you are a developer,
+     <a href="developer-notes.html#classopt">look here</a>.
      If you are an ordinary user, this option might be useful if you are following instructions
      provided by a developer. Useless values will be quietly ignored.</p>
 </li></ul>
@@ -115,7 +117,7 @@ no class option is used.</p>
 </li></ul>
 
 
-<p><a id="metadatatsa"></a>&nbsp;</p>
+<p><a id="metadatatasa"></a>&nbsp;</p>
 <h4 class="section">Metadata: Title, Subtitle, Author.</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
@@ -300,9 +302,11 @@ no class option is used.</p>
 <p>The <code>\layout</code> setting determines whether or not there are page headers
 and/or footers. The <code>\setheader</code> command determines how they appear. This is
 a global setting with no local over-ride.</p>
+<p>You cannot write <code>\setheader</code> after <code>\versohead</code>
+or <code>\rectohead</code>.</p>
 <p><code>\setheader{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,deco=<i>D</i>}</code></p>
 <ul><li>
-  <p><i>F</i> is a <a href="">font code</a>, one of
+  <p><i>F</i> is a <a href="fonts.html#codes">font code</a>, one of
   <i>main special medium dark heavy</i>.
   Default <code>special</code>. Note that the <i>narrow</i> and <i>thin</i> fonts cannot be
   used in page headers, because they are too light.</p>
@@ -323,19 +327,20 @@ a global setting with no local over-ride.</p>
    <code>font=main</code>.</p>
 
 
-<p><a id="setheadertextvr"></a>&nbsp;</p>
+<p><a id="vrhead"></a>&nbsp;</p>
 <h4 class="section">Page Header Texts</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p>If your layout uses page headers, this command sets the text that appears in the
-   verso and recto page headers, wherever the headers print:</p>
-<div class="code"><code>\setheadertextvr{<i>verso text</i>}{<i>recto text</i>}</code></div>
+<p>If your layout uses page headers, these commands set the text that appears in the
+verso and recto page headers, wherever the headers print:</p>
+<div class="code"><code>\versohead{<i>verso text</i>}<br/>
+   \rectohead{<i>recto text</i>}</code></div>
 <ul><li>
-  <p>When set in Preamble, <code>\setheadertextvr</code> provides the global default. This is
-     recommended.</p>
+  <p>When set in Preamble, <code>\versoheadhead</code> and <code>\rectohead</code> provide
+   the global default. This is recommended.</p>
 </li><li>
   <p>When set in a component display zone (just after <code>\begin{component}</code>)
-     The <code>\setheadertextvr</code> only applies within that component.</p>
+     the settings only apply within that component.</p>
   <p>Print-on-demand strongly discourages (or prohibits) page headers that vary from
      place to place within the book. This is because the book interior is printed
      per&#8209;copy, by machines and workers who have not seen your book before, and do not know
@@ -355,18 +360,21 @@ a global setting with no local over-ride.</p>
      All fonts recognize the same diacritical codes, but only the main font has Italics and
      oldstyle numerals, and only the non-Italic main font has small caps.</p>
 </li><li>
-  <p>The texts are limited to the same characters set used by metadata. If you use any
-     of <code>@ # &amp;</code> they must be escaped by backslash:
+  <p>If the texts contain any of <code>@ # &amp;</code> they must be escaped by backslash:
      <code>\@ \# \&amp;</code>.</p>
 </li></ul>
+<p class="noindent">If you use <code>\setheader</code>. it cannot follow <code>\versohead</code>
+or <code>\rectohead</code>.</p>
+<p>Local changes to the header texts are discouraged. But if you must have them,
+see <a href="components.html#vrhead">components</a>.</p>
 
 
 <p><a id="styles"></a>&nbsp;</p>
-<h4 class="section">Default \style<i>N</i> Styles (<i>N</i>=0-9)</h4>
+<h4 class="section">\setstyle<i>N</i> (<i>N</i>=0-9)</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p>The <a href=""><code>\style<i>N</i></code></a> commands (<i>N</i>=0-9) print text
-   with your choice of font, size, tracking, and alignment. They may only be used in
+<p>The <a href="display-zone.html#style"><code>\style<i>N</i></code></a> commands (<i>N</i>=0-9)
+   print text with your choice of font, size, tracking, and alignment. They may only be used in
    <a href="components.html#display">display zones</a>.</p>
 <p>In Preamble, you may set the global values for each style:</p>
 <div class="code"><code>\setstyle<i>N</i>{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
@@ -374,7 +382,7 @@ a global setting with no local over-ride.</p>
 <ul><li>
   <p><code><i>N</i></code> is an integer 0-9.</p>
 </li><li>
-  <p><code><i>F</i></code> is a <a href="">font code</a>, one of
+  <p><code><i>F</i></code> is a <a href="fonts.html#codes">font code</a>, one of
   <i>main special medium narrow thin dark heavy</i>.
   Default <code>main</code>.</p>
 </li><li>
@@ -387,19 +395,20 @@ a global setting with no local over-ride.</p>
   <p><code><i>A</i></code> is one of <code>center left right</code>.
      Default <code>center</code>.</p>
 </li></ul>
-<p class="noindent">The <code>\style<i>M</i></code> commands cannot locally over&#8209;ride
-their global settings, so plan ahead, and choose them careully.</p>
+<p class="noindent">The <code>\style<i>N</i></code> commands cannot locally over&#8209;ride
+their global settings, so plan ahead, and choose them carefully.</p>
 
 
 <p><a id="setscene"></a>&nbsp;</p>
-<h4 class="section">Default \scene Style</h4>
+<h4 class="section">\setscene</h4>
 <h4 class="link"><a href="#top">
 <img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
-<p>In Preamble, this sets the global default style for the <code>\scene</code> command:</p>
+<p>In Preamble, this sets the global style for the
+<a href="maintext.html#scene"><code>\scene</code></a> command:</p>
 <div class="code"><code>\setscene{font=<i>F</i>,scale=<i>S</i>,track=<i>T</i>,<!--
    -->align=<i>A</i>}</code>.</div>
 <ul><li>
-  <p><code><i>F</i></code> is a <a href="">font code</a>, one of
+  <p><code><i>F</i></code> is a <a href="fonts.html#codes">font code</a>, one of
      <i>main special medium narrow thin dark heavy</i>.
      Default <code>special</code>.</p>
   <p>Font <code>special</code> is the main font, with features that (in the developer's opinion)
@@ -408,8 +417,7 @@ their global settings, so plan ahead, and choose them careully.</p>
   <p>If your story needs prominent scene names (typical of nonfiction, and sometimes fiction),
      then choose a different font, or use images.</p>
 </li><li>
-  <p><code><i>S</i></code> is a decimal number 1-1.3. Default <code>1.1</code>. Note that
-  the <i>narrow</i> and <i>thin</i> fonts require scale 1.3 here.</p>
+  <p><code><i>S</i></code> is a decimal number 1-1.3. Default <code>1.1</code>.</p>
 </li><li>
   <p><code><i>T</i></code> is an integer 0-9. Tracking, tight-loose.
      Default <code>2</code>.</p>
@@ -417,8 +425,8 @@ their global settings, so plan ahead, and choose them careully.</p>
   <p><code><i>A</i></code> is one of <code>center left right</code>.
      Default <code>left</code>.</p>
 </li></ul>
-<p class="noindent">Although the <code>\scene</code> command allows local over&#8209;ride
-of the global setting, it is better to plan ahead, and use one style that works everywhere.</p>
+<p class="noindent">The <code>\scene</code> commands cannot locally over&#8209;ride
+the global setting, so plan ahead, and choose it carefully.</p>
 
 
 <p><a id="setfootnote"></a>&nbsp;</p>

@@ -92,8 +92,9 @@ nvt.oi = 'fogra'
 -- For \examine typo flaws:
 nvt.doexamine = false
 nvt.examinemsg = 0
--- For \setheadertextvr:
-nvt.didsetheadertextvr = false
+-- For \versohead and \rectohead:
+nvt.didversohead = false
+nvt.didrectohead = false
 -- Miscellaneous settings:
 nvt.endpdf = 2 -- Becomes \endpdf setting.
 nvt.nopageflip = false -- May be set true in draft mode.
@@ -132,7 +133,7 @@ for i = 0, 9 do
   nvt.styleright[i] = '\\hfill'
   nvt.styletrack[i] = '2'
   nvt.stylefont[i] = 'main'
-  nvt.styleital[i] = true
+  nvt.styleital[i] = 0
   nvt.stylescale[i] = 1
 end
 nvt.stylescale[1]=2 ; nvt.stylescale[2]=1.4 ; nvt.stylescale[3]=1.2 ; nvt.stylescale[4]=1.1
@@ -451,24 +452,44 @@ nvt.lang = function (s)
 end
 --|
 
--- Check location of \setheadertextvr, but do not parse the texts:
-nvt.setheadertextvr = function ()
+-- Check location of \versohead and \rectohead, but do not parse the texts:
+nvt.versohead = function ()
   if nvt.inpreamble == false and nvt.indisplay == false then
     tex.sprint('\\def\\tmpreturn{-99}')
   elseif nvt.inpreamble == true then
-    if nvt.didsetheadertextvr == true then
+    if nvt.didversohead == true then
       tex.sprint('\\def\\tmpreturn{-98}')
     else
       tex.sprint('\\def\\tmpreturn{1}')
     end
-    nvt.didsetheadertextvr = true
+    nvt.didversohead = true
   elseif nvt.indisplay == true then
-    if nvt.didsetheadertextvr == true then
+    if nvt.didversohead == true then
       tex.sprint('\\def\\tmpreturn{-98}')
     else
       tex.sprint('\\def\\tmpreturn{2}')
     end
-    nvt.didsetheadertextvr = true
+    nvt.didversohead = true
+  end
+end
+--
+nvt.rectohead = function ()
+  if nvt.inpreamble == false and nvt.indisplay == false then
+    tex.sprint('\\def\\tmpreturn{-99}')
+  elseif nvt.inpreamble == true then
+    if nvt.didrectohead == true then
+      tex.sprint('\\def\\tmpreturn{-98}')
+    else
+      tex.sprint('\\def\\tmpreturn{1}')
+    end
+    nvt.didrectohead = true
+  elseif nvt.indisplay == true then
+    if nvt.didrectohead == true then
+      tex.sprint('\\def\\tmpreturn{-98}')
+    else
+      tex.sprint('\\def\\tmpreturn{2}')
+    end
+    nvt.didrectohead = true
   end
 end
 --|
@@ -562,6 +583,8 @@ nvt.setheader = function (s)
     tex.sprint('\\def\\tmpreturn{-99}') ; nvt.good = false
   elseif nvt.didsetheader == true then
     tex.sprint('\\def\\tmpreturn{-98}') ; nvt.good = false
+  elseif nvt.didversohead == true or nvt.didrectohead == true then
+    tex.sprint('\\def\\tmpreturn{-94}') ; nvt.good = false
   else
     s = s .. ',' ; s = string.gsub(s, ' ', '') ; s = string.gsub(s, '"', '')
     local n, a, t, x, sk, f, ffl ; local fl = 'special' ; local xx = 0.93 ; local tt = 2
@@ -601,15 +624,20 @@ nvt.setheader = function (s)
         s = string.gsub(s, 'font=' .. f, '')
         tex.sprint('\\gdef\\nvt@headfeat{}')
         tex.sprint('\\gdef\\nvt@pnfeat{\\nvt@aff{RawFeature={+cv10}}}')
-        if fl == 'main' then
-          tex.sprint('\\gdef\\nvt@headital{}')
-        else
-          tex.sprint('\\gdef\\nvt@headital{\\def\\textit##1{##1}\\def\\it##1{##1}}')
-        end
       end
     end
     tex.sprint('\\global\\nvt@use' .. fl .. 'true')
-    tex.sprint('\\gdef\\nvt@headfont{' .. fl .. '}')
+    tex.sprint('\\gdef\\nvt@headfont{\\nvt@' .. fl .. '}')
+    if fl == 'main' then
+      tex.sprint('\\gdef\\nvt@headital{1}')
+      tex.sprint('\\gdef\\nvt@headspecial{0}')
+    elseif fl == 'special' then
+      tex.sprint('\\gdef\\nvt@headital{0}')
+      tex.sprint('\\gdef\\nvt@headspecial{1}')
+    else
+      tex.sprint('\\gdef\\nvt@headital{0}')
+      tex.sprint('\\gdef\\nvt@headspecial{0}')
+    end
     if string.find(s, 'scale=') then
       x, n = string.gsub(s, '.*scale=', '') ; x = string.gsub(x, ',.*', '')
       if n == 1 and x ~= '' then
@@ -688,7 +716,11 @@ nvt.setstyle = function (N, s) -- style number, setting
         s = string.gsub(s, 'font=' .. f, '')
         nvt.stylefont[NN] = fl
         tex.sprint('\\begingroup\\makeatletter\\global\\nvt@use' .. fl .. 'true\\endgroup')
-        if fl == 'main' then nvt.styleital[NN] = true else nvt.styleital[NN] = false end
+        if fl == 'main' then
+          nvt.styleital[NN] = 1
+        else
+          nvt.styleital[NN] = 0
+        end
       end
     end
     if NN then
@@ -724,9 +756,9 @@ nvt.setscene = function (s)
     tex.sprint('\\global\\nvt@use' .. fl .. 'true')
     tex.sprint('\\gdef\\nvt@scenefont{\\nvt@' .. fl .. '}')
     if fl == 'main' then
-      tex.sprint('\\gdef\\nvt@sceneital{}')
+      tex.sprint('\\gdef\\nvt@sceneital{1}')
     else
-      tex.sprint('\\gdef\\nvt@sceneital{\\def\\textit##1{##1}\\def\\it##1{##1}}')
+      tex.sprint('\\gdef\\nvt@sceneital{0}')
     end
     if string.find(s, 'scale=') then
       x = string.gsub(s, '.*scale=', '') ; x = string.gsub(x, ',.*', '')
@@ -931,7 +963,7 @@ function nvt.component (s,p) -- option,bookpage
     then tex.sprint('\\def\\tmprps{' .. r .. '}') ; s = string.gsub(s, 'rest=' .. r, '')
     end
   end
-  nvt.didsetheadertextvr = false -- For local changes.
+  nvt.didversohead = false ; nvt.didrectohead = false -- For local changes.
   s = string.gsub(s, ',', '')
   if s == '' then
     tex.sprint('\\def\\tmpreturn{1}')
@@ -1471,8 +1503,7 @@ end
 nvt.imagepath = function (s)
   local n ; local r = 1
   s = string.gsub(s, ' ', '') ----- utf8
-  if s == 'novelette-devtest.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
-  elseif s == 'novelette-osg.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
+  if s == 'novelette-osg.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
   elseif s == 'novelette-osm.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
   elseif s == 'novelette-scn.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2
   elseif s == 'novelette-scw.png' then tex.sprint('\\def\\tmplabel{' .. s .. '}') ; r = 2

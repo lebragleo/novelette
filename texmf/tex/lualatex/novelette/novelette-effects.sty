@@ -22,9 +22,18 @@
 %% Values 1-9 print increasing amounts of words in the paragraph. Note that the paragraph
 %% does not occupy any particular number of lines.
 \DeclareDocumentCommand\yada{m}{%% Default m=0.
-  \ifnvt@infootnote\def\tmpok{0}\else\def\tmpok{1}\fi%%
-  \ifnvt@inheader\def\tmpok{0}\fi%%
-  \ifnum\tmpok=1\relax%%
+  \begingroup%%
+  \ifnvt@inpreamble%%
+    \nvt@fatal{\string\yada\space not allowed in Preamble.}%%
+  \fi%%
+  \ifnvt@inheader%%
+    \nvt@fatal{\string\yada\space not allowed in page headers.}%%
+  \fi%%
+  \ifnvt@infootnote
+    \nvt@err{\string\yada\space not allowed in footnotes.}%%
+    \directlua{nvt.adderr('\\yada not allowed in footnotes.')}%
+    {\char"FFFD}\def\tmpok{0}%%
+  \else%%
     \def\nvt@yada{\directlua{nvt.dummytext('\luaescapestring{#1}')}}%%
     \ifnum\tmpreturn=1\relax%%
       \nvt@yada%%
@@ -33,20 +42,22 @@
         \spii Argument n is integer 0-9. Empty=0.^^J%%
         \spii Or, you attempted to use \string\yada\space in preview or final mode.}%%
       \directlua{nvt.adderr('Bad \\yada{n}, or attempted use in preview or final mode.')}%%
-      \par{\char"FFFD}(no yada){\char"FFFD}\par%%
+      \par{\char"FFFD} No \textbackslash yada.\par%%
     \fi%%
-  \else%%
-    \nvt@err{Attempted \string\yada{n} in disallowed location.}%%
-    \directlua{nvt.adderr('Attempted \\yada{n} in disallowed location.')}%%
   \fi%%
   \global\nvt@didyadatrue%%
+  \endgroup%%
 }%%
 %%
 
 
 %% BLANK PAGE: Never inserted automatically. For your own use, but only if necessary.
 \DeclareDocumentCommand\blankpage{}{%%
-  \clearpage\nvt@thispagestyle{empty}\null\clearpage\stepcounter{nvt@expectpage}%%
+  \ifnvt@inpreamble%%
+    \nvt@fatal{Cannot use \string\blankpage\space in Preamble.}%%
+  \else%%
+    \clearpage\nvt@thispagestyle{empty}\null\clearpage\stepcounter{nvt@expectpage}%%
+  \fi%%
 }%%
 %%
 
@@ -65,7 +76,12 @@
 %%   The simplest scene break is a blank line, although this may be used for other purposes.
 %% May repeat for more lines. The first line of text, following a \blankline, is not indented.
 %%   Also use \blankline in a display zone, to change where the first line of \maintext prints.
-\DeclareDocumentCommand\blankline{}{\par\null\@afterindentfalse\@afterheading}%%
+\DeclareDocumentCommand\blankline{s}{%%
+  \ifnvt@inpreamble%%
+    \nvt@fatal{Cannot use \string\blankline\space in Preamble.}%%
+  \fi%%
+  \IfBooleanTF{#1}{\par\null}{\par\null\@afterindentfalse\@afterheading}%%
+}%%
 %%
 
 
@@ -75,6 +91,9 @@
 %% where the blank line might not be noticed. It consists of three widely-spaced low asterisks.
 %% The following line is not indented.
 \DeclareDocumentCommand\dinkus{}{%%
+  \ifnvt@inpreamble%%
+    \nvt@fatal{Cannot use \string\dinkus\space in Preamble.}%%
+  \fi%%
   \par\begingroup\setlength\parindent{0pt}%%
   \nvt@center%%
   \strut\upshape{\char"204E}\hspace{2em}{\char"204E}\hspace{2em}{\char"204E}\par%%
@@ -102,28 +121,47 @@
 %% key text will also be the first line of the block text (for an epigraph), or some average-width
 %% line (for a poem). But this is not required; the key text is not necessarily in the block.
 \def\nvt@keyerr{%%
-  \nvt@err{Bad \string\key. Only one line: no wrap or \noexpand\\ or \string\par.}%%
+  \nvt@err{Bad \string\key\space content. Only one line: no wrap or \noexpand\\ or \string\par.}%%
   \global\nvt@goodkeyfalse%%
-  \directlua{nvt.adderr('Bad \\key content.')}%%
+  \directlua{nvt.adderr('Bad \\key content. Does not fit on single line.')}%%
 }%%
 \def\nvt@keytext{} %% Default empty.
 \DeclareDocumentCommand\key{+m}{%% +m converted to m within definition.
-  \ifnvt@instyle\def\tmpok{0}\else\def\tmpok{1}\fi%%
-  \ifnvt@inscene\def\tmpok{0}\fi%%
-  \ifnvt@inblock\def\tmpok{0}\fi%%
-  \ifnvt@infootnote\def\tmpok{0}\fi%%
-  \ifnvt@inheader\def\tmpok{0}\fi%%
+  \begingroup\def\tmpok{1}%%
+  \ifnvt@inpreamble%%
+    \nvt@fatal{Cannot set \string\key\space in Preamble.}%%
+  \fi%%
+  \ifnvt@inheader%%
+    \nvt@fatal{Cannot set \string\key\space in Preamble.}%%
+  \fi%%
+  \ifnvt@instyle%%
+    \nvt@err{Cannot set \string\key\space in \string\styleN\space (N=0-9).}%%
+    \directlua{nvt.adderr('Cannot set \\key in \\styleN (N=0-9).')}%%
+    \def\tmpok{0}%%
+  \fi%%
+  \ifnvt@inscene%%
+    \nvt@err{Cannot set \string\key\space in \string\scene.}%%
+    \directlua{nvt.adderr('Cannot set \\key in \\scene.')}%%
+    \def\tmpok{0}%%
+  \fi%%
+  \ifnvt@inblock%%
+    \nvt@err{Cannot set \string\key\space in block or toc environments.}%%
+    \directlua{nvt.adderr('Cannot set \\key in block or toc environments.')}%%
+    \def\tmpok{0}%%
+  \fi%%
+  \ifnvt@infootnote%%
+    \nvt@err{Cannot set \string\key\space in footnotes.}%%
+    \directlua{nvt.adderr('Cannot set \\key in footnotes.')}%%
+    \def\tmpok{0}%%
+  \fi%%
   \ifnum\tmpok=1\relax%%
-    \begingroup\setlength\parindent{0pt}\def\indent{\strut\hspace{\nvt@parindent}}%%
+    \setlength\parindent{0pt}\def\indent{\strut\hspace{\nvt@parindent}}%%
     \def\par{\nvt@keyerr}\def\\{\nvt@keyerr}\def\linebreak{\nvt@keyerr}%%
     \gdef\nvt@keytext{#1}\global\nvt@goodkeytrue%%
-    \endgroup%%
   \else%%
-    \nvt@err{Cannot set \string\key\space there. The setting cannot be within a block,^^J%%
-      \spii footnote, page header, or any type of styling command.}%%
     \global\nvt@goodkeyfalse%%
-    \directlua{nvt.adderr('\\key in wrong location.')}%%
   \fi%%
+  \endgroup%%
 }%%
 %%
 
@@ -546,6 +584,8 @@
     \def\tmpstrut{\rule[-\tmpd]{0pt}{\tmph}}%%
     \edef\tmpsp{\fpeval{(\tmpscale*\tmpspace + .02*\tmptrack)*\nvt@em}pt}%%
     \def\tmpfeat{\nvt@aff{Scale=\tmpscale,LetterSpace=\tmptrack}}%%
+%%%%% get italics
+%%    \ifnum\nvt@styleital=0\relax\def\textit##1{##1}\def\it##1{##1}\fi%%
     \def\par{\nvt@noparthere}\def\\{\nvt@noparthere}\def\linebreak{\nvt@noparthere}%%
     \sbox0{{\tmpfont\tmpfeat\spaceskip=\tmpsp{\char"200D}{#2}{\char"200D}}}%%
     \edef\tmpboxwd{\fpeval{\wd0 > \textwidth}}%%
@@ -611,7 +651,8 @@
   \ifnum\tmpreturn=1\relax%%
     \nvt@par\vspace*{-\nvt@bls}\strut\nvt@par\vspace{\nvt@bls}%%
     \edef\tmpscale{\nvt@scenescale}%% Read by inline \image.
-    \nvt@scenefont\nvt@sceneital%%
+    \nvt@scenefont%%
+    \ifnum\nvt@sceneital=0\relax\def\textit##1{##1}\def\it##1{##1}\fi%%
     \sbox0{\nvt@aff{Scale=\nvt@scenescale,LetterSpace=\nvt@scenetrack}%%
       {\char"200D}{#1}{\char"200D}}%%
     \edef\tmpwide{\fpeval{\wd0 > 3.5in}}%%
@@ -625,18 +666,6 @@
   \endgroup\nopagebreak\blankline%%
 }%%
 %%
-
-
-%% Attribution : User 'wipet'
-\def\firstcharacter#1{\expandafter\firstcharacterA#1{}\end}
-\def\firstcharacterA#1#2\end{#1}
-%%\firstcharacter{école} % returns é
-%%\def\example{Lorem ipsum}
-%%\firstcharacter{\example} % returns L
-%%\firstcharacter{This is a string} % returns T
-%%\firstcharacter{\S} % returns section symbol
-%%\firstcharacter{} % returns nothing
-
 
 
 %% INITIAL LETTER(S): \init{character}[text in small caps] also starred \init*
@@ -677,7 +706,7 @@
     \directlua{nvt.addwarn('\\init in disallowed location.')}%%
   \fi%%
   \endgroup%%
-  \ifx\nvt@clsvar\nvt@honking\else\global\nvt@allowinitfalse\fi%% Developer test.
+  \def\tmptest{honking}\ifx\developer\temptest\else\global\nvt@allowinitfalse\fi%% Developer test.
 }%%
 %%
 

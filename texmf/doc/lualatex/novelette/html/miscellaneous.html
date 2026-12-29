@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<link rel="stylesheet" type="text/css" href="novelette.css">
+<title>Novelette Documentation - Miscellaneous</title>
+</head>
+<body>
+<div id="master">
+
+
+<h4 class="pagepath">Novelette Documentation<br/>
+<img src="images/home.svg" width="16" height="16" alt="home"/><!--
+--><a href="home.html">Home</a><span class="downtree">&nbsp;</span><!--
+--><a href="tutorial.html">Tutorial</a><span class="downtree">&nbsp;</span></h4><!--
+--><h4 class="index"><img src="images/index.svg" height="16" width="16" alt=""/><!--
+--><a href="index.html">Index</a></h4>
+<h2 class="pagename">Miscellaneous Commands</h2>
+
+
+<div id="navbar">
+<a href="#top">Overview</a> &nbsp;
+</div>
+
+
+<h4>Overview</h4>
+<p>This page describes various commands that are not specific to a particular location
+in your document. Some of them are standard LaTeX, possibly tweaked by Novelette. Others
+are specific to Novelette.</p>
+
+
+<p><a id="yada"></a>&nbsp;</p>
+<h4 class="section">\yada{n} (Pseudo Lorem Ipsum)</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Novelette does not use the <code>lipsum</code> package for generating Lorem Ipsum text.
+Instead, the custom <code>\yada{n}</code> will do it, where <code>n</code> is an integer
+from 0 to 9.</p>
+<p>Default n=0 (or empty braces) produces just a few words, which will always fit one one line.
+Larger n produces more text, up to a few paragraphs. But there is no particular amount of space
+that any given n>0 will occupy.</p>
+<p>Each time you use <code>\yada{n}</code>, you get different text. It will also be diffferent
+each time you compile.</p>
+<p>The text resembles the writings of Vercingetorix, at the time he had not yet mastered Latin.
+Or, maybe not.</p>
+
+
+<p><a id="italics"></a>&nbsp;</p>
+<h4 class="section">Italics</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Only the main font has Italics. If you request Italics with any other font, your request
+will be silently ignored.</p>
+<ul><li>
+  <p>For ordinary inline Italics, <i>like this</i>, use <code>\textit{<i>text</i>}</code>.
+  You may also use <code>\it{<i>text</i>}</code> (they are the same).</p>
+  <p>Inline Italics must begin and end in the same paragraph. It you need Italics to span
+  paragraphs, then either uses multiple inline commands, or the next method.</p>
+</li><li>
+  <p>For multi-paragraph Italics (all text in all paragraphs), write <code>\itshape</code>
+  to begin, and <code>\upshape</code> to end. This is suitable for such things as poetry.</p>
+  <p>You may only use this method within a block environment. If you forget to write
+  <code>\upshape</code> at the end, Novelette will automatically do it when the block ends.</p>
+</li></ul>
+
+
+<p><a id="case"></a>&nbsp;</p>
+<h4 class="section">Case-Sensitive Forms</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>When a hyphen, dash, or colon is between uppercase letters or lining numerals, Novelette
+will automaticlly raise it slightly.</p>
+<p>If you do not like the position, you may manually over-ride it.
+Commands <code>\case{<i>character</i>}</code> or <code>\up{<i>character</i>}</code>
+force the raised form. Commands <code>\down{<i>character</i>}</code> or
+<code>\dn{<i>character</i>}</code> force the unraised form.</p>
+<p>Spanish inverted exclamation and question will normally descend below the baseline.
+If you prefer these characters to sit on the baseline, use <code>\up</code>.</p>
+
+
+<p><a id="todo"></a>&nbsp;</p>
+<h4 class="section">\todo</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Sometimes, you need to write something, but do not yet know what to write.
+This can be as short as an unknown page number in Table of Contents, or as long
+as an extensive passage in main text.</p>
+<p>Use <code>{\todo}</code> to insert a placeholder symbol there. It is easy to see.
+When the compiler finishes, it will not allow preview or final mode if there were
+any <code>\todo</code> in the document.</p>
+
+
+<p><a id="char"></a>&nbsp;</p>
+<h4 class="section">Select character by code: \char</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Instead of pasting a Unicode character from a character map, you can select it
+by its Unicode number. There are two forms:</p>
+<ul><li>
+  <p><code>{\char"<i>HHHH</i>}</code> selects by its four-hex code, where H is 0123456789ABCDEFF.
+  Uppercase letters. Only for the basic multilingual plane.</p>
+</li><li>
+  <p><code>{\char<i>N</i>}</code> selects by decimal value, where N is 32-65535.</p>
+</li></ul>
+<p class="noindent">Regardless of code, you cannot select any character that is not in the
+Novelette fonts. Since the fonts have a limited character set, <code>\char</code>
+is not very useful.</p> 
+
+
+<p><a id="onumlnum"></a>&nbsp;</p>
+<h4 class="section">Oldstyle and Lining Numerals</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Only the main font allows a choice of oldstyle or lining numerals. All other fonts
+use lining numerals. If you request oldstyle for a font that does not have them,
+your request will be silently ignored.</p>
+<p><code>\onum{<i>characters</i>}</code> prints oldstyle numerals.</code></p>
+<p><code>\lnum{<i>characters</i>}</code> prints lining numerals. This is the default, so you
+should not need <code>\lnum</code> unless you need to over-ride <code>\onum</code> in situations
+where <code>\onum</code> is automatically applied.</p>
+<p>These commands cannot span paragraphs. You must begin and end the command within a single
+paragraph.</p>
+<p>Also see <code>\smcp</code> and <code>\SMCP</code> for changing non-numeral style.</p>
+
+
+<p><a id="smcp"></a>&nbsp;</p>
+<h4 class="section">Small Caps</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Only the main font has small caps. For any other fonts, your request for small caps
+will be silently ignored.</p>
+<p><code>\smcp{<i>text</i>}</code> prints lowercase letters as small caps.</p>
+<p><code>\SMCP{<i>text</i>}</code> prints both uppercase and lowercase letters as small caps.
+some symbols (such as @) will also be reduced.</p>
+<p>You cannot print only uppercase as small caps, while leaving lowercase alone. It looks bad.</p>
+<p>These commands cannot span paragraphs. You must begin and end them within
+a single paragraph.</p>
+
+
+<p><a id="real"></a>&nbsp;</p>
+<h4 class="section">\real{text}</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>There are a variety of automatic substitutions and ligatures. For example,
+<code>&apos;</code> is converted to right curly single quote, <code><<</code>
+is converted to left guillemet, and <code>~</code> becomes a nonbreaking narrow space.</p>
+<p><code>\real{<i>text}</code> removes those ligatures and substitutions from its text,
+so that actual characters print. This is not the same as verbatim, because anything else
+is obeyed.</p>
+<p>Novelette disallows character <code>&quote;</code> as text. If you need to print it,
+use <code>\real{&quot;}</code}.</p>
+
+
+<p><a id="line"></a>&nbsp;</p>
+<h4 class="section">Horizontal Line: \line{argument}</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Novelette re-defines the standard LaTeX <code>\line</code> command.
+This prouces a horizontal line, between paragraphs:</p>
+<p class="code"><code>\line{align=<i>A</i>,width=<i>W</i>,height=<i>H</i>}</code></p>
+<p>A is one of <i>left right center</i>. Default center.</p>
+<p>W is a decimal number 0<=W<=1 (no units). This is the width of the line, as a portion of
+available width. Within a bokc, the available width is the width of the block; otherwise,
+it is the textwidth. Default W=0.2 is 20% of the available width.</p>
+<p>H is a decimal number 1<=H<=9. Default 1, prints line 0.76pt thick. Maximum 9 is 6pt.</p>
+<p>Regardless of H, the line is padded to occupy one normal baselineskip.</p>
+
+
+<p><a id="blankline"></a>&nbsp;</p>
+<h4 class="section">\blankline and \blankline*</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Command <code>\blankline</code> creates a blank line between paragraphs.</p>
+<p>When the command is unstarred, the following paragraph is not indented. This is one of several
+methods for a scene break.</p>
+<p>When the command is starred, the following paragraph will be indented (unless text is within
+an area that set zero indent). You will probably never need to use the starred command.</p>
+<p>Normally, a display zone will use several <code>\blankline</code> for vertical spacing
+of its content, and for separating that content from <code>\maintext</code> on the
+same page.</p>
+
+
+
+<p><a id="blankpage"></a>&nbsp;</p>
+<h4 class="section">\blankpage</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>Command <code>\blankpage</code> inserts a blank page, without header or footer.</p>
+<p>Normally you will never need to do that, since Novelette automatically inserts blank pages
+where they are needed, at frontmatter/mainmatter and mainmatter/backmatter
+transitions, and at the end of the PDF.</p>
+
+
+<p><a id="pdfx"></a>&nbsp;</p>
+<h4 class="section">PDF/X-1a:2001 Format: \pdfx{<i>choice</i>}</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+
+
+<p><a id="endpdf"></a>&nbsp;</p>
+<h4 class="section">Total PDFpage Count</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+
+
+<p><a id="enable"></a>&nbsp;</p>
+<h4 class="section">\enable{<i>comma,separated,choices</i>}</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+
+
+<p><a id="disable"></a>&nbsp;</p>
+<h4 class="section">\disable{<i>comma,separated,choices</i>}</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+
+
+<p><a id="examine"></a>&nbsp;</p>
+<h4 class="section">\examine{<i>0 or 1</i>}</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+
+
+<p><a id="margins"></a>&nbsp;</p>
+<h4 class="section">No Margins?! No Font Size?!</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+
+
+<p><a id="packages"></a>&nbsp;</p>
+<h4 class="section">No Packages?!</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+
+
+<p><a id="begindocument"></a>&nbsp;</p>
+<h4 class="section">\begin{document}</h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+
+
+
+
+<p>&nbsp;</p>
+<h4 class="section h5"><a href="home.html">Home</a><span class="uptree">&nbsp;</span>
+<a href="tutorial.html">Tutorial</a><span class="uptree">&nbsp;</span>
+<a href="tutorial.html#maindoc">Main Document</a><span class="uptree">&nbsp;</span></h4>
+<h4 class="link"><a href="#top">
+<img src="images/top.svg" width="16" height="16" alt=""/>TOP</a></h4>
+<p>&nbsp;</p>
+
+
+</div><!-- end master -->
+</body>
+</html>

@@ -9,8 +9,6 @@
 <div id="master">
 
 
-
-
 <div id="navbar">
 <a href="#top">Overview</a> &nbsp;
 </div>
@@ -62,7 +60,7 @@ combinations are automatically converted to something else. These are known as
 
 <h4>The Exception: quotedbl (").</h4>
 <p>Standard LaTeX converts the &quot; character to right curly quotes. This is a problem,
-because word processors convertthose characters to left or right curly quotes,
+because word processors convert that characte to left or right curly quotes,
 depending on context (smart quotes). Worse, the fonts used for many text editors,
 and on-screen PDF, make it hard to distinguish left from right. But in print,
 the flaw is easily noticed.</p>
@@ -86,7 +84,7 @@ No problem with Novelette!</p>
 are interpeted American-style. Double quotes are on the outside, separated by narrow
 nonbreaking space from single quotes on the inside. This is also used for many British books.</p>
 <p>If you must have it the other way (single outside, double inside), then use
-<code>\enable{britq}</code> in preamble. The is a global setting.</p>
+<code>\enable{britq}</code> in Preamble. The is a global setting.</p>
 <P>Note that this does not switch all single quotes to double quotes, or vice-versa.
 All it does is resolve triplets.</p>
 
@@ -97,7 +95,7 @@ because the characters will not overlap.</p>
 
 
 <h4>French Punctuation Spacing</h4>
-<p><i>Zut!</i> Or should I say, <i>Zut&nbsp;!</i></p>
+<p><i>Zut!</i> Or should I say, <i>Zut<small>&nbsp;</small>!</i></p>
 <p>Ordinary LaTeX uses the asciitilde (~) as nonbreaking space. In Novelette, it is a narrow
 nonbreaking space, suitable for use when you need it for French punctuation spacing.</p>
 <p class="code"><code>Zut~!</code></p>
