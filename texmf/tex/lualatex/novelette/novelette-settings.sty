@@ -160,8 +160,8 @@
 \DeclareDocumentCommand\mode{m}{%%
   \directlua{nvt.mode('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\mode\space setting only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn(\\mode only allowed in Preamble.)}%%
+    \nvt@err{\string\mode\space setting only allowed in Preamble.}
+    \directlua{nvt.adderr(\\mode only allowed in Preamble.)}%%
   \fi
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{Duplicate setting for \string\mode. Duplicate ignored.}
@@ -170,10 +170,7 @@
   \ifnum\tmpreturn=0\relax
     \nvt@err{Bad setting for \string\mode.^^J%%
       Choices: draft preview final. Default draft.}%% Also usl, dev for developer only.
-    \directlua{nvt.adderr('Bad \\mode.')}
-  \fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\mode setting.')}%%
+    \directlua{nvt.adderr('Bad \\mode setting.')}
   \fi
 }%%
 \mode{draft}\directlua{nvt.didmode=false} %% Default.
@@ -188,8 +185,8 @@
 \DeclareDocumentCommand\trimsize{m}{%% Ignored when mode=usl.
   \directlua{nvt.trimsize('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\trimsize\space setting only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('\\trimsize only allowed in Preamble.')}
+    \nvt@err{\string\trimsize\space setting only allowed in Preamble.}
+    \directlua{nvt.adderr('\\trimsize only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{Duplicate setting for \string\trimsize. Duplicate ignored.}
@@ -214,9 +211,6 @@
       \spix H must exceed W by a certain amount. See Novelette docs for info.}%%
     \directlua{nvt.adderr('Bad \\trimsize.')}
   \fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\trimsize setting.')}%%
-  \fi
 }%%
 \trimsize{width=5.5in,height=8.5in}\directlua{nvt.didtrimsize=0} %% Default.
 %%
@@ -227,8 +221,8 @@
 \DeclareDocumentCommand\layout{m}{%%
   \directlua{nvt.layout('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\layout\space setting only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('\\layout only allowed in Preamble.')}
+    \nvt@err{\string\layout\space setting only allowed in Preamble.}
+    \directlua{nvt.adderr('\\layout only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{Duplicate setting for \string\layout. Duplicate ignored.}
@@ -244,9 +238,6 @@
       \spiv C -> Characters per line of text (estimated average). Default 66.^^J%%
       \spix Range 62-70. Automatically adjusts em size or textwidth.}%%
     \directlua{nvt.adderr('Bad \\layout')}
-  \fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\layout setting.')}%%
   \fi
 }%%
 \layout{lines=35,pagestyle=margin,glue=normal,cpl=66}\directlua{nvt.didlayout=0} %% Default.
@@ -269,8 +260,8 @@
 \DeclareDocumentCommand\pdfx{m}{
   \directlua{nvt.pdfx('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\pdfx\space setting only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('\\pdfx only allowed in Preamble.')}
+    \nvt@err{\string\pdfx\space setting only allowed in Preamble.}
+    \directlua{nvt.adderr('\\pdfx only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{Duplicate setting for \string\pdfx. Duplicate ignored.}
@@ -280,9 +271,6 @@
     \nvt@err{Bad setting for \string\pdfx{choice}.^^J%%
       \spii Choose one of: fogra swop off. Default fogra or swop, depending on \string\lang.}
     \directlua{nvt.adderr('Bad \\pdfx.')}
-  \fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\pdfx setting.')}%%
   \fi
 }%%
 \pdfx{fogra}\directlua{nvt.didpdfx=false} %% Default.
@@ -307,50 +295,51 @@
 %% or if your book will be printed as production run, you may reset \versohead and \rectohead
 %% at each display zone, applied only to that component.
 \DeclareDocumentCommand\versohead{m}{%% Parsed but ignored, when page layout has no header.
-  \directlua{nvt.versohead()} %% Checks command location, but does not inspect the text.
+  \directlua{nvt.versohead()}%% Checks location, but not text. 
   \ifnum\tmpreturn=-99\relax%%
-    \nvt@warn{\string\versohead\space only allowed in Preamble and display zones. Ignored.}
-    \directlua{nvt.addwarn('\\versohead only allowed in Preamble and display zones.')}
+    \nvt@err{\string\versohead\space only allowed in Preamble and display zones.}%%
+    \directlua{nvt.adderr('\\versohead only allowed in Preamble and display zones.')}%%
   \fi%%
   \ifnum\tmpreturn=-98\relax%%
-    \nvt@warn{Duplicate \string\versohead\space in Preamble or same display zone. Ignored.}
-    \directlua{nvt.addwarn('Duplicate \\versohead in Preamble or same display zone.')}
+    \nvt@warn{Duplicate \string\versohead\space in Preamble or same display zone. Ignored.}%%
+    \directlua{nvt.addwarn('Duplicate \\versohead in Preamble or same display zone.')}%%
   \fi%%
   \ifnum\tmpreturn=1\relax%% Defined in Preamble.
-\ifnum\nvt@headital=0\relax\def\textit##1{##1}\def\it##1{##1}\fi%%
+    \ifnum\nvt@headital=0\relax\def\textit##1{##1}\def\it##1{##1}\fi%%
     \gdef\nvt@stdversohead{#1}\gdef\nvt@versohead{#1}%%
     \global\nvt@didversoheadtrue%%
   \fi%%
   \ifnum\tmpreturn=2\relax%% Defined in display zone.
     \gdef\nvt@versohead{#1}%%
   \fi%%
-  \ifnum\tmpreturn=0\relax
+  \ifnum\tmpreturn=0\relax%%
+    \nvt@err{Bad \string\versohead\space setting.}%%
     \directlua{nvt.adderr('Bad \\versohead setting.')}%%
-  \fi
+  \fi%%
 }%%
 \let\versoheader\versohead
 %%
 \DeclareDocumentCommand\rectohead{m}{%% Parsed but ignored, when page layout has no header.
-  \directlua{nvt.rectohead()} %% Checks command location, but does not inspect the text.
+  \directlua{nvt.rectohead()}%% Checks command location, but does not inspect the text.
   \ifnum\tmpreturn=-99\relax%%
-    \nvt@warn{\string\rectohead\space only allowed in Preamble and display zones. Ignored.}
-    \directlua{nvt.addwarn('\\rectohead only allowed in Preamble and display zones.')}
+    \nvt@err{\string\rectohead\space only allowed in Preamble and display zones.}%%
+    \directlua{nvt.adderr('\\rectohead only allowed in Preamble and display zones.')}%%
   \fi%%
   \ifnum\tmpreturn=-98\relax%%
-    \nvt@warn{Duplicate \string\rectohead\space in Preamble or same display zone. Ignored.}
-    \directlua{nvt.addwarn('Duplicate \\rectohead in Preamble or same display zone.')}
+    \nvt@warn{Duplicate \string\rectohead\space in Preamble or same display zone. Ignored.}%%
+    \directlua{nvt.addwarn('Duplicate \\rectohead in Preamble or same display zone.')}%%
   \fi%%
   \ifnum\tmpreturn=1\relax%% Defined in Preamble.
-\ifnum\nvt@headital=0\relax\def\textit##1{##1}\def\it##1{##1}\fi%%
-    \gdef\nvt@stdrectohead{#1}\gdef\nvt@rectohead{#1}
+    \ifnum\nvt@headital=0\relax\def\textit##1{##1}\def\it##1{##1}\fi%%
+    \gdef\nvt@stdrectohead{#1}\gdef\nvt@rectohead{#1}%%
     \global\nvt@didrectoheadtrue%%
   \fi%%
   \ifnum\tmpreturn=2\relax%% Defined in display zone.
     \gdef\nvt@rectohead{#1}%%
   \fi%%
-  \ifnum\tmpreturn=0\relax
+  \ifnum\tmpreturn=0\relax%%
     \directlua{nvt.adderr('Bad \\rectohead setting.')}%%
-  \fi
+  \fi%%
 }%%
 \let\rectoheader\rectohead
 %%
@@ -366,8 +355,8 @@
 \DeclareDocumentCommand\nvt@setstylecmd{mm}{%%
   \directlua{nvt.setstyle('\luaescapestring{#1}','\luaescapestring{#2}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\setstyleN\space (N=0-9) only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('\\setstyleN (N=0-9) only allowed in Preamble.')}
+    \nvt@err{\string\setstyleN\space (N=0-9) only allowed in Preamble.}
+    \directlua{nvt.adderr('\\setstyleN (N=0-9) only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{One or more duplicate \string\setstyleN\space settings. Duplicates ignored.}
@@ -383,11 +372,8 @@
       \spiv A -> center left right. Default center.}
     \directlua{nvt.adderr('Bad \\setstyleN (N=0-9).')}
   \fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\setstyleN (N=0-9) setting.')}%%
-  \fi
 }%%
-\setstyle0{font=main,scale=1,track=0,align=center} %% Developer test.
+\setstyle0{font=main,scale=2,track=2,align=center} %% Developer test. This is default for all N.
 \directlua{nvt.didsetstyle[0]=false}
 %%
 
@@ -397,8 +383,8 @@
 \DeclareDocumentCommand\setheader{m}{%%
   \directlua{nvt.setheader('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\setheader\space setting only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('\\setheader only allowed in Preamble.')}
+    \nvt@err{\string\setheader\space setting only allowed in Preamble.}
+    \directlua{nvt.adderr('\\setheader only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{Duplicate setting for \string\setheader. Duplicate ignored.}
@@ -419,7 +405,8 @@
     \directlua{nvt.adderr('Bad \\setheader.')}
   \fi
 }%%
-\setheader{font=special,scale=0.93,track=2,deco=none}\directlua{nvt.didsetheader=0} %% Default.
+\setheader{font=special,scale=0.93,track=2,deco=none} %% Default.
+\directlua{nvt.didsetheader=0}
 %%
 
 
@@ -427,8 +414,8 @@
 \DeclareDocumentCommand\setscene{m}{%%
   \directlua{nvt.setscene('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\setscene\space only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('Bad \\setscene.')}
+    \nvt@err{\string\setscene\space only allowed in Preamble. Ignored.}
+    \directlua{nvt.adderr('\\setscene only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{Duplicate \string\setscene. Duplicate ignored.}
@@ -439,6 +426,7 @@
       \spii Format: \string\setscene{font=F,scale=S,align=A,track=T}^^J%%
       \spiv F -> One of the Novelette font codes. See docs. Default special.^^J%%
       \spiv S -> Decimal number 1 - 1.3. Default 1.1.^^J%%
+      \spix If font=narrow or font=thin, then S is forced to 1.3.^^J%%
       \spiv A -> left right center. Default left.^^J%%
       \spiv T -> Integer 0 - 9, tracking from tight to loosest. Default 2.}
     \directlua{nvt.adderr('Bad \\setscene setting.')}
@@ -453,8 +441,8 @@
 \DeclareDocumentCommand\setfootnote{m}{%%
   \directlua{nvt.setfootnote('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\setfootnote\space only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('\\setfootnote only allowed in Preamble.')}
+    \nvt@err{\string\setfootnote\space only allowed in Preamble. Ignored.}
+    \directlua{nvt.adderr('\\setfootnote only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{Duplicate setting for \string\setfootnote. Duplicate ignored.}
@@ -507,9 +495,6 @@
     \def\nvt@lang{english}
   \fi
   \ifnum\tmpreturn=2\relax\nvt@nohyphenatetrue\fi %%%%%
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\lang setting.')}%%
-  \fi
 }%%
 \lang{en}\directlua{nvt.didlang=false} %% Default.
 %%
@@ -541,15 +526,12 @@
       \spiv Choices: britq xmp guide=G^^J%%
       \spix G is an integer from 0 (no guide) to lines per page.^^J%%
       \spix If you \string\disable{guide}, it over-rides this value.}%%
-    \directlua{nvt.adderr('Bad \\enable.')}
+    \directlua{nvt.adderr('Bad \\enable setting.')}
   \fi
   \ifnum\tmpbritq=1\relax\global\nvt@britqtrue\fi
   \ifnum\tmpxmp=1\relax\global\nvt@xmptrue\fi
   \ifnum\tmphasguide=1\relax\global\nvt@hasguidetrue\xdef\nvt@guideline{\tmpguideline}\fi
   \endgroup
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\enable setting.')}%%
-  \fi
 }%%
 %%
 
@@ -582,16 +564,13 @@
       \spii Format: \string\disable{comma,separated,choices}.^^J%%
       \spiv Choices: renumber pageflip autodeco metasub guide^^J%%
       \spix If you \string\disable{guide}, it over-rides \string\enable{guide=G}.}%%
-    \directlua{nvt.adderr('Bad \\disable.')}
+    \directlua{nvt.adderr('Bad \\disable setting.')}
   \fi
   \ifnum\tmpnorenumber=1\relax\global\nvt@norenumbertrue\fi
   \ifnum\tmpnopageflip=1\relax\global\nvt@nopagefliptrue\fi
   \ifnum\tmpnoautodeco=1\relax\global\nvt@noautodecotrue\fi
   \ifnum\tmpnometasub=1\relax\global\nvt@nometasubtrue\fi
   \ifnum\tmpnoguide=1\relax\global\nvt@noguidetrue\fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\disable setting.')}%%
-  \fi
 }%%
 %%
 
@@ -603,8 +582,8 @@
 \DeclareDocumentCommand\examine{m}{%% Choice 1 or 0 (on/off).
   \directlua{nvt.examine('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\examine\space setting only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('\\examine only allowed in Preamble.')}
+    \nvt@err{\string\examine\space setting only allowed in Preamble. Ignored.}
+    \directlua{nvt.adderr('\\examine only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{Duplicate \string\examine. Duplicate ignored.}
@@ -615,10 +594,7 @@
   \fi  
   \ifnum\tmpreturn=0\relax
     \nvt@warn{Bad choice for \string\examine{choice}. Choose 0 or 1. Default 0.}
-    \directlua{nvt.addwarn('Bad \\examine.')}
-  \fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\examine setting.')}%%
+    \directlua{nvt.addwarn('Bad \\examine setting.')}
   \fi
 }%%
 \examine{0}\directlua{nvt.didexamine=false} %% Default.
@@ -633,8 +609,8 @@
 \DeclareDocumentCommand\endpdf{m}{%%
   \directlua{nvt.atendpdf('\luaescapestring{#1}')}
   \ifnum\tmpreturn=-99\relax
-    \nvt@warn{\string\endpdf\space setting only allowed in Preamble. Ignored.}
-    \directlua{nvt.addwarn('\\endpdf only allowed in Preamble.')}
+    \nvt@err{\string\endpdf\space setting only allowed in Preamble. Ignored.}
+    \directlua{nvt.adderr('\\endpdf only allowed in Preamble.')}
   \fi
   \ifnum\tmpreturn=-98\relax
     \nvt@warn{Duplicate \string\endpdf. Duplicate ignored.}
@@ -642,14 +618,12 @@
   \fi
   \ifnum\tmpreturn=0\relax
     \nvt@err{Bad setting for \string\endpdf{choice}. Choices:^^J%%
-      \spii 0 -> Does nothing at end. In draft mode, this over-rides other settings.^^J%%
+      \spii 0 -> Does nothing at end. In draft mode, this is the only setting.^^J%%
       \spii 1 -> Adds 0-1 blank. Final page is recto (odd number).^^J%%
       \spii 2 -> Adds 1-2 blank. Final page is blank verso (even number). Default.^^J%%
       \spii 3 -> Adds 0-3 blank. Final page is recto, one less than divisible by 4.^^J%%
       \spii 4 -> Adds 1-4 blank. Final page is blank verso (divisible by 4).}%%
-  \fi
-  \ifnum\tmpreturn<1\relax
-    \directlua{nvt.adderr('Bad \\endpdf setting.')}%%
+    \directlua{nvt.adderr('Bad \\endpdf setting.')}
   \fi
 }%%
 %%
@@ -717,50 +691,54 @@
 %% Novelette controls alignment via command options, not by direct user commands:
 \let\nvt@raggedleft\raggedleft\relax\let\nvt@raggedright\raggedright\relax
 \def\raggedleft{%%
-  \nvt@warn{\string\raggedleft\space not available in Novelette. Ignored.}%%
-  \directlua{nvt.addwarn('Bad ragged or flush command. Use block instead.')}%%
+  \nvt@warn{\string\raggedleft\space not available. Use block environment.}%%
+  \directlua{nvt.addwarn('\\raggedleft not available. Use block environment.')}%%
 }%%
 \def\raggedright{%%
-  \nvt@warn{\string\raggedright\space not available in Novelette. Ignored.}%%
-  \directlua{nvt.addwarn('Bad ragged or flush command. Use block instead.')}%%
+  \nvt@warn{\string\raggedright\space not available. Use block environment.}%%
+  \directlua{nvt.addwarn('\\raggedright not available. Use block environment.')}%%
 }%%
 \def\flushleft{%%
-  \nvt@warn{Environment flushleft not available in Novelette. Ignored.}%%
-  \directlua{nvt.addwarn('Bad ragged or flush command. Use block instead.')}%%
+  \nvt@warn{Environment flushleft not available. Use block environment.}%%
+  \directlua{nvt.addwarn('Environment flushleft. Use block environment.')}%%
 }%%
 \def\flushright{%%
-  \nvt@warn{Environment flushright not available in Novelette. Ignored.}%%
-  \directlua{nvt.addwarn('Bad ragged or flush command. Use block instead.')}%%
+  \nvt@warn{Environment flushright not available. Use block environment.}%%
+  \directlua{nvt.addwarn('Environment flushright not available. Use block environment.')}%%
 }%%
 \let\endflushleft\relax\let\endflushright\relax
 \def\nvt@centering{\let\\\@centercr\rightskip\@flushglue\leftskip\@flushglue\parfillskip\z@skip}
 \long\def\nvt@center{\trivlist\nvt@centering\item\relax}
 \let\nvt@endcenter\endcenter
 \long\def\center{%%
-  \nvt@warn{The center environment cannot be used in Novelette.^^J%%
+  \par%%
+  \nvt@err{The center environment cannot be used in Novelette.^^J%%
     \spii The block environment has [align=center] option, which serves that purpose.^^J%%
-    \spii \string\setstyleN (N = 1 2 3 4), and \string\setscene, allow {align=center}.^^J%%
-    \spii \string\styleN, \string\scene, and \string\image\space allow [align=center].}%%
-  \directlua{nvt.addwarn('Bad center environment. Use block instead.')}%%
+    \spii \string\setstyleN (N=0-9), and \string\setscene, allow {align=center}.^^J%%
+    \spii \string\image\space allows option [align=center].}%%
+  \directlua{nvt.adderr('No center environment. Use block, \\setstyleN, \\setscene instead.')}%%
 }%%
 \let\endcenter\par
-\let\centering\par
+\long\def\centering{%%
+  \nvt@err{\string\centering\space cannot be used in Novelette.^^J%%
+    \spii The block environment has [align=center] option, which serves that purpose.^^J%%
+    \spii \string\setstyleN (N=0-9), and \string\setscene, allow {align=center}.^^J%%
+    \spii \string\image\space allows option [align=center].}%%
+  \directlua{nvt.adderr('No \\centering. Use block, \\setstyleN, \\setscene instead.')}%%
+}%
 %% End general settings.
 
 
 %% This is not your grandpa's LaTeX:
-\def\thanks{\nvt@warn{Novelette has no \string\thanks\space command.^^J%%
-  \spii If you wish to create a page of thanks or attributions, do it yourself.}%%
-  \directlua{nvt.addwarn('Bad \\thanks. This command is undefined in Novelette.')}%%
+\def\thanks{\nvt@warn{\string\thanks\space is undefined in Novelette.}%%
+  \directlua{nvt.addwarn('\\thanks is undefined in Novelette.')}%%
 }%%
 \def\date{%%
-  \nvt@warn{\string\date\space not in Novelette. See \string\docdate, \string\version.^^J%%
-    \spii These settings are related, but serve a different purpose.}%%
-  \directlua{nvt.addwarn('Bad \\date. This command is undefined in Novelette.')}%%
+  \nvt@warn{\string\date\space not in Novelette. See \string\docdate, \string\version.}%%
+  \directlua{nvt.addwarn('\\date not in Novelette. See \\docdate, \\version.')}%%
 }%%
-\def\and{\nvt@warn{Novelette has no \string\and\space command.^^J%%
-  \spii If you have multiple authors, write them together as ordinary text.}%%
-  \directlua{nvt.addwarn('Bad \\and. This command is undefined in Novelette.')}%%
+\def\and{\nvt@warn{\string\and\space is undefined in Novelette.}%%
+  \directlua{nvt.addwarn('\\and is undefined in Novelette.')}%%
 }%%
 %%
 

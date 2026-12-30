@@ -192,7 +192,7 @@
 \newif\ifnvt@didcomponent %% Becomes true upon first use of component environment
 \newif\ifnvt@allowinit %% \init is ineffective, unless this is true.
 \newif\ifnvt@incomponent %% True within component environment.
-%% Tese fonts are always loaded:
+%% These fonts are always loaded:
 \newif\ifnvt@usemain\nvt@usemaintrue %% 12 and 10, Regular and Italic.
 \newif\ifnvt@usesemi\nvt@usesemitrue %% Required for \endnote excerpt.
 \newif\ifnvt@usespecial\nvt@usespecialtrue %% Special is alias for main, with added font features.

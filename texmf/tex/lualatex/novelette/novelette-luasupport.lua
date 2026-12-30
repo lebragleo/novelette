@@ -1138,21 +1138,21 @@ end
 --|
 
 -- Parse option of block environment:
-function nvt.block (s,d)
-  local n, size, font, a, l, r, ln, rn
+function nvt.block (s)
+  local n, f, a, l, r, ln, rn
   s = string.gsub(s, ' ', '') ; s = s .. ','
-  size, n = string.gsub(s, '.*size=', '') ; size = string.gsub(size, ',.*', '')
+  f, n = string.gsub(s, '.*size=', '') ; f = string.gsub(f, ',.*', '')
   if n == 1 then
-    if d == "D" then
-      if size == 'normal' then
-        tex.sprint('\\def\\tmpblocksize{0}') ; s = string.gsub(s, 'size=normal', '')
-      elseif size == 'small' then
-        tex.sprint('\\def\\tmpblocksize{1}') ; s = string.gsub(s, 'size=small', '')
-        local t = 0.125 * nvt.em ; tex.sprint('\\def\\tmpsmtop{' .. t .. 'pt}')
-      end
-    else
-      if size == 'small' then tex.sprint('\\def\\tmpblocksize{-2}') end
+    if f == 'normal' then
+        tex.sprint('\\def\\tmpblocksize{0}')
+    elseif f == 'small' then
+        if nvt.indisplay then
+          tex.sprint('\\def\\tmpblocksize{1}')
+        else
+          tex.sprint('\\def\\tmpblocksize{-2}')
+        end
     end
+    s = string.gsub(s, 'size=' .. f, '')
   else
     tex.sprint('\\def\\tmpblocksize{0}')
   end

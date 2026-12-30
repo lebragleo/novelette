@@ -170,8 +170,8 @@
 %%   The block environment may be used for block quotes, epigraphs, poems, and other situations
 %% where the text is distinctive. The block may contain one or more paragraphs, and may span pages
 %% You may not place images within the block, or nest one block within another.
-%%   If a block is within a display zone, or in backmatter, then you may choose size=normal or
-%% size=small. Elsewhere, only size=normal (default) may be used.
+%%   In a display zone, you may choose size=normal (default) or size=small (like footnotes).
+%% In main text you may only choose size=normal (default).
 %%   The sides of the block are offset from the margins by L/R. When L and/or R is a number,
 %% docimals are allowed, but integers are strongly preferred. The number is the multiple of
 %% normal paragraph indents, by which that side of the block is offset from the margin.
@@ -199,19 +199,10 @@
     \def\indent{\strut\hspace{\nvt@parindent}}%% Substitute.
     \def\tmpblockalign{0}\def\tmpblockleft{0}\def\tmpblockright{0}%%
     \def\tmpkeyleft{0}\def\tmpkeyright{0}\def\tmphalfkeydiff{}%%
-    \ifnvt@indisplay%%
-      \directlua{nvt.block('\luaescapestring{#1}','D')}%%
-    \else%%
-      \ifnvt@inbackmatter%%
-        \directlua{nvt.block('\luaescapestring{#1}','D')}%%
-      \else%%
-        \directlua{nvt.block('\luaescapestring{#1}','M')}%%
-      \fi%%
-    \fi%%
+    \directlua{nvt.block('\luaescapestring{#1}')}%%
     \ifnum\tmpblocksize=-2\relax%%
-      \nvt@warn{Block option [size=small] ignored outside display zone or backmatter.}%%
-      \def\tmpblocksize{0}%% normal size
-      \directlua{nvt.addwarn('Block option [small] in disallowed location.')}%%
+      \nvt@warn{Block option [size=small] only allowed in display zone.}%%
+      \directlua{nvt.addwarn('Block option [size=small] only allowed in display zone.')}%%
     \fi%%
     \ifnum\tmpreturn=0\relax%%
       \nvt@err{Bad option for block. Unknown settings or bad side margins.^^J%%
@@ -231,11 +222,11 @@
         \spix If justify (or not set), normal hyphenation and paragraph indent.^^J%%
         \spix If not justify, hyphenation disabled and no paragraph indent.^^J%%
         \spiv S -> normal small. Text size and baselineskip.^^J%%
-        \spix Only display zone allows size=small.}%%
+        \spix Only display zone allows small.}%%
       \strut{\char"FFFD} \smcp{bad option for block environment} {\char"FFFD}\par%%
       \directlua{nvt.adderr('Bad option for block environment.')}%%
     \else%%
-      \ifnum\tmpblocksize=1\relax\nvt@small\nvt@smallblocktrue\vspace{\tmpsmtop}\fi%% headroom
+      \ifnum\tmpblocksize=1\relax\nvt@small\nvt@smallblocktrue\vspace{0.105\nvt@em}\fi%% headroom
       \ifnum\tmpkeyleft=1\relax\def\tmptestkey{1}\else\def\tmptestkey{0}\fi%%
       \ifnum\tmpkeyright=1\relax\def\tmptestkey{1}\fi%%
       \ifnum\tmptestkey=1\relax%%
@@ -827,7 +818,7 @@
 %% Each endnote writes its page number (italic or arabic) at left margin, then block-indents
 %% the excerpt and note. The excerpt is a few words of main text, so the reader can locate it
 %% on its page. Novelette places the excerpt in medium font, followed by colon. After that,
-%% you write the note. If multi-paragraph, indented as usual. Exceprt and note are small size.
+%% you write the note. If multi-paragraph, indented as usual. Excerrt and note are small size.
 \DeclareDocumentCommand\endnote{mm+m}{%% {bookpage}{excerpt}{note}
   \begingroup\nvt@inendnotetrue%%
   \ifnvt@inbackmatter%%
